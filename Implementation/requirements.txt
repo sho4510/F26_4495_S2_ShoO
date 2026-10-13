@@ -1,0 +1,12 @@
+numpy
+pandas
+duckdb
+pyarrow
+httpx
+python-dotenv
+pydantic
+rapidfuzz
+pymoo
+matplotlib
+pytest
+ruff

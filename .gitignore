@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Databases generated locally
+*.duckdb
+*.db
+
+# Large downloaded datasets
+Implementation/data/raw/blender/*
+!Implementation/data/raw/blender/.gitkeep
+
+# Temporary files
+*.tmp
+*.log
