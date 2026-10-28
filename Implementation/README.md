@@ -138,4 +138,6 @@ API
 [Screencast from 2026-10-26 23-54-52.webm](https://github.com/user-attachments/assets/e7a20e79-9fe2-43c4-898c-ed4ce4ae9380)
 
 
+### what changes
+I tried to fetch dynamic data from idividual websites like ebay,, but it is no efficient and their API account is unstable(my aacount already become inactivate because of something?)
 
