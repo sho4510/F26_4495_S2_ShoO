@@ -134,4 +134,8 @@ API
 ・SerpAPI -> for scraping pc parts data(scraping can allow system to get dynamic latest data)
 ・prediction model API(it will display score as output and it will require each components numerical and categorical data which isconverted in feature_category.py)
 
+## progress demo
+[Screencast from 2026-10-26 23-54-52.webm](https://github.com/user-attachments/assets/e7a20e79-9fe2-43c4-898c-ed4ce4ae9380)
+
+
 
