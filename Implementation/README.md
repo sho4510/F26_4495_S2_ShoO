@@ -45,6 +45,15 @@ After comparing the prediction performance of Transformers and CatBoost, CatBoos
 
 Therefore, the architecture was changed from **Transformer to CatBoost**.
 
+### evaluation criteria
+There are mainly three way to evalaute model accuracy
+MAE
+loss L2
+MAPE
+
+and I choose MAPE, because it doesn't normalize initial value like 10000 -> 9950 and 100 -> 50 (MAE and loss L2 foucs on only change value in this case, it's 50)
+MAPE can take these different 50% and 0.005% in terms of denominator, so it fits current pc performance datasets. 
+
 ### Why CatBoost?
 
 - Performs well on structured tabular datasets.
