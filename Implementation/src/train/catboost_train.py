@@ -12,8 +12,12 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor, Pool
 
-from .datasets import Task
-from .train import FeatureEncoder, metrics, split_task
+from Implementation.src.process.catboost_datasets import Task
+from Implementation.src.train.transformer_catboost_comparison import (
+    FeatureEncoder,
+    metrics,
+    split_task,
+)
 
 DEFAULT_PREPARED = Path(
     "Implementation/results/experiments/validation/"

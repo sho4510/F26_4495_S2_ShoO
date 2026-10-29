@@ -280,7 +280,7 @@ selection regretは同じbenchmark条件での性能だけを比較しており�
 - 実測と予測: task/seed_*/test_predictions.csv.gz
 - 図: figures/unknown_model_comparison.png、figures/ram_ssd_test_predictions.png
 - 追加holdout結果: {args.family.resolve()}
-- 推論コマンドと再現方法: Implementation/component_experiments/README.md
+- 推論コマンドと再現方法: Implementation/docs/component_model_training.md
 """
     (args.primary / "REPORT_JP.md").write_text(report, encoding="utf-8")
     manifest = {

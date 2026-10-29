@@ -13,12 +13,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from .catboost_train import SELECTION
-from .datasets import Task
-from .evaluate_build import evaluate_build
-from .scoring import PROFILES
-from .summarize import LABELS, table
-from .train import metrics, split_task
+from Implementation.src.model.catboost_build_evaluator import evaluate_build
+from Implementation.src.model.component_scoring import PROFILES
+from Implementation.src.process.catboost_datasets import Task
+from Implementation.src.train.catboost_train import SELECTION
+from Implementation.src.train.training_summary import LABELS, table
+from Implementation.src.train.transformer_catboost_comparison import (
+    metrics,
+    split_task,
+)
 
 
 def main() -> int:
@@ -334,7 +337,7 @@ examples配下は架空の部品仕様で、実際に組み立て・測定した
 - examples/: 全部品の推論例と各profileの総合点。
 - figures/catboost_by_part.png: 部品別のvalidationとtest。
 - artifact_verification.json: 保存モデルの再読み込みと予測再現検証。
-- Implementation/component_experiments/CATBOOST_JP.md: 設計理由と推論・学習コマンド。
+- Implementation/docs/catboost_training_ja.md: 設計理由と推論・学習コマンド。
 
 CatBoostのvalidationとearly stoppingは[公式fit仕様](https://catboost.ai/docs/en/concepts/python-reference_catboostregressor_fit)に従った。
 """

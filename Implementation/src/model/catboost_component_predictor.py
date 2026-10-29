@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from Implementation.src.model.registry import SELECTION
-from Implementation.src.model.runtime_inference import predict_rows
-from Implementation.src.model.scoring import PROFILES, score_build
+from Implementation.src.model.catboost_registry import SELECTION
+from Implementation.src.model.catboost_runtime import predict_rows
+from Implementation.src.model.component_scoring import PROFILES, score_build
 
 IMPLEMENTATION = Path(__file__).resolve().parents[2]
 DEFAULT_BUNDLE = IMPLEMENTATION / "results/production/catboost_components_20261026"

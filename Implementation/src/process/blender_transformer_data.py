@@ -1,30 +1,48 @@
-
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from contextlib import contextmanager
 import csv
 import gzip
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import zipfile
+from collections import Counter
+from contextlib import contextmanager
+from pathlib import Path
 
 import pandas as pd
 
 NUMERIC = [
-    "host_cpu_cores", "host_cpu_threads", "selected_cpu_cores",
-    "selected_cpu_threads", "gpu_count", "cpu_selected",
-    "gpu_fp32_tflops", "gpu_bandwidth_gb_s", "gpu_vram_min_gb",
-    "gpu_power_w", "gpu_cuda_cores", "gpu_rt_cores",
+    "host_cpu_cores",
+    "host_cpu_threads",
+    "selected_cpu_cores",
+    "selected_cpu_threads",
+    "gpu_count",
+    "cpu_selected",
+    "gpu_fp32_tflops",
+    "gpu_bandwidth_gb_s",
+    "gpu_vram_min_gb",
+    "gpu_power_w",
+    "gpu_cuda_cores",
+    "gpu_rt_cores",
 ]
 FIELDS = [
-    "submission_id", "measurement_id", "selected_hardware", "device_kind",
-    "backend", "os", "blender_version", "scene_name", "suite_id",
-    "context_verified", "metric", "target", "created_at", "gpu_specs_known",
+    "submission_id",
+    "measurement_id",
+    "selected_hardware",
+    "device_kind",
+    "backend",
+    "os",
+    "blender_version",
+    "scene_name",
+    "suite_id",
+    "context_verified",
+    "metric",
+    "target",
+    "created_at",
+    "gpu_specs_known",
     *NUMERIC,
 ]
 
@@ -41,7 +59,11 @@ def positive(x, zero_ok=False):
         if x is None or isinstance(x, bool):
             return None
         value = float(x)
-        return value if math.isfinite(value) and (value >= 0 if zero_ok else value > 0) else None
+        return (
+            value
+            if math.isfinite(value) and (value >= 0 if zero_ok else value > 0)
+            else None
+        )
     except (TypeError, ValueError):
         return None
 
@@ -82,7 +104,10 @@ def scene_records(record):
                 if not isinstance(item, dict):
                     continue
                 s = {k: v for k, v in data.items() if k != "scenes"}
-                s["scene"] = {"label": item.get("name"), "checksum": item.get("checksum")}
+                s["scene"] = {
+                    "label": item.get("name"),
+                    "checksum": item.get("checksum"),
+                }
                 s["stats"] = item.get("stats", {})
                 result.append(s)
             return result
@@ -135,7 +160,8 @@ def numeric_features(block, devices, specs):
         host_cpu_threads=positive(sysinfo.get("num_cpu_threads")),
         selected_cpu_cores=positive(sysinfo.get("num_cpu_cores")) if cpu else None,
         selected_cpu_threads=positive(info.get("num_cpu_threads")) if cpu else None,
-        gpu_count=len(gpu), cpu_selected=int(bool(cpu)),
+        gpu_count=len(gpu),
+        cpu_selected=int(bool(cpu)),
     )
     specs_found = bool(gpu) and all(d["name"] in specs for d in gpu)
     if specs_found:
@@ -148,10 +174,7 @@ def numeric_features(block, devices, specs):
             "gpu_rt_cores": "rt_cores",
         }
         for dest, source in mapping.items():
-            vals = [
-                positive(r.get(source), zero_ok=(source == "rt_cores"))
-                for r in sr
-            ]
+            vals = [positive(r.get(source), zero_ok=(source == "rt_cores")) for r in sr]
             if all(v is not None for v in vals):
                 values[dest] = sum(vals)
         vrams = [positive(r.get("vram_gb")) for r in sr]
@@ -186,24 +209,32 @@ def one_scene(record, block, gpu_specs):
         return None, "no_scene_or_version"
     scene_hash = str(scene.get("checksum") or "")
     script_hash = str(script.get("checksum") or "")
-    suite_id = short_hash([scene_name, scene_hash, script_hash]) if scene_hash and script_hash else "UNVERIFIED"
+    suite_id = (
+        short_hash([scene_name, scene_hash, script_hash])
+        if scene_hash and script_hash
+        else "UNVERIFIED"
+    )
     cpu_count = sum(d["kind"] == "CPU" for d in devices)
     gpu_count = len(devices) - cpu_count
     kind = "MIXED" if cpu_count and gpu_count else "CPU" if cpu_count else "GPU"
     numerics, known_specs = numeric_features(block, devices, gpu_specs)
-    identity = sorted(f'{d["kind"]}:{d["name"]}' for d in devices)
+    identity = sorted(f"{d['kind']}:{d['name']}" for d in devices)
     row = dict(
         submission_id=str(record.get("id") or ""),
         measurement_id=short_hash(block),
         selected_hardware=json.dumps(identity, ensure_ascii=False),
-        device_kind=kind, backend=backend,
+        device_kind=kind,
+        backend=backend,
         os=str((block.get("system_info") or {}).get("system") or "UNKNOWN"),
         blender_version=blender_version,
-        scene_name=scene_name, suite_id=suite_id,
+        scene_name=scene_name,
+        suite_id=suite_id,
         context_verified=int(suite_id != "UNVERIFIED"),
-        metric=metric, target=target,
+        metric=metric,
+        target=target,
         created_at=str(record.get("created_at") or block.get("timestamp") or ""),
-        gpu_specs_known=int(known_specs), **numerics,
+        gpu_specs_known=int(known_specs),
+        **numerics,
     )
     return row, None
 
@@ -213,7 +244,9 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--gpu-specs", type=Path, default=None)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--max-records", type=int, default=0, help="Only for quick smoke tests")
+    parser.add_argument(
+        "--max-records", type=int, default=0, help="Only for quick smoke tests"
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     output = args.out / "scenes.csv.gz"
@@ -257,7 +290,14 @@ def main():
                     )
     data = pd.read_csv(unsorted, dtype=str, keep_default_na=False)
     data = data.sort_values(
-        ["metric", "blender_version", "device_kind", "backend", "scene_name", "created_at"],
+        [
+            "metric",
+            "blender_version",
+            "device_kind",
+            "backend",
+            "scene_name",
+            "created_at",
+        ],
         kind="stable",
     )
     data.to_csv(output, index=False, compression="gzip")

@@ -29,7 +29,7 @@ are Disk Mark points, not sequential MB/s or IOPS.
 ## Primary protocol
 
 ```bash
-.venv/bin/python -m Implementation.component_experiments.train \
+.venv/bin/python -m Implementation.src.train.transformer_catboost_comparison \
   --output Implementation/results/component_validation_new_run \
   --seeds 42 17 73 --epochs 100 --patience 15
 ```
@@ -60,7 +60,7 @@ are replicates, not statistically independent confidence intervals.
 ## Stronger family/architecture checks
 
 ```bash
-.venv/bin/python -m Implementation.component_experiments.train \
+.venv/bin/python -m Implementation.src.train.transformer_catboost_comparison \
   --prepared-tasks Implementation/results/experiments/validation/component_validation_20261026/prepared_tasks \
   --output Implementation/results/component_family_validation_new_run \
   --protocol family_holdout --seeds 42 \
@@ -108,7 +108,7 @@ inputs are generation and vendor. Constant context fields can be filled from
 the saved encoder automatically. Missing numeric inputs retain missing masks.
 
 ```bash
-.venv/bin/python -m Implementation.component_experiments.predict \
+.venv/bin/python -m Implementation.src.model.transformer_predict \
   --run-dir Implementation/results/experiments/validation/component_validation_20261026/ram_readUncached/seed_42 \
   --input ram_features.csv --output ram_predictions.csv
 ```

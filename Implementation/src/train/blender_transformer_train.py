@@ -1,34 +1,45 @@
-
 """Train/evaluate a per-scene CPU/GPU Blender-performance Transformer.
 
 separate processed datasets into two parts(train, validate)
 """
+
 from __future__ import annotations
 
 import argparse
 import copy
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import GroupShuffleSplit
 import torch
+from sklearn.model_selection import GroupShuffleSplit
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from Implementation.src.model.performance_model import BlenderTransformer, Config
-
+from Implementation.src.model.blender_transformer_model import (
+    BlenderTransformer,
+    Config,
+)
 
 NUMBERS = [
-    "host_cpu_cores", "host_cpu_threads", "selected_cpu_cores",
-    "selected_cpu_threads", "gpu_count", "cpu_selected",
-    "gpu_fp32_tflops", "gpu_bandwidth_gb_s", "gpu_vram_min_gb",
-    "gpu_power_w", "gpu_cuda_cores", "gpu_rt_cores",
+    "host_cpu_cores",
+    "host_cpu_threads",
+    "selected_cpu_cores",
+    "selected_cpu_threads",
+    "gpu_count",
+    "cpu_selected",
+    "gpu_fp32_tflops",
+    "gpu_bandwidth_gb_s",
+    "gpu_vram_min_gb",
+    "gpu_power_w",
+    "gpu_cuda_cores",
+    "gpu_rt_cores",
 ]
 
 CATEGORIES = [
@@ -54,34 +65,31 @@ def read_data(path, metric, verified_only, min_evidence):
             ).eq(1)
         ]
 
-    frame["target"] = pd.to_numeric(
-        frame["target"], errors="coerce"
-    )
+    frame["target"] = pd.to_numeric(frame["target"], errors="coerce")
 
-    frame = frame[
-        np.isfinite(frame["target"])
-        & (frame["target"] > 0)
-    ].copy()
+    frame = frame[np.isfinite(frame["target"]) & (frame["target"] > 0)].copy()
 
     for name in NUMBERS:
-        frame[name] = pd.to_numeric(
-            frame[name], errors="coerce"
-        )
+        frame[name] = pd.to_numeric(frame[name], errors="coerce")
 
     if min_evidence:
         kind = frame["device_kind"]
 
-        cpu_ok = frame[
-            ["selected_cpu_cores", "selected_cpu_threads"]
-        ].notna().all(axis=1)
+        cpu_ok = (
+            frame[["selected_cpu_cores", "selected_cpu_threads"]].notna().all(axis=1)
+        )
 
-        gpu_ok = frame[
-            [
-                "gpu_fp32_tflops",
-                "gpu_bandwidth_gb_s",
-                "gpu_vram_min_gb",
+        gpu_ok = (
+            frame[
+                [
+                    "gpu_fp32_tflops",
+                    "gpu_bandwidth_gb_s",
+                    "gpu_vram_min_gb",
+                ]
             ]
-        ].notna().all(axis=1)
+            .notna()
+            .all(axis=1)
+        )
 
         keep = (
             ((kind == "CPU") & cpu_ok)
@@ -92,9 +100,7 @@ def read_data(path, metric, verified_only, min_evidence):
         frame = frame[keep].copy()
 
     if frame.empty:
-        raise ValueError(
-            "No rows satisfy the selected metric/evidence conditions"
-        )
+        raise ValueError("No rows satisfy the selected metric/evidence conditions")
 
     return frame.reset_index(drop=True)
 
@@ -129,25 +135,18 @@ def add_hardware_groups(frame):
         devices = json.loads(encoded)
 
         if not devices:
-            raise ValueError(
-                "A retained benchmark must have selected hardware"
-            )
+            raise ValueError("A retained benchmark must have selected hardware")
 
         for device in devices[1:]:
             union.union(devices[0], device)
 
         by_combo[encoded] = devices[0]
 
-    mapping = {
-        combo: union.find(device)
-        for combo, device in by_combo.items()
-    }
+    mapping = {combo: union.find(device) for combo, device in by_combo.items()}
 
     result = frame.copy()
 
-    result["group_id"] = (
-        result["selected_hardware"].map(mapping)
-    )
+    result["group_id"] = result["selected_hardware"].map(mapping)
 
     return result
 
@@ -156,9 +155,7 @@ def split_groups(frame, seed):
     groups = frame["group_id"].drop_duplicates().to_numpy()
 
     if len(groups) < 8:
-        raise ValueError(
-            f"Only {len(groups)} independent hardware groups; need >=8"
-        )
+        raise ValueError(f"Only {len(groups)} independent hardware groups; need >=8")
 
     outer = GroupShuffleSplit(
         n_splits=1,
@@ -166,9 +163,7 @@ def split_groups(frame, seed):
         random_state=seed,
     )
 
-    trv_idx, te_idx = next(
-        outer.split(groups, groups=groups)
-    )
+    trv_idx, te_idx = next(outer.split(groups, groups=groups))
 
     trv = groups[trv_idx]
     test_groups = set(groups[te_idx])
@@ -179,9 +174,7 @@ def split_groups(frame, seed):
         random_state=seed + 1,
     )
 
-    tr_idx, va_idx = next(
-        inner.split(trv, groups=trv)
-    )
+    tr_idx, va_idx = next(inner.split(trv, groups=trv))
 
     names = {
         "train": set(trv[tr_idx]),
@@ -190,16 +183,11 @@ def split_groups(frame, seed):
     }
 
     parts = {
-        label: frame[
-            frame["group_id"].isin(keys)
-        ].copy()
+        label: frame[frame["group_id"].isin(keys)].copy()
         for label, keys in names.items()
     }
 
-    assert all(
-        not subset.empty
-        for subset in parts.values()
-    )
+    assert all(not subset.empty for subset in parts.values())
 
     assert all(
         not (names[a] & names[b])
@@ -228,11 +216,7 @@ def median_training_cells(frame):
 
     aggs = {"target": "median"}
 
-    aggs.update({
-        name: "first"
-        for name in NUMBERS
-        if name not in keys
-    })
+    aggs.update({name: "first" for name in NUMBERS if name not in keys})
 
     result = (
         frame.groupby(
@@ -254,17 +238,11 @@ class Encoder:
 
     def fit(self, train):
         for name in NUMBERS:
-            values = pd.to_numeric(
-                train[name], errors="coerce"
-            ).to_numpy(dtype=float)
+            values = pd.to_numeric(train[name], errors="coerce").to_numpy(dtype=float)
 
-            values = np.where(
-                values >= 0, values, np.nan
-            )
+            values = np.where(values >= 0, values, np.nan)
 
-            valid = np.log1p(
-                values[np.isfinite(values)]
-            )
+            valid = np.log1p(values[np.isfinite(values)])
 
             if len(valid):
                 self.stats[name] = dict(
@@ -280,17 +258,10 @@ class Encoder:
                 )
 
         for name in CATEGORIES:
-            strings = (
-                train[name]
-                .fillna("UNKNOWN")
-                .astype(str)
-            )
+            strings = train[name].fillna("UNKNOWN").astype(str)
 
             self.vocabulary[name] = {
-                s: i + 1
-                for i, s in enumerate(
-                    sorted(strings.unique())
-                )
+                s: i + 1 for i, s in enumerate(sorted(strings.unique()))
             }
 
         return self
@@ -301,9 +272,7 @@ class Encoder:
         for name in NUMBERS:
             state = self.stats[name]
 
-            original = pd.to_numeric(
-                frame[name], errors="coerce"
-            ).to_numpy(dtype=float)
+            original = pd.to_numeric(frame[name], errors="coerce").to_numpy(dtype=float)
 
             original = np.where(
                 original >= 0,
@@ -313,33 +282,32 @@ class Encoder:
 
             missing = ~np.isfinite(original)
 
-            logged = np.log1p(
-                np.where(missing, 0.0, original)
-            )
+            logged = np.log1p(np.where(missing, 0.0, original))
 
             logged[missing] = state["median"]
 
-            numeric.extend([
-                (
-                    (logged - state["mean"])
-                    / state["std"]
-                ),
-                missing.astype(float),
-            ])
+            numeric.extend(
+                [
+                    ((logged - state["mean"]) / state["std"]),
+                    missing.astype(float),
+                ]
+            )
 
         X_num = np.column_stack(numeric).astype("float32")
 
-        X_cat = np.column_stack([
-            (
-                frame[name]
-                .fillna("UNKNOWN")
-                .astype(str)
-                .map(self.vocabulary[name])
-                .fillna(0)
-                .to_numpy("int64")
-            )
-            for name in CATEGORIES
-        ])
+        X_cat = np.column_stack(
+            [
+                (
+                    frame[name]
+                    .fillna("UNKNOWN")
+                    .astype(str)
+                    .map(self.vocabulary[name])
+                    .fillna(0)
+                    .to_numpy("int64")
+                )
+                for name in CATEGORIES
+            ]
+        )
 
         return X_num, X_cat
 
@@ -369,36 +337,27 @@ def evaluate(
         for first in range(0, len(rows), batch_size):
             end = first + batch_size
 
-            x = torch.from_numpy(
-                num[first:end]
-            ).to(device)
+            x = torch.from_numpy(num[first:end]).to(device)
 
-            c = torch.from_numpy(
-                cats[first:end]
-            ).to(device)
+            c = torch.from_numpy(cats[first:end]).to(device)
 
             z = model(x, c).cpu().numpy()
 
-            predictions.extend(
-                np.exp(
-                    np.clip(mu + sigma * z, -20, 35)
-                )
-            )
+            predictions.extend(np.exp(np.clip(mu + sigma * z, -20, 35)))
 
     return np.asarray(predictions)
 
 
 def group_log_mae(rows, predicted):
-    log_errors = np.abs(
-        np.log(predicted)
-        - np.log(rows["target"].to_numpy(float))
-    )
+    log_errors = np.abs(np.log(predicted) - np.log(rows["target"].to_numpy(float)))
 
     return float(
-        pd.DataFrame({
-            "group": rows["group_id"].to_numpy(),
-            "error": log_errors,
-        })
+        pd.DataFrame(
+            {
+                "group": rows["group_id"].to_numpy(),
+                "error": log_errors,
+            }
+        )
         .groupby("group")["error"]
         .mean()
         .mean()
@@ -411,10 +370,12 @@ def results_metrics(rows, predicted):
     ape = np.abs(actual - predicted) / actual
 
     by_group = (
-        pd.DataFrame({
-            "group": rows["group_id"].to_numpy(),
-            "ape": ape,
-        })
+        pd.DataFrame(
+            {
+                "group": rows["group_id"].to_numpy(),
+                "ape": ape,
+            }
+        )
         .groupby("group")["ape"]
         .mean()
     )
@@ -424,15 +385,9 @@ def results_metrics(rows, predicted):
         unique_hardware_groups=rows["group_id"].nunique(),
         MAE=float(np.mean(np.abs(actual - predicted))),
         MAPE_percent=float(100 * ape.mean()),
-        macro_group_MAPE_percent=float(
-            100 * by_group.mean()
-        ),
-        median_APE_percent=float(
-            100 * np.median(ape)
-        ),
-        p95_APE_percent=float(
-            100 * np.quantile(ape, .95)
-        ),
+        macro_group_MAPE_percent=float(100 * by_group.mean()),
+        median_APE_percent=float(100 * np.median(ape)),
+        p95_APE_percent=float(100 * np.quantile(ape, 0.95)),
     )
 
 
@@ -480,9 +435,7 @@ def main():
     args = p.parse_args()
 
     if args.out.exists() and any(args.out.iterdir()):
-        raise FileExistsError(
-            f"Output directory already contains files: {args.out}"
-        )
+        raise FileExistsError(f"Output directory already contains files: {args.out}")
 
     args.out.mkdir(
         parents=True,
@@ -496,14 +449,13 @@ def main():
     device = (
         "cuda"
         if args.device == "auto" and torch.cuda.is_available()
-        else "cpu" if args.device == "auto"
+        else "cpu"
+        if args.device == "auto"
         else args.device
     )
 
     if device == "cuda" and not torch.cuda.is_available():
-        raise RuntimeError(
-            "CUDA unavailable; use --device cpu"
-        )
+        raise RuntimeError("CUDA unavailable; use --device cpu")
 
     data = add_hardware_groups(
         read_data(
@@ -519,41 +471,28 @@ def main():
         args.seed,
     )
 
-    train = median_training_cells(
-        parts["train"]
-    )
+    train = median_training_cells(parts["train"])
 
     encoder = Encoder().fit(train)
 
     X, C = encoder.transform(train)
 
     # Target scaling is fitted only on train.
-    log_y = np.log(
-        train["target"].to_numpy(float)
-    )
+    log_y = np.log(train["target"].to_numpy(float))
 
     mu = float(log_y.mean())
     sigma = max(float(log_y.std()), 1e-6)
 
-    Y = (
-        (log_y - mu) / sigma
-    ).astype("float32")
+    Y = ((log_y - mu) / sigma).astype("float32")
 
-    counts = (
-        train.groupby("group_id")["group_id"]
-        .transform("size")
-        .to_numpy(float)
-    )
+    counts = train.groupby("group_id")["group_id"].transform("size").to_numpy(float)
 
     W = (1 / counts).astype("float32")
     W /= W.mean()
 
     cfg = Config(
         n_numbers=len(X[0]),
-        category_sizes=[
-            len(encoder.vocabulary[n])
-            for n in CATEGORIES
-        ],
+        category_sizes=[len(encoder.vocabulary[n]) for n in CATEGORIES],
         width=args.width,
         heads=args.heads,
         layers=args.layers,
@@ -588,10 +527,7 @@ def main():
         losses = []
 
         for xb, cb, yb, wb in loader:
-            xb, cb, yb, wb = (
-                x.to(device)
-                for x in (xb, cb, yb, wb)
-            )
+            xb, cb, yb, wb = (x.to(device) for x in (xb, cb, yb, wb))
 
             optimizer.zero_grad(set_to_none=True)
 
@@ -615,9 +551,7 @@ def main():
 
             optimizer.step()
 
-            losses.append(
-                float(loss.detach().cpu())
-            )
+            losses.append(float(loss.detach().cpu()))
 
         vp = evaluate(
             model,
@@ -652,9 +586,7 @@ def main():
         if val_error < best:
             best = val_error
             best_epoch = epoch
-            best_state = copy.deepcopy(
-                model.state_dict()
-            )
+            best_state = copy.deepcopy(model.state_dict())
 
         if epoch - best_epoch >= args.patience:
             break
@@ -679,9 +611,7 @@ def main():
         split={
             name: {
                 "rows": len(sub),
-                "hardware_groups": int(
-                    sub["group_id"].nunique()
-                ),
+                "hardware_groups": int(sub["group_id"].nunique()),
             }
             for name, sub in parts.items()
         },
@@ -708,9 +638,7 @@ def main():
         ),
     )
 
-    (args.out / "metrics.json").write_text(
-        json.dumps(report, indent=2)
-    )
+    (args.out / "metrics.json").write_text(json.dumps(report, indent=2))
 
     (args.out / "encoder.json").write_text(
         json.dumps(

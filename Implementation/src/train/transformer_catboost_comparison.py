@@ -1,6 +1,6 @@
 """Train offline Transformers and baselines with deterministic hardware holdouts.
 
-Usage: python -m Implementation.component_experiments.train --output PATH
+Usage: python -m Implementation.src.train.transformer_catboost_comparison --output PATH
 """
 
 from __future__ import annotations
@@ -26,8 +26,11 @@ from Implementation.blender_broad_v4.performance_model import (
     ModelConfig,
     PerformanceModel,
 )
-
-from .datasets import Task, audit_sources, load_tasks
+from Implementation.src.process.catboost_datasets import (
+    Task,
+    audit_sources,
+    load_tasks,
+)
 
 
 class FeatureEncoder:

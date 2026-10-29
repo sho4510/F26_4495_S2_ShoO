@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 REFRESH = DATA / "raw/component_refresh/20261027T052243769228Z/kaggle"
 ADDITIONAL = DATA / "raw/kaggle_additional/20261026T223403"

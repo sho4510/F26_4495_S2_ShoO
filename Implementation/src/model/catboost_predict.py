@@ -10,7 +10,11 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor
 
-from .catboost_train import feature_frame, load_encoder, predictions
+from Implementation.src.train.catboost_train import (
+    feature_frame,
+    load_encoder,
+    predictions,
+)
 
 
 def predict_rows(directory: Path, inputs: pd.DataFrame) -> pd.DataFrame:

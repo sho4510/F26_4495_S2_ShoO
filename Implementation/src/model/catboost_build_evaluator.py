@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from .catboost_predict import predict_rows
-from .catboost_train import SELECTION
-from .scoring import PROFILES, score_build
+from Implementation.src.model.catboost_predict import predict_rows
+from Implementation.src.model.component_scoring import PROFILES, score_build
+from Implementation.src.train.catboost_train import SELECTION
 
 
 def evaluate_build(bundle: Path, seed: int, build: dict, profile: str) -> dict:

@@ -14,8 +14,11 @@ from Implementation.blender_broad_v4.performance_model import (
     ModelConfig,
     PerformanceModel,
 )
-
-from .train import FeatureEncoder, predict, tensors
+from Implementation.src.train.transformer_catboost_comparison import (
+    FeatureEncoder,
+    predict,
+    tensors,
+)
 
 
 def main() -> int:

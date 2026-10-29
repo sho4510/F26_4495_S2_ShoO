@@ -33,13 +33,17 @@ before redistributing the repository publicly.
 
 ## Main code
 
-- `src/process/`: Blender ZIP-to-table processing.
-- `src/train/` and `src/model/performance_model.py`: earlier Transformer pipeline.
+- `src/process/blender_transformer_data.py`: Blender ZIP-to-table processing.
+- `src/process/catboost_datasets.py`: CatBoost task construction and feature joins.
+- `src/model/blender_transformer_model.py`: earlier Transformer architecture.
+- `src/train/blender_transformer_train.py`: earlier Blender Transformer training.
 - `blender_broad_v4/`: broader Blender Transformer experiment.
-- `component_experiments/train.py`: Transformer/CatBoost comparison with hardware
-  holdouts.
-- `component_experiments/catboost_train.py`: selected CatBoost training.
-- `component_experiments/catboost_report.py`: CatBoost evaluation report.
+- `src/train/transformer_catboost_comparison.py`: Transformer/CatBoost comparison
+  with hardware holdouts.
+- `src/train/catboost_train.py`: selected CatBoost training.
+- `src/train/catboost_report.py`: CatBoost evaluation report.
+- `src/model/catboost_predict.py`: offline CatBoost inference.
+- `src/model/transformer_predict.py`: offline Transformer inference.
 - `src/model/`: deployed CatBoost runtime and workload score.
 - `src/api/` and `src/frontend/`: FastAPI and PHP application.
 
@@ -55,11 +59,11 @@ python -m venv .venv
 ## Rebuild the selected CatBoost models
 
 ```bash
-.venv/bin/python -m Implementation.component_experiments.catboost_train \
+.venv/bin/python -m Implementation.src.train.catboost_train \
   --prepared Implementation/results/experiments/validation/component_validation_20261026/prepared_tasks \
   --output Implementation/results/catboost_selected_new_run
 
-.venv/bin/python -m Implementation.component_experiments.catboost_report \
+.venv/bin/python -m Implementation.src.train.catboost_report \
   --output Implementation/results/catboost_selected_new_run
 ```
 
