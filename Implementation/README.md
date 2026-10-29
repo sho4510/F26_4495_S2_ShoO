@@ -131,6 +131,13 @@ Potential recommendation criteria include:
 | PC component exploration and optimization | Not implemented |
 | PC recommendation system | Not implemented |
 
+### Performance graphs
+
+Dataset coverage and held-out-hardware model comparisons are available in
+[`results/reports/component_performance_20261028`](results/reports/component_performance_20261028).
+The figures are generated from the adjacent CSV files with pandas and Matplotlib;
+MAPE is lower-is-better and Spearman correlation is higher-is-better.
+
 ## 5. Next Steps
 
 1. **Performance score integration:** Develop a method to normalize and combine benchmark predictions based on usage requirements.

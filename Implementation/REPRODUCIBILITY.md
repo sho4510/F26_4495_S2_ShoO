@@ -44,6 +44,8 @@ before redistributing the repository publicly.
   with hardware holdouts.
 - `src/train/catboost_train.py`: selected CatBoost training.
 - `src/train/catboost_report.py`: CatBoost evaluation report.
+- `src/train/catboost_transformer_performance_graphs.py`: pandas/Matplotlib
+  dataset coverage and model-performance graphs.
 - `src/model/catboost_predict.py`: offline CatBoost inference.
 - `src/model/component_transformer_model.py`: Transformer architecture used by
   the component comparison.
@@ -74,6 +76,17 @@ python -m venv .venv
 The command trains seeds 20261026, 20261027, and 20261028. The committed
 production bundle contains only seed 20261026 to keep the repository small.
 
+## Regenerate the performance graphs
+
+The plotted metrics and generated figures are committed under
+`results/reports/component_performance_20261028/`. Regenerate them from the
+saved CSV values with:
+
+```bash
+.venv/bin/python -m Implementation.src.train.catboost_transformer_performance_graphs \
+  --use-saved-dataset-overview --use-saved-model-performance
+```
+
 ## Run the API and PHP frontend manually
 
 ```bash
@@ -88,9 +101,9 @@ PREDICTION_API_URL=http://127.0.0.1:8000 \
 
 Validation experiments are generated folders containing split membership,
 candidate checkpoints, training histories, held-out predictions, MAPE/rank/regret
-tables, and figures. They provide research evidence but are not inputs required to
-run the production predictor, so they should be regenerated from the fixed data and
-code instead of duplicating them in Git.
+tables, and per-run checkpoints. The compact comparison CSV files and four summary
+figures are committed in `results/reports/`; the full per-seed validation folders
+are not duplicated in Git.
 
 Frontend screenshots are PNG files produced by browser smoke checks for desktop
 and mobile layouts. They do not affect data processing, training, inference, or the

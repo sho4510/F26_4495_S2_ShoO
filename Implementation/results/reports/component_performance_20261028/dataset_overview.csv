@@ -1,0 +1,21 @@
+task,label,component,benchmark,unit,rows,hardware_groups,contexts,target_q10,target_median,target_q90
+blender_cpu_render_time_seconds,Blender CPU (legacy seconds),CPU,Blender scene render_time_seconds,seconds,19478,1078,79,216.4987,817.443,3215.0489999999995
+blender_cpu_samples_per_minute,Blender CPU (samples/min),CPU,Blender scene samples_per_minute,samples/min,53389,2215,90,7.420242962246903,37.11923117085484,132.72929872234448
+cpu_passmark_cpuMark,CPU Mark,CPU,PassMark,points,3825,3818,1,384.40000000000003,2331.0,16726.199999999997
+cpu_passmark_threadMark,CPU single-thread,CPU,PassMark,points,3825,3818,1,400.0,1274.0,2549.0
+cpu_cinebench_r23_multiScore,Cinebench R23 multi,CPU,Cinebench R23,points,214,214,1,6725.4,10813.0,18630.700000000004
+cpu_cinebench_r23_singleScore,Cinebench R23 single,CPU,Cinebench R23,points,214,214,1,1085.3,1317.5,1680.1000000000001
+cpu_fiftin_rating,Historical CPU rating,CPU,Historical PassMark rating,points,1667,1667,1,1025.6,4522.0,20052.000000000004
+cpu_openbenchmarking_2021,OpenBenchmarking (exploratory),CPU,OpenBenchmarking 2021 suites,source_native_unverified,17437,570,274,6.9,121.0,948654.5999999997
+blender_gpu_render_time_seconds,Blender GPU (legacy seconds),GPU,Blender scene render_time_seconds,seconds,10544,510,198,62.15564,287.7065,1370.0430000000006
+blender_gpu_samples_per_minute,Blender GPU (samples/min),GPU,Blender scene samples_per_minute,samples/min,25158,753,366,49.491032599194035,397.1221152767871,1705.2961418949244
+gpu_passmark_G2Dmark,GPU G2D Mark,GPU,PassMark GPU,points,2317,2315,1,99.0,307.0,692.4000000000001
+gpu_passmark_G3Dmark,GPU G3D Mark,GPU,PassMark GPU,points,2317,2315,1,31.0,649.0,5786.800000000001
+gpu_geekbench_2022,GPU Geekbench 2022,GPU,Geekbench GPU snapshot 2022,points,2112,1202,4,1504.1,12079.5,77576.40000000004
+gpu_geekbench_2024_unverified_version,GPU Geekbench 2024*,GPU,Geekbench GPU snapshot 2024_unverified_version,points,2246,1319,3,2478.0,20548.0,100172.0
+ram_latency,RAM latency*,RAM,PassMark memory snapshot,source_native_unverified,10855,10849,1,24.0,34.0,69.0
+ram_readUncached,RAM uncached read*,RAM,PassMark memory snapshot,source_native_unverified,10855,10849,1,3478.5,13300.0,17900.0
+ram_write,RAM write*,RAM,PassMark memory snapshot,source_native_unverified,10855,10849,1,1740.4,8400.0,14200.0
+storage_ssd_diskmark,SSD Disk Mark,SSD,PassMark Disk Mark,points,6078,5489,1,1593.8000000000002,3529.5,16650.5
+storage_hdd_diskmark,HDD Disk Mark,HDD,PassMark Disk Mark,points,2652,2356,1,210.0,465.0,918.0
+
