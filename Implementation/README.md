@@ -134,7 +134,7 @@ Potential recommendation criteria include:
 ### Performance graphs
 
 Dataset coverage and held-out-hardware model comparisons are available in
-[`results/reports/component_performance_20261028`](results/reports/component_performance_20261028).
+[`results/README.md`](results/README.md).
 The figures are generated from the adjacent CSV files with pandas and Matplotlib;
 MAPE is lower-is-better and Spearman correlation is higher-is-better.
 

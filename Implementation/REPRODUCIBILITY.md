@@ -78,9 +78,8 @@ production bundle contains only seed 20261026 to keep the repository small.
 
 ## Regenerate the performance graphs
 
-The plotted metrics and generated figures are committed under
-`results/reports/component_performance_20261028/`. Regenerate them from the
-saved CSV values with:
+The plotted metrics, generated figures, and explanation are committed directly
+under `results/`. Regenerate them from the saved CSV values with:
 
 ```bash
 .venv/bin/python -m Implementation.src.train.catboost_transformer_performance_graphs \
@@ -102,7 +101,7 @@ PREDICTION_API_URL=http://127.0.0.1:8000 \
 Validation experiments are generated folders containing split membership,
 candidate checkpoints, training histories, held-out predictions, MAPE/rank/regret
 tables, and per-run checkpoints. The compact comparison CSV files and four summary
-figures are committed in `results/reports/`; the full per-seed validation folders
+figures are committed directly in `results/`; the full per-seed validation folders
 are not duplicated in Git.
 
 Frontend screenshots are PNG files produced by browser smoke checks for desktop

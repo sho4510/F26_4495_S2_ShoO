@@ -27,7 +27,7 @@ DEFAULT_PRODUCTION = (
     IMPLEMENTATION
     / "results/production/catboost_components_20261026/results_by_part.csv"
 )
-DEFAULT_OUTPUT = IMPLEMENTATION / "results/reports/component_performance_20261028"
+DEFAULT_OUTPUT = IMPLEMENTATION / "results"
 
 COMPONENT_ORDER = {"CPU": 0, "GPU": 1, "RAM": 2, "SSD": 3, "HDD": 4}
 MODEL_COLORS = {
@@ -247,8 +247,18 @@ def best_model_table(frame: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def write_readme(output: Path, datasets: pd.DataFrame, models: pd.DataFrame) -> None:
+def write_readme(
+    output: Path,
+    datasets: pd.DataFrame,
+    models: pd.DataFrame,
+    production: pd.DataFrame,
+) -> None:
     winners = best_model_table(models).lowest_MAPE_model.value_counts()
+    rows = "\n".join(
+        f"| {row.component} | {row.target} | {row.MAPE:.2f}% | "
+        f"{row.p95_APE:.2f}% | {row.Spearman:.3f} |"
+        for row in production.itertuples()
+    )
     text = f"""# Dataset and model performance graphs
 
 These figures were generated with pandas plotting and Matplotlib from completed
@@ -262,6 +272,30 @@ held-out-hardware experiments. They summarize {len(datasets)} prediction tasks.
 - `model_performance.csv`: complete test metrics used by the comparison figures.
 - `best_model_by_dataset.csv`: lower-MAPE learned model for each task.
 - `production_catboost_performance.csv`: deployed CatBoost metrics.
+
+## Dataset coverage
+
+![Dataset coverage](dataset_coverage.png)
+
+Rows can repeat the same hardware across Blender scenes, operating systems, or
+benchmark contexts. `hardware_groups` in `dataset_overview.csv` is the more useful
+independence count.
+
+## Unknown-hardware MAPE
+
+![Unknown-hardware MAPE](unknown_hardware_mape.png)
+
+## Unknown-hardware ranking
+
+![Unknown-hardware ranking](unknown_hardware_ranking.png)
+
+## Deployed CatBoost error
+
+![Production CatBoost error](production_catboost_error.png)
+
+| Component | Target | Test MAPE | Test p95 APE | Spearman |
+|---|---|---:|---:|---:|
+{rows}
 
 Regenerate the committed figures without rebuilding datasets or retraining:
 
@@ -318,11 +352,10 @@ def main() -> int:
     plot_dataset_coverage(datasets, args.output)
     plot_model_mape(models, args.output)
     plot_ranking(models, args.output)
-    write_readme(args.output, datasets, models)
+    write_readme(args.output, datasets, models, production)
     print(f"Wrote performance report to {args.output.resolve()}")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

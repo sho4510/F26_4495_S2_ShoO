@@ -12,6 +12,39 @@ held-out-hardware experiments. They summarize 19 prediction tasks.
 - `best_model_by_dataset.csv`: lower-MAPE learned model for each task.
 - `production_catboost_performance.csv`: deployed CatBoost metrics.
 
+## Dataset coverage
+
+![Dataset coverage](dataset_coverage.png)
+
+Rows can repeat the same hardware across Blender scenes, operating systems, or
+benchmark contexts. `hardware_groups` in `dataset_overview.csv` is the more useful
+independence count.
+
+## Unknown-hardware MAPE
+
+![Unknown-hardware MAPE](unknown_hardware_mape.png)
+
+## Unknown-hardware ranking
+
+![Unknown-hardware ranking](unknown_hardware_ranking.png)
+
+## Deployed CatBoost error
+
+![Production CatBoost error](production_catboost_error.png)
+
+| Component | Target | Test MAPE | Test p95 APE | Spearman |
+|---|---|---:|---:|---:|
+| CPU | Blender CPU (samples/min) | 46.34% | 73.38% | 0.923 |
+| CPU | Cinebench R23 multi | 9.52% | 27.47% | 0.930 |
+| CPU | Cinebench R23 single | 5.79% | 13.51% | 0.896 |
+| GPU | Blender GPU (samples/min) | 60.85% | 201.32% | 0.934 |
+| GPU | GPU Geekbench 2022 | 20.36% | 48.45% | 0.977 |
+| RAM | RAM latency* | 21.77% | 55.04% | 0.613 |
+| RAM | RAM uncached read* | 20.37% | 66.55% | 0.848 |
+| RAM | RAM write* | 22.84% | 68.76% | 0.865 |
+| SSD | SSD Disk Mark | 46.83% | 148.36% | 0.746 |
+| HDD | HDD Disk Mark | 22.99% | 59.53% | 0.839 |
+
 Regenerate the committed figures without rebuilding datasets or retraining:
 
 ```bash
