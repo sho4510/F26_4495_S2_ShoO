@@ -108,7 +108,7 @@ inputs are generation and vendor. Constant context fields can be filled from
 the saved encoder automatically. Missing numeric inputs retain missing masks.
 
 ```bash
-.venv/bin/python -m Implementation.src.model.transformer_predict \
+.venv/bin/python -m Implementation.src.model.component_transformer_predict \
   --run-dir Implementation/results/experiments/validation/component_validation_20261026/ram_readUncached/seed_42 \
   --input ram_features.csv --output ram_predictions.csv
 ```

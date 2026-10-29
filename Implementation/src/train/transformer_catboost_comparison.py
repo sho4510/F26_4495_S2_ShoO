@@ -22,7 +22,7 @@ from scipy.stats import spearmanr
 from sklearn.metrics import r2_score
 from torch import nn
 
-from Implementation.blender_broad_v4.performance_model import (
+from Implementation.src.model.component_transformer_model import (
     ModelConfig,
     PerformanceModel,
 )

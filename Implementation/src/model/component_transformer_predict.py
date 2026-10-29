@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from Implementation.blender_broad_v4.performance_model import (
+from Implementation.src.model.component_transformer_model import (
     ModelConfig,
     PerformanceModel,
 )

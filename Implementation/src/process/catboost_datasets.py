@@ -175,9 +175,7 @@ def gpu_specs() -> dict[str, dict]:
     for name, rows in facts.items():
         if len(rows) == 1:
             resolved[name] = rows[0]
-    seed = pd.read_csv(
-        ROOT / "blender_broad_v4/sources/gpu_reference_specs_v3.csv"
-    ).fillna("")
+    seed = pd.read_csv(DATA / "raw/gpu_reference_specs_v3.csv").fillna("")
     for r in seed.to_dict("records"):
         name = canonical(r["device_name"])
         item = dict(resolved.get(name, {}))

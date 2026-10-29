@@ -16,6 +16,9 @@ Only sources used by the component experiments are committed:
 7. GPU specification catalog
 8. OpenBenchmarking 2021 snapshot for exploratory comparison only
 
+The local `data/raw/gpu_reference_specs_v3.csv` catalog supplements GPU physical
+features used by both CatBoost and Transformer component experiments.
+
 The 1.9 GB extracted Blender JSONL is intentionally excluded because it is a
 duplicate of the committed ZIP. Processing reads the JSONL directly from the ZIP.
 Downloaded tables retain their source metadata/manifests. Review the source terms
@@ -37,13 +40,14 @@ before redistributing the repository publicly.
 - `src/process/catboost_datasets.py`: CatBoost task construction and feature joins.
 - `src/model/blender_transformer_model.py`: earlier Transformer architecture.
 - `src/train/blender_transformer_train.py`: earlier Blender Transformer training.
-- `blender_broad_v4/`: broader Blender Transformer experiment.
 - `src/train/transformer_catboost_comparison.py`: Transformer/CatBoost comparison
   with hardware holdouts.
 - `src/train/catboost_train.py`: selected CatBoost training.
 - `src/train/catboost_report.py`: CatBoost evaluation report.
 - `src/model/catboost_predict.py`: offline CatBoost inference.
-- `src/model/transformer_predict.py`: offline Transformer inference.
+- `src/model/component_transformer_model.py`: Transformer architecture used by
+  the component comparison.
+- `src/model/component_transformer_predict.py`: offline Transformer inference.
 - `src/model/`: deployed CatBoost runtime and workload score.
 - `src/api/` and `src/frontend/`: FastAPI and PHP application.
 
