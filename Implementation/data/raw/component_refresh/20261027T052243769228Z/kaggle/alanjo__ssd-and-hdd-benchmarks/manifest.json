@@ -1,0 +1,76 @@
+{
+  "ref": "alanjo/ssd-and-hdd-benchmarks",
+  "page_url": "https://www.kaggle.com/datasets/alanjo/ssd-and-hdd-benchmarks",
+  "version": 17,
+  "source_updated_at": "2022-08-30T21:56:27.337Z",
+  "uploader_declared_license": "CC0: Public Domain",
+  "original_source_rights": "Not independently verified; see metadata.description",
+  "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ssd-and-hdd-benchmarks/dataset.zip",
+  "receipt": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/ssd-and-hdd-benchmarks?datasetVersionNumber=17",
+    "retrieved_at": "2026-10-27T05:23:04.048462+00:00",
+    "bytes": 143545,
+    "sha256": "9b7893145ad1786a118260f7512d222b7fc5c9badf0a8cddd6ec78d2469797d8",
+    "response_headers": {
+      "etag": "\"c31428d6201f0baf9bc33e75a496bec3\"",
+      "last-modified": "Tue, 30 Aug 2022 21:56:29 GMT",
+      "content-type": "application/zip"
+    }
+  },
+  "tables": [
+    {
+      "filename": "SSD_HDD_benchmarks_v9.csv",
+      "rows": 8927,
+      "columns": [
+        "driveName",
+        "type",
+        "diskCapacity",
+        "diskMark",
+        "rank",
+        "price",
+        "driveValue",
+        "priceperGB",
+        "testDate",
+        "samples"
+      ],
+      "missing_cells": {
+        "driveName": 0,
+        "type": 0,
+        "diskCapacity": 0,
+        "diskMark": 0,
+        "rank": 0,
+        "price": 6848,
+        "driveValue": 6848,
+        "priceperGB": 6848,
+        "testDate": 0,
+        "samples": 0
+      },
+      "examples": [
+        {
+          "driveName": "NVMe WDS500G1X0E-00AFY0",
+          "type": "SSD",
+          "diskCapacity": "465.8",
+          "diskMark": "52280",
+          "rank": "1",
+          "price": "",
+          "driveValue": "",
+          "priceperGB": "",
+          "testDate": "2022",
+          "samples": "5"
+        },
+        {
+          "driveName": "Seagate FireCuda 530 ZP4000GM30023",
+          "type": "SSD",
+          "diskCapacity": "3600",
+          "diskMark": "52066",
+          "rank": "2",
+          "price": "",
+          "driveValue": "",
+          "priceperGB": "",
+          "testDate": "2021",
+          "samples": "13"
+        }
+      ]
+    }
+  ]
+}

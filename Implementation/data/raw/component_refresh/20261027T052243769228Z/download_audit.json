@@ -1,0 +1,900 @@
+{
+  "run_id": "20261027T052243769228Z",
+  "path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z",
+  "datasets": [
+    {
+      "ref": "alanjo/cpu-benchmarks",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/cpu-benchmarks",
+      "version": 26,
+      "source_updated_at": "2022-09-07T02:20:32.667Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__cpu-benchmarks/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/cpu-benchmarks?datasetVersionNumber=26",
+        "retrieved_at": "2026-10-27T05:23:01.837807+00:00",
+        "bytes": 89846,
+        "sha256": "67599e0cf351fe80121618bac850626e9b6260fa648eee9fea15c013e48fde3c",
+        "response_headers": {
+          "etag": "\"b32e87a65813bad91eac18dc41b8a806\"",
+          "last-modified": "Wed, 07 Sep 2022 02:20:35 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "CPU_benchmark_v4.csv",
+          "rows": 3825,
+          "columns": [
+            "cpuName",
+            "price",
+            "cpuMark",
+            "cpuValue",
+            "threadMark",
+            "threadValue",
+            "TDP",
+            "powerPerf",
+            "cores",
+            "testDate",
+            "socket",
+            "category"
+          ],
+          "missing_cells": {
+            "cpuName": 0,
+            "price": 1858,
+            "cpuMark": 0,
+            "cpuValue": 1858,
+            "threadMark": 0,
+            "threadValue": 1858,
+            "TDP": 685,
+            "powerPerf": 685,
+            "cores": 0,
+            "testDate": 0,
+            "socket": 0,
+            "category": 0
+          },
+          "examples": [
+            {
+              "cpuName": "AMD Ryzen Threadripper PRO 5995WX",
+              "price": "",
+              "cpuMark": "108822",
+              "cpuValue": "",
+              "threadMark": "3330",
+              "threadValue": "",
+              "TDP": "280",
+              "powerPerf": "388.65",
+              "cores": "64",
+              "testDate": "2022",
+              "socket": "sWRX8",
+              "category": "Desktop"
+            },
+            {
+              "cpuName": "AMD EPYC 7763",
+              "price": "7299.99",
+              "cpuMark": "88338",
+              "cpuValue": "12.1",
+              "threadMark": "2635",
+              "threadValue": "0.36",
+              "TDP": "280",
+              "powerPerf": "315.49",
+              "cores": "64",
+              "testDate": "2021",
+              "socket": "SP3",
+              "category": "Server"
+            }
+          ]
+        },
+        {
+          "filename": "CPU_r23_v2.csv",
+          "rows": 215,
+          "columns": [
+            "manufacturer",
+            "cpuName",
+            "singleScore",
+            "multiScore",
+            "cores",
+            "threads",
+            "baseClock",
+            "turboClock",
+            "type"
+          ],
+          "missing_cells": {
+            "manufacturer": 0,
+            "cpuName": 0,
+            "singleScore": 0,
+            "multiScore": 0,
+            "cores": 0,
+            "threads": 0,
+            "baseClock": 0,
+            "turboClock": 0,
+            "type": 0
+          },
+          "examples": [
+            {
+              "manufacturer": "AMD",
+              "cpuName": "Threadripper 3990X",
+              "singleScore": "1262",
+              "multiScore": "75671",
+              "cores": "64",
+              "threads": "128",
+              "baseClock": "2.9",
+              "turboClock": "4.5",
+              "type": "Desktop"
+            },
+            {
+              "manufacturer": "AMD",
+              "cpuName": "Threadripper Pro 3995WX",
+              "singleScore": "1231",
+              "multiScore": "73220",
+              "cores": "64",
+              "threads": "128",
+              "baseClock": "2.7",
+              "turboClock": "4.2",
+              "type": "Desktop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "alanjo/gpu-benchmarks",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/gpu-benchmarks",
+      "version": 30,
+      "source_updated_at": "2022-12-13T01:29:46.813Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-benchmarks/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/gpu-benchmarks?datasetVersionNumber=30",
+        "retrieved_at": "2026-10-27T05:23:02.394013+00:00",
+        "bytes": 46578,
+        "sha256": "70cfcf717822e6fce4914f5d559075083ab9805c2ecae6ea742fcf06ec18ecb3",
+        "response_headers": {
+          "etag": "\"4a2b22b0db6e09b285eec45629dcadf3\"",
+          "last-modified": "Tue, 13 Dec 2022 01:29:49 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "GPU_benchmarks_v7.csv",
+          "rows": 2317,
+          "columns": [
+            "gpuName",
+            "G3Dmark",
+            "G2Dmark",
+            "price",
+            "gpuValue",
+            "TDP",
+            "powerPerformance",
+            "testDate",
+            "category"
+          ],
+          "missing_cells": {
+            "gpuName": 0,
+            "G3Dmark": 0,
+            "G2Dmark": 0,
+            "price": 1764,
+            "gpuValue": 1764,
+            "TDP": 1625,
+            "powerPerformance": 1625,
+            "testDate": 0,
+            "category": 0
+          },
+          "examples": [
+            {
+              "gpuName": "GeForce RTX 3090 Ti",
+              "G3Dmark": "29094",
+              "G2Dmark": "1117",
+              "price": "2099.99",
+              "gpuValue": "13.85",
+              "TDP": "450",
+              "powerPerformance": "64.65",
+              "testDate": "2022",
+              "category": "Unknown"
+            },
+            {
+              "gpuName": "GeForce RTX 3080 Ti",
+              "G3Dmark": "26887",
+              "G2Dmark": "1031",
+              "price": "1199.99",
+              "gpuValue": "22.41",
+              "TDP": "350",
+              "powerPerformance": "76.82",
+              "testDate": "2021",
+              "category": "Desktop"
+            }
+          ]
+        },
+        {
+          "filename": "GPU_scores_graphicsAPIs.csv",
+          "rows": 1213,
+          "columns": [
+            "Manufacturer",
+            "Device",
+            "CUDA",
+            "Metal",
+            "OpenCL",
+            "Vulkan"
+          ],
+          "missing_cells": {
+            "Manufacturer": 0,
+            "Device": 0,
+            "CUDA": 947,
+            "Metal": 972,
+            "OpenCL": 237,
+            "Vulkan": 584
+          },
+          "examples": [
+            {
+              "Manufacturer": "Nvidia",
+              "Device": "GeForce RTX 3090 Ti",
+              "CUDA": "260346",
+              "Metal": "",
+              "OpenCL": "229738",
+              "Vulkan": "141134"
+            },
+            {
+              "Manufacturer": "Nvidia",
+              "Device": "A100 80GB PCIe",
+              "CUDA": "259828",
+              "Metal": "",
+              "OpenCL": "214586",
+              "Vulkan": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "alanjo/gpu-scores-with-cuda-metal-opencl-vulkan",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan",
+      "version": 9,
+      "source_updated_at": "2024-08-27T07:55:34.053Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-scores-with-cuda-metal-opencl-vulkan/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan?datasetVersionNumber=9",
+        "retrieved_at": "2026-10-27T05:23:02.913468+00:00",
+        "bytes": 28855,
+        "sha256": "ad667fb39b8ff61afc47c4b83e60a20ec94937a27227bae1eb37c2ff85b85cd4",
+        "response_headers": {
+          "etag": "\"a7b29a896d702e2d9362f49a4b22bdb9\"",
+          "last-modified": "Tue, 27 Aug 2024 07:55:36 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "GPU_scores_graphicsAPIs.csv",
+          "rows": 1213,
+          "columns": [
+            "Manufacturer",
+            "Device",
+            "CUDA",
+            "Metal",
+            "OpenCL",
+            "Vulkan"
+          ],
+          "missing_cells": {
+            "Manufacturer": 0,
+            "Device": 0,
+            "CUDA": 947,
+            "Metal": 972,
+            "OpenCL": 237,
+            "Vulkan": 584
+          },
+          "examples": [
+            {
+              "Manufacturer": "Nvidia",
+              "Device": "GeForce RTX 3090 Ti",
+              "CUDA": "260346",
+              "Metal": "",
+              "OpenCL": "229738",
+              "Vulkan": "141134"
+            },
+            {
+              "Manufacturer": "Nvidia",
+              "Device": "A100 80GB PCIe",
+              "CUDA": "259828",
+              "Metal": "",
+              "OpenCL": "214586",
+              "Vulkan": ""
+            }
+          ]
+        },
+        {
+          "filename": "GPU_scores_graphics_API_v2_noCUDA.csv",
+          "rows": 1501,
+          "columns": [
+            "Device",
+            "OpenCL",
+            "Metal",
+            "Vulkan"
+          ],
+          "missing_cells": {
+            "Device": 0,
+            "OpenCL": 0,
+            "Metal": 1393,
+            "Vulkan": 864
+          },
+          "examples": [
+            {
+              "Device": "NVIDIA L40S",
+              "OpenCL": "349129",
+              "Metal": "",
+              "Vulkan": ""
+            },
+            {
+              "Device": "AMD Instinct MI300X",
+              "OpenCL": "341515",
+              "Metal": "",
+              "Vulkan": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "alanjo/ddr2ddr3ddr4ddr5-ram-benchmarks",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/ddr2ddr3ddr4ddr5-ram-benchmarks",
+      "version": 11,
+      "source_updated_at": "2022-11-02T15:24:20.213Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ddr2ddr3ddr4ddr5-ram-benchmarks/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/ddr2ddr3ddr4ddr5-ram-benchmarks?datasetVersionNumber=11",
+        "retrieved_at": "2026-10-27T05:23:03.453943+00:00",
+        "bytes": 149311,
+        "sha256": "2f0722bd65b2136d7d0fa46797458c7e88cb1a1e9e7dac8efddaeb3c7a037a06",
+        "response_headers": {
+          "etag": "\"263fe18765d6ff08d316640d9627744e\"",
+          "last-modified": "Wed, 02 Nov 2022 15:24:22 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "RAM_Benchmarks_megalist.csv",
+          "rows": 10855,
+          "columns": [
+            "memoryName",
+            "gen",
+            "latency",
+            "readUncached",
+            "write",
+            "price"
+          ],
+          "missing_cells": {
+            "memoryName": 0,
+            "gen": 0,
+            "latency": 0,
+            "readUncached": 0,
+            "write": 0,
+            "price": 9399
+          },
+          "examples": [
+            {
+              "memoryName": "Kingston KF556C40-32 32GB",
+              "gen": "DDR5",
+              "latency": "44",
+              "readUncached": "21600.00",
+              "write": "18100.00",
+              "price": ""
+            },
+            {
+              "memoryName": "G Skill Intl F5-6400J3239G16G 16GB",
+              "gen": "DDR5",
+              "latency": "31",
+              "readUncached": "19500.00",
+              "write": "16700.00",
+              "price": "909.98"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "alanjo/ssd-and-hdd-benchmarks",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/ssd-and-hdd-benchmarks",
+      "version": 17,
+      "source_updated_at": "2022-08-30T21:56:27.337Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ssd-and-hdd-benchmarks/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/ssd-and-hdd-benchmarks?datasetVersionNumber=17",
+        "retrieved_at": "2026-10-27T05:23:04.048462+00:00",
+        "bytes": 143545,
+        "sha256": "9b7893145ad1786a118260f7512d222b7fc5c9badf0a8cddd6ec78d2469797d8",
+        "response_headers": {
+          "etag": "\"c31428d6201f0baf9bc33e75a496bec3\"",
+          "last-modified": "Tue, 30 Aug 2022 21:56:29 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "SSD_HDD_benchmarks_v9.csv",
+          "rows": 8927,
+          "columns": [
+            "driveName",
+            "type",
+            "diskCapacity",
+            "diskMark",
+            "rank",
+            "price",
+            "driveValue",
+            "priceperGB",
+            "testDate",
+            "samples"
+          ],
+          "missing_cells": {
+            "driveName": 0,
+            "type": 0,
+            "diskCapacity": 0,
+            "diskMark": 0,
+            "rank": 0,
+            "price": 6848,
+            "driveValue": 6848,
+            "priceperGB": 6848,
+            "testDate": 0,
+            "samples": 0
+          },
+          "examples": [
+            {
+              "driveName": "NVMe WDS500G1X0E-00AFY0",
+              "type": "SSD",
+              "diskCapacity": "465.8",
+              "diskMark": "52280",
+              "rank": "1",
+              "price": "",
+              "driveValue": "",
+              "priceperGB": "",
+              "testDate": "2022",
+              "samples": "5"
+            },
+            {
+              "driveName": "Seagate FireCuda 530 ZP4000GM30023",
+              "type": "SSD",
+              "diskCapacity": "3600",
+              "diskMark": "52066",
+              "rank": "2",
+              "price": "",
+              "driveValue": "",
+              "priceperGB": "",
+              "testDate": "2021",
+              "samples": "13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "alanjo/amd-processor-specifications",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/amd-processor-specifications",
+      "version": 15,
+      "source_updated_at": "2022-09-01T00:38:52.707Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__amd-processor-specifications/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/amd-processor-specifications?datasetVersionNumber=15",
+        "retrieved_at": "2026-10-27T05:23:04.583786+00:00",
+        "bytes": 35937,
+        "sha256": "ee3765cea81f98d5a0e658bde7c764ea8c408cfa05454fa5e2fd7cce0dace0bd",
+        "response_headers": {
+          "etag": "\"bdc93fa1eada9f254cf43495a0eb6e28\"",
+          "last-modified": "Thu, 01 Sep 2022 00:38:56 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "AMDfullspecs_adjusted.csv",
+          "rows": 582,
+          "columns": [
+            "model",
+            "launchDate",
+            "numCores",
+            "numThreads",
+            "baseClock",
+            "maxboostClock",
+            "allCoreBoostSpeed",
+            "L1Cache",
+            "L2Cache",
+            "L3Cache",
+            "processTech",
+            "PCIeVersion",
+            "PCIeLanes",
+            "defaultTDP",
+            "configTDP",
+            "tjMax",
+            "sysMemType",
+            "sysMemSpecs",
+            "memChannels",
+            "perSocketMemBW",
+            "graphicsCores",
+            "graphicsFreq",
+            "unlocked",
+            "platform",
+            "cpuSocket",
+            "socketCount",
+            "family",
+            "line",
+            "graphicsModel",
+            "thermalSolution"
+          ],
+          "missing_cells": {
+            "model": 0,
+            "launchDate": 321,
+            "numCores": 5,
+            "numThreads": 60,
+            "baseClock": 0,
+            "maxboostClock": 81,
+            "allCoreBoostSpeed": 568,
+            "L1Cache": 259,
+            "L2Cache": 66,
+            "L3Cache": 207,
+            "processTech": 102,
+            "PCIeVersion": 258,
+            "PCIeLanes": 478,
+            "defaultTDP": 8,
+            "configTDP": 431,
+            "tjMax": 135,
+            "sysMemType": 72,
+            "sysMemSpecs": 98,
+            "memChannels": 180,
+            "perSocketMemBW": 520,
+            "graphicsCores": 328,
+            "graphicsFreq": 286,
+            "unlocked": 93,
+            "platform": 0,
+            "cpuSocket": 27,
+            "socketCount": 502,
+            "family": 0,
+            "line": 0,
+            "graphicsModel": 269,
+            "thermalSolution": 535
+          },
+          "examples": [
+            {
+              "model": "AMD Ryzen™ 5 6600H",
+              "launchDate": "2022",
+              "numCores": "6",
+              "numThreads": "12",
+              "baseClock": "3.3",
+              "maxboostClock": "4.5",
+              "allCoreBoostSpeed": "",
+              "L1Cache": "384",
+              "L2Cache": "3",
+              "L3Cache": "16",
+              "processTech": "6",
+              "PCIeVersion": "4.0",
+              "PCIeLanes": "",
+              "defaultTDP": "45",
+              "configTDP": "",
+              "tjMax": "95",
+              "sysMemType": "DDR5",
+              "sysMemSpecs": "",
+              "memChannels": "4",
+              "perSocketMemBW": "",
+              "graphicsCores": "6",
+              "graphicsFreq": "1900",
+              "unlocked": "No",
+              "platform": "Laptop",
+              "cpuSocket": "FP7",
+              "socketCount": "",
+              "family": "AMD Ryzen™ Processors",
+              "line": "AMD Ryzen™ 5 Mobile Processors with Radeon™ Graphics",
+              "graphicsModel": "AMD Radeon™ 660M",
+              "thermalSolution": ""
+            },
+            {
+              "model": "AMD Ryzen™ 5 6600HS​",
+              "launchDate": "2022",
+              "numCores": "6",
+              "numThreads": "12",
+              "baseClock": "3.3",
+              "maxboostClock": "4.5",
+              "allCoreBoostSpeed": "",
+              "L1Cache": "384",
+              "L2Cache": "3",
+              "L3Cache": "16",
+              "processTech": "6",
+              "PCIeVersion": "4.0",
+              "PCIeLanes": "",
+              "defaultTDP": "35",
+              "configTDP": "",
+              "tjMax": "95",
+              "sysMemType": "DDR5",
+              "sysMemSpecs": "",
+              "memChannels": "4",
+              "perSocketMemBW": "",
+              "graphicsCores": "6",
+              "graphicsFreq": "1900",
+              "unlocked": "No",
+              "platform": "Laptop",
+              "cpuSocket": "FP7",
+              "socketCount": "",
+              "family": "AMD Ryzen™ Processors",
+              "line": "AMD Ryzen™ 5 Mobile Processors with Radeon™ Graphics",
+              "graphicsModel": "AMD Radeon™ 660M",
+              "thermalSolution": ""
+            }
+          ]
+        },
+        {
+          "filename": "INTELpartialspecs_adjusted.csv",
+          "rows": 2880,
+          "columns": [
+            "product",
+            "releaseDate",
+            "cores",
+            "threads",
+            "maxTurboClock",
+            "baseClock",
+            "cache",
+            "cacheInfo",
+            "TDP",
+            "lith",
+            "status",
+            "integratedG"
+          ],
+          "missing_cells": {
+            "product": 0,
+            "releaseDate": 412,
+            "cores": 0,
+            "threads": 1937,
+            "maxTurboClock": 1459,
+            "baseClock": 62,
+            "cache": 56,
+            "cacheInfo": 566,
+            "TDP": 1928,
+            "lith": 1932,
+            "status": 0,
+            "integratedG": 1670
+          },
+          "examples": [
+            {
+              "product": "Atom x6200FE",
+              "releaseDate": "2021",
+              "cores": "2",
+              "threads": "",
+              "maxTurboClock": "",
+              "baseClock": "1",
+              "cache": "1.5",
+              "cacheInfo": "",
+              "TDP": "",
+              "lith": "",
+              "status": "Launched",
+              "integratedG": "N/A"
+            },
+            {
+              "product": "Atom x6211E",
+              "releaseDate": "2021",
+              "cores": "2",
+              "threads": "",
+              "maxTurboClock": "",
+              "baseClock": "1.3",
+              "cache": "1.5",
+              "cacheInfo": "L2 Cache",
+              "TDP": "",
+              "lith": "",
+              "status": "Launched",
+              "integratedG": "Intel UHD Graphics for 10th Generation Intel Core Processors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "alanjo/graphics-card-full-specs",
+      "page_url": "https://www.kaggle.com/datasets/alanjo/graphics-card-full-specs",
+      "version": 24,
+      "source_updated_at": "2024-08-27T07:08:06.593Z",
+      "uploader_declared_license": "CC0: Public Domain",
+      "original_source_rights": "Not independently verified; see metadata.description",
+      "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__graphics-card-full-specs/dataset.zip",
+      "receipt": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/graphics-card-full-specs?datasetVersionNumber=24",
+        "retrieved_at": "2026-10-27T05:23:05.059237+00:00",
+        "bytes": 70870,
+        "sha256": "3d9cca21c13e51f09fa81f5fba672ed97e3f32e06c97862f63d130b0799f5c52",
+        "response_headers": {
+          "etag": "\"232785bd7c3ed282914cd4d9d1290b24\"",
+          "last-modified": "Tue, 27 Aug 2024 07:08:09 GMT",
+          "content-type": "application/zip"
+        }
+      },
+      "tables": [
+        {
+          "filename": "gpu_specs_v6.csv",
+          "rows": 2889,
+          "columns": [
+            "manufacturer",
+            "productName",
+            "releaseYear",
+            "memSize",
+            "memBusWidth",
+            "gpuClock",
+            "memClock",
+            "unifiedShader",
+            "tmu",
+            "rop",
+            "pixelShader",
+            "vertexShader",
+            "igp",
+            "bus",
+            "memType",
+            "gpuChip"
+          ],
+          "missing_cells": {
+            "manufacturer": 0,
+            "productName": 0,
+            "releaseYear": 44,
+            "memSize": 412,
+            "memBusWidth": 412,
+            "gpuClock": 0,
+            "memClock": 412,
+            "unifiedShader": 824,
+            "tmu": 0,
+            "rop": 0,
+            "pixelShader": 2065,
+            "vertexShader": 2065,
+            "igp": 0,
+            "bus": 0,
+            "memType": 0,
+            "gpuChip": 0
+          },
+          "examples": [
+            {
+              "manufacturer": "NVIDIA",
+              "productName": "GeForce RTX 4050",
+              "releaseYear": "2023",
+              "memSize": "8",
+              "memBusWidth": "128",
+              "gpuClock": "1925",
+              "memClock": "2250",
+              "unifiedShader": "3840",
+              "tmu": "120",
+              "rop": "48",
+              "pixelShader": "",
+              "vertexShader": "",
+              "igp": "No",
+              "bus": "PCIe 4.0 x16",
+              "memType": "GDDR6",
+              "gpuChip": "AD106"
+            },
+            {
+              "manufacturer": "Intel",
+              "productName": "Arc A350M",
+              "releaseYear": "2022",
+              "memSize": "4",
+              "memBusWidth": "64",
+              "gpuClock": "300",
+              "memClock": "1500",
+              "unifiedShader": "768",
+              "tmu": "48",
+              "rop": "24",
+              "pixelShader": "",
+              "vertexShader": "",
+              "igp": "No",
+              "bus": "PCIe 4.0 x8",
+              "memType": "GDDR6",
+              "gpuChip": "DG2-128"
+            }
+          ]
+        },
+        {
+          "filename": "gpu_specs_v7.csv",
+          "rows": 3056,
+          "columns": [
+            "manufacturer",
+            "productName",
+            "releaseYear",
+            "memSize",
+            "memBusWidth",
+            "gpuClock",
+            "memClock",
+            "unifiedShader",
+            "tmu",
+            "rop",
+            "pixelShader",
+            "vertexShader",
+            "igp",
+            "bus",
+            "memType",
+            "gpuChip"
+          ],
+          "missing_cells": {
+            "manufacturer": 0,
+            "productName": 0,
+            "releaseYear": 44,
+            "memSize": 441,
+            "memBusWidth": 2868,
+            "gpuClock": 0,
+            "memClock": 441,
+            "unifiedShader": 824,
+            "tmu": 0,
+            "rop": 0,
+            "pixelShader": 2232,
+            "vertexShader": 2232,
+            "igp": 0,
+            "bus": 0,
+            "memType": 441,
+            "gpuChip": 0
+          },
+          "examples": [
+            {
+              "manufacturer": "NVIDIA",
+              "productName": "GeForce RTX 5090",
+              "releaseYear": "2025",
+              "memSize": "28",
+              "memBusWidth": "448",
+              "gpuClock": "900",
+              "memClock": "1200",
+              "unifiedShader": "8192",
+              "tmu": "256",
+              "rop": "128",
+              "pixelShader": "",
+              "vertexShader": "",
+              "igp": "No",
+              "bus": "PCIe 4.0 x16",
+              "memType": " HBM2e",
+              "gpuChip": "Arctic Sound"
+            },
+            {
+              "manufacturer": "NVIDIA",
+              "productName": "GeForce RTX 5080",
+              "releaseYear": "2025",
+              "memSize": "16",
+              "memBusWidth": "256",
+              "gpuClock": "900",
+              "memClock": "1215",
+              "unifiedShader": "6912",
+              "tmu": "432",
+              "rop": "192",
+              "pixelShader": "",
+              "vertexShader": "",
+              "igp": "No",
+              "bus": "PCIe 4.0 x16",
+              "memType": "HBM2e",
+              "gpuChip": "GA100"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "blender": {
+    "receipt": {
+      "url": "https://opendata.blender.org/snapshots/opendata-latest.zip",
+      "retrieved_at": "2026-10-27T05:23:01.125623+00:00",
+      "bytes": 101931415,
+      "sha256": "bb32ad24b7ec2b17217e68fc1bdf1df37f540673b74bdba9aa03ecc0e2457c13",
+      "response_headers": {
+        "etag": "\"6adfe9d1-6135997\"",
+        "last-modified": "Tue, 27 Oct 2026 00:01:21 GMT",
+        "content-type": "application/zip"
+      }
+    },
+    "members": [
+      {
+        "name": "LICENSE.txt",
+        "uncompressed_bytes": 7049
+      },
+      {
+        "name": "opendata-2026-10-27-000000+0000.jsonl",
+        "uncompressed_bytes": 1896619551
+      },
+      {
+        "name": "README.txt",
+        "uncompressed_bytes": 374
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+<?php
+declare(strict_types=1);
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+function fail_response(int $status, string $message): never {
+    http_response_code($status);
+    echo json_encode(['error' => ['message' => $message]], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$routes = [
+    'health' => ['/api/health', 'GET'],
+    'model' => ['/api/model', 'GET'],
+    'example' => ['/api/example', 'GET'],
+    'catalog' => ['/api/catalog', 'GET'],
+    'search' => ['/api/search', 'GET'],
+    'predict' => ['/api/predict', 'POST'],
+];
+$action = $_GET['action'] ?? '';
+if (!is_string($action) || !isset($routes[$action])) {
+    fail_response(404, 'Unknown API action.');
+}
+[$path, $method] = $routes[$action];
+if ($_SERVER['REQUEST_METHOD'] !== $method) {
+    header('Allow: ' . $method);
+    fail_response(405, 'This action does not support that request method.');
+}
+$backend = rtrim(getenv('PREDICTION_API_URL') ?: 'http://127.0.0.1:8000', '/');
+$parsed = parse_url($backend);
+if (!$parsed || ($parsed['scheme'] ?? '') !== 'http' ||
+    !in_array($parsed['host'] ?? '', ['127.0.0.1', 'localhost', '::1'], true) ||
+    isset($parsed['user']) || isset($parsed['pass']) || isset($parsed['query'])) {
+    fail_response(503, 'The local API connection is not configured correctly.');
+}
+$parameters = [];
+foreach (['component', 'q', 'country', 'limit'] as $key) {
+    if (isset($_GET[$key]) && is_string($_GET[$key])) {
+        $parameters[$key] = $_GET[$key];
+    }
+}
+$url = $backend . $path . ($parameters ? '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986) : '');
+if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 262144) {
+    fail_response(413, 'The build request is too large.');
+}
+$body = $method === 'POST' ? file_get_contents('php://input', false, null, 0, 262145) : '';
+if ($body !== false && strlen($body) > 262144) {
+    fail_response(413, 'The build request is too large.');
+}
+$context = stream_context_create(['http' => [
+    'method' => $method,
+    'header' => "Accept: application/json\r\nContent-Type: application/json\r\nConnection: close\r\n",
+    'content' => $body ?: '',
+    'timeout' => 35,
+    'ignore_errors' => true,
+    'follow_location' => 0,
+]]);
+$response = @file_get_contents($url, false, $context);
+if ($response === false) {
+    fail_response(503, 'The local prediction service is unavailable. Start the development services and try again.');
+}
+$status = 502;
+foreach ($http_response_header ?? [] as $line) {
+    if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $line, $matches)) {
+        $status = (int)$matches[1];
+        break;
+    }
+}
+json_decode($response);
+if (json_last_error() !== JSON_ERROR_NONE) {
+    fail_response(502, 'The prediction service returned an invalid response.');
+}
+http_response_code($status);
+echo $response;

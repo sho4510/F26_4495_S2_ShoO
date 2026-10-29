@@ -1,0 +1,79 @@
+{
+  "numeric": [
+    "cores",
+    "threads",
+    "base_mhz",
+    "boost_mhz",
+    "cache_l2_kb",
+    "cache_l3_kb",
+    "cache_unspecified_kb",
+    "tdp_w",
+    "process_nm"
+  ],
+  "categorical": [
+    "vendor",
+    "segment",
+    "context"
+  ],
+  "statistics": {
+    "cores": {
+      "median": 2.1972245773362196,
+      "mean": 2.2349948005139555,
+      "std": 0.4252374347426131
+    },
+    "threads": {
+      "median": 2.833213344056216,
+      "mean": 2.8087335750105615,
+      "std": 0.45402192190817625
+    },
+    "base_mhz": {
+      "median": 8.071218539969863,
+      "mean": 7.99529924548675,
+      "std": 0.24506876142452727
+    },
+    "boost_mhz": {
+      "median": 8.434028950155469,
+      "mean": 8.410827518504709,
+      "std": 0.106110950792251
+    },
+    "cache_l2_kb": {
+      "median": 8.318010277546872,
+      "mean": 8.2298586817185,
+      "std": 0.2972936906935831
+    },
+    "cache_l3_kb": {
+      "median": 9.704121561132915,
+      "mean": 9.861660991988897,
+      "std": 0.7800292735967644
+    },
+    "cache_unspecified_kb": {
+      "median": 9.704121561132915,
+      "mean": 9.635712569492542,
+      "std": 0.2800148748214703
+    },
+    "tdp_w": {
+      "median": 4.189654742026425,
+      "mean": 4.26048985830079,
+      "std": 0.6330454633903814
+    },
+    "process_nm": {
+      "median": 2.70805020110221,
+      "mean": 2.4995032432284177,
+      "std": 0.2790166823835795
+    }
+  },
+  "vocab": {
+    "vendor": {
+      "amd": 1,
+      "apple": 2,
+      "intel": 3
+    },
+    "segment": {
+      "Desktop": 1,
+      "Laptop": 2
+    },
+    "context": {
+      "Cinebench R23": 1
+    }
+  }
+}

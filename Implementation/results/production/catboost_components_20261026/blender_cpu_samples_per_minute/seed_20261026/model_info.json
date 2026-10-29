@@ -1,0 +1,92 @@
+{
+  "task": "blender_cpu_samples_per_minute",
+  "metric": "cpu_render",
+  "component": "CPU",
+  "benchmark": "Blender scene samples_per_minute",
+  "unit": "samples/min",
+  "higher_is_better": true,
+  "seed": 20261026,
+  "trees": 495,
+  "settings": {
+    "depth": 8,
+    "l2_leaf_reg": 10,
+    "learning_rate": 0.05
+  },
+  "fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "test_used_for_selection": false,
+  "validation_from_train_only_model": true,
+  "numeric_ranges": {
+    "cores": {
+      "min": 1.0,
+      "max": 254.0
+    },
+    "threads": {
+      "min": 2.0,
+      "max": 384.0
+    },
+    "base_mhz": {
+      "min": 800.0,
+      "max": 4300.0
+    },
+    "boost_mhz": {
+      "min": 2000.0,
+      "max": 5300.0
+    },
+    "cache_l2_kb": {
+      "min": 1024.0,
+      "max": 32768.0
+    },
+    "cache_l3_kb": {
+      "min": 4096.0,
+      "max": 262144.0
+    },
+    "cache_unspecified_kb": {
+      "min": 1536.0,
+      "max": 58368.0
+    },
+    "tdp_w": {
+      "min": 4.5,
+      "max": 280.0
+    },
+    "process_nm": {
+      "min": 7.0,
+      "max": 32.0
+    },
+    "benchmark_threads": {
+      "min": 2.0,
+      "max": 384.0
+    }
+  },
+  "notes": [
+    "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+  ],
+  "seconds": 8.681222096987767,
+  "feature_names": [
+    "cores_log_scaled",
+    "cores_missing",
+    "threads_log_scaled",
+    "threads_missing",
+    "base_mhz_log_scaled",
+    "base_mhz_missing",
+    "boost_mhz_log_scaled",
+    "boost_mhz_missing",
+    "cache_l2_kb_log_scaled",
+    "cache_l2_kb_missing",
+    "cache_l3_kb_log_scaled",
+    "cache_l3_kb_missing",
+    "cache_unspecified_kb_log_scaled",
+    "cache_unspecified_kb_missing",
+    "tdp_w_log_scaled",
+    "tdp_w_missing",
+    "process_nm_log_scaled",
+    "process_nm_missing",
+    "benchmark_threads_log_scaled",
+    "benchmark_threads_missing",
+    "vendor",
+    "context",
+    "os"
+  ]
+}

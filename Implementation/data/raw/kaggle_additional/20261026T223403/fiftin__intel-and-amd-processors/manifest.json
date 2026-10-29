@@ -1,0 +1,266 @@
+{
+  "ref": "fiftin/intel-and-amd-processors",
+  "source_url": "https://www.kaggle.com/datasets/fiftin/intel-and-amd-processors",
+  "version": 5,
+  "updated_at": "2021-12-04T20:28:00.917Z",
+  "uploader_license": "CC0: Public Domain",
+  "sha256": "61e74e7e8b91dce61c8abdf59bb95c19a727fad5e260a08933500073195849ca",
+  "bytes": 208160,
+  "tables": [
+    {
+      "file": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/Windows11_supported_intel_processors.csv",
+      "rows": 584,
+      "columns": [
+        "processor_name",
+        ""
+      ],
+      "sha256": "33c71ca6d5359decad0896372fc4566a1e2f72372e8b9d7a14f307f42b9ef0ce",
+      "examples": [
+        {
+          "processor_name": "Intel Atom x6200FE",
+          "": ""
+        }
+      ]
+    },
+    {
+      "file": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/amd_archive_processors.csv",
+      "rows": 496,
+      "columns": [
+        "id",
+        "name",
+        "base_frequency",
+        "tdp",
+        "max_temp",
+        "url",
+        "socket",
+        "product_line",
+        "lithography",
+        "opn_tray",
+        "opn_pib",
+        "revision",
+        "cache_l1",
+        "cache_l2",
+        "cache_l3",
+        "first_mention_year"
+      ],
+      "sha256": "870626215adf37afed0eda64aee8e61121e10827e88adad68e44be8fb3a436d7",
+      "examples": [
+        {
+          "id": "1",
+          "name": "AMD Athlon II X2 210e",
+          "base_frequency": "2600",
+          "tdp": "45",
+          "max_temp": "71",
+          "url": "https://web.archive.org/web/20131123023118/http://products.amd.com/pages/DesktopCPUDetail.aspx?id=725&f1=&f2=&f3=&f4=&f5=&f6=&f7=&f8=&f9=&f10=&f11=&f12=",
+          "socket": "AM3",
+          "product_line": "AMD Athlon II X2",
+          "lithography": "45",
+          "opn_tray": "AD210EHDK22GI",
+          "opn_pib": "AD210EHDGIBOX",
+          "revision": "C2",
+          "cache_l1": "128",
+          "cache_l2": "512",
+          "cache_l3": "",
+          "first_mention_year": "2013"
+        }
+      ]
+    },
+    {
+      "file": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/amd_processors.csv",
+      "rows": 538,
+      "columns": [
+        "id",
+        "cores",
+        "threads",
+        "name",
+        "launch_date",
+        "lithography",
+        "base_frequency",
+        "turbo_frequency",
+        "cache_l1",
+        "cache_l2",
+        "cache_l3",
+        "tdp",
+        "product_line",
+        "socket",
+        "memory_type",
+        "url",
+        "vertical_segment",
+        "max_temp",
+        "max_memory_speed",
+        "sku"
+      ],
+      "sha256": "5eca6a16983aa43084a0cd86b55066c40cf196c28cc4b5f50ad9234f81193f72",
+      "examples": [
+        {
+          "id": "1",
+          "cores": "16",
+          "threads": "32",
+          "name": "AMD Ryzen 9 5950X",
+          "launch_date": "2020-11-05",
+          "lithography": "7",
+          "base_frequency": "3400",
+          "turbo_frequency": "4900",
+          "cache_l1": "",
+          "cache_l2": "8192",
+          "cache_l3": "65536",
+          "tdp": "105",
+          "product_line": "AMD Ryzen 9 Desktop Processors",
+          "socket": "AM4",
+          "memory_type": "DDR4",
+          "url": "https://www.amd.com/en/product/10456",
+          "vertical_segment": "Boxed Processor",
+          "max_temp": "90",
+          "max_memory_speed": "3200",
+          "sku": "10456"
+        }
+      ]
+    },
+    {
+      "file": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/cpu_benchmarks.csv",
+      "rows": 1667,
+      "columns": [
+        "id",
+        "manufacturer",
+        "sku",
+        "rating",
+        "url"
+      ],
+      "sha256": "46a95b74f019068844e57dc048abb4ad7b96b96414002a1744e4cf330bdf9f06",
+      "examples": [
+        {
+          "id": "1",
+          "manufacturer": "amd",
+          "sku": "10456",
+          "rating": "46113",
+          "url": "https://www.cpubenchmark.net/cpu.php?cpu=AMD+Ryzen+9+5950X&id=3862"
+        }
+      ]
+    },
+    {
+      "file": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/intel_ark_processors.csv",
+      "rows": 2877,
+      "columns": [
+        "id",
+        "cores",
+        "threads",
+        "name",
+        "processor_number",
+        "launch_date",
+        "lithography",
+        "bus_speed",
+        "base_frequency",
+        "turbo_frequency",
+        "configurable_tdp_up_frequency",
+        "cache_size",
+        "tdp",
+        "configurable_tdp_up",
+        "price",
+        "product_line",
+        "socket",
+        "memory_type",
+        "url",
+        "vertical_segment",
+        "max_memory_size",
+        "status",
+        "max_temp",
+        "sku",
+        "package_size"
+      ],
+      "sha256": "d4db4117cd9ff145d0a053b40c8e369ad5a1fdc467fb73cdd3898543035f72fe",
+      "examples": [
+        {
+          "id": "1",
+          "cores": "4",
+          "threads": "8",
+          "name": "Intel Itanium 9750",
+          "processor_number": "9750",
+          "launch_date": "2017-05-01",
+          "lithography": "32",
+          "bus_speed": "6.4",
+          "base_frequency": "2530",
+          "turbo_frequency": "",
+          "configurable_tdp_up_frequency": "",
+          "cache_size": "32768",
+          "tdp": "170",
+          "configurable_tdp_up": "",
+          "price": "",
+          "product_line": "",
+          "socket": "LGA1248",
+          "memory_type": "",
+          "url": "https://ark.intel.com/content/www/us/en/ark/products/122884/intel-itanium-processor-9750-32m-cache-2-53-ghz.html",
+          "vertical_segment": "Server",
+          "max_memory_size": "",
+          "status": "Discontinued",
+          "max_temp": "95",
+          "sku": "122884",
+          "package_size": ""
+        }
+      ]
+    },
+    {
+      "file": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/intel_processors.csv",
+      "rows": 1098,
+      "columns": [
+        "id",
+        "cores",
+        "threads",
+        "name",
+        "processor_number",
+        "launch_date",
+        "lithography",
+        "bus_speed",
+        "base_frequency",
+        "turbo_frequency",
+        "configurable_tdp_up_frequency",
+        "cache_size",
+        "tdp",
+        "configurable_tdp_up",
+        "price",
+        "product_line",
+        "socket",
+        "memory_type",
+        "url",
+        "vertical_segment",
+        "max_memory_size",
+        "status",
+        "max_temp",
+        "sku",
+        "package_size",
+        "fullname"
+      ],
+      "sha256": "e96ba7c267b49b9b15b7958a9aa0e777d5afc62da339835b14225c47fe72f4aa",
+      "examples": [
+        {
+          "id": "1",
+          "cores": "2",
+          "threads": "2",
+          "name": "Intel Atom C2338",
+          "processor_number": "C2338",
+          "launch_date": "2013-08-01",
+          "lithography": "22",
+          "bus_speed": "",
+          "base_frequency": "1700",
+          "turbo_frequency": "2000",
+          "configurable_tdp_up_frequency": "",
+          "cache_size": "1024",
+          "tdp": "7",
+          "configurable_tdp_up": "",
+          "price": "60",
+          "product_line": "Intel Atom Processor C Series",
+          "socket": "FCBGA1283",
+          "memory_type": "DDR3/DDR3L 1333",
+          "url": "https://www.intel.com/content/www/us/en/products/sku/77976/intel-atom-processor-c2338-1m-cache-1-70-ghz/specifications.html",
+          "vertical_segment": "Embedded",
+          "max_memory_size": "16777216",
+          "status": "Launched",
+          "max_temp": "",
+          "sku": "77976",
+          "package_size": "34 mm x 28 mm",
+          "fullname": "Intel Atom Processor C2338 (1M Cache, 1.70 GHz)"
+        }
+      ]
+    }
+  ],
+  "training_status": "pending_audit_not_used"
+}

@@ -1,0 +1,12 @@
+{
+  "conditions": [
+    "context"
+  ],
+  "rows": [
+    {
+      "context": "2022 aggregate; host platform unavailable",
+      "reference": 34.0
+    }
+  ],
+  "definition": "Fixed model-equal median from train+validation only; no test targets."
+}

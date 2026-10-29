@@ -1,0 +1,71 @@
+{
+  "numeric": [
+    "fp32_tflops",
+    "bandwidth_gbs",
+    "vram_gb",
+    "shaders",
+    "rt_cores",
+    "tensor_cores",
+    "gpu_clock_mhz",
+    "tdp_w"
+  ],
+  "categorical": [
+    "vendor",
+    "context"
+  ],
+  "statistics": {
+    "fp32_tflops": {
+      "median": 1.1810682401383725,
+      "mean": 1.3099863095699162,
+      "std": 0.8019483970662205
+    },
+    "bandwidth_gbs": {
+      "median": 5.081404364984463,
+      "mean": 4.827821449263468,
+      "std": 1.0407670187077624
+    },
+    "vram_gb": {
+      "median": 1.6094379124341003,
+      "mean": 1.627543669097126,
+      "std": 0.6947450798622347
+    },
+    "shaders": {
+      "median": 6.932447891572509,
+      "mean": 6.86368237760507,
+      "std": 1.0514341340008704
+    },
+    "rt_cores": {
+      "median": 3.6372397793869355,
+      "mean": 3.1629691761815444,
+      "std": 1.4189002134617072
+    },
+    "tensor_cores": {
+      "median": 5.6379492416486965,
+      "mean": 5.546244453536402,
+      "std": 0.5547097374031027
+    },
+    "gpu_clock_mhz": {
+      "median": 6.9650803456014065,
+      "mean": 7.0093479030935235,
+      "std": 0.3487115616296542
+    },
+    "tdp_w": {
+      "median": 4.61512051684126,
+      "mean": 4.537085553434831,
+      "std": 0.8324449467878233
+    }
+  },
+  "vocab": {
+    "vendor": {
+      "amd": 1,
+      "nvidia": 2,
+      "unknown": 3
+    },
+    "context": {
+      "CUDA": 1,
+      "Metal": 2,
+      "OpenCL": 3,
+      "Vulkan": 4
+    }
+  }
+}

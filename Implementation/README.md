@@ -69,7 +69,7 @@ MAPE can take these different 50% and 0.005% in terms of denominator, so it fits
 
 **Problem:** How should the system combine individual component predictions into an overall PC performance score?
 
-Currently, the system simply presents the predicted benchmark results together without calculating a unified performance score.
+The current implementation calculates a workload-specific normalized recommendation index using a fixed reference of 100 and explicit profile weights. It is not measured universal whole-PC performance.
 
 **Questions to investigate:**
 
@@ -125,9 +125,9 @@ Potential recommendation criteria include:
 | Transformer vs. CatBoost comparison | Completed |
 | CatBoost architecture adoption | Completed |
 | CPU, GPU, RAM, SSD, and HDD prediction coverage | Implemented |
-| Unified PC performance scoring | Not implemented |
+| Unified PC performance scoring | Implemented as an experimental workload-specific index |
 | Improved prediction for unseen hardware | Needs improvement |
-| Automated component data fetching | Not implemented |
+| Automated component data fetching | Partial: SerpAPI product search and local specification matching |
 | PC component exploration and optimization | Not implemented |
 | PC recommendation system | Not implemented |
 

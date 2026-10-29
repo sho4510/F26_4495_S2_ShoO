@@ -1,0 +1,12 @@
+{
+  "conditions": [
+    "context"
+  ],
+  "rows": [
+    {
+      "context": "Cinebench R23",
+      "reference": 11201.0
+    }
+  ],
+  "definition": "Fixed model-equal median from train+validation only; no test targets."
+}

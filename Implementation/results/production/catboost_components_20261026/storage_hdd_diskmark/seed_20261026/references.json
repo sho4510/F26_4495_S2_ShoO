@@ -1,0 +1,12 @@
+{
+  "conditions": [
+    "context"
+  ],
+  "rows": [
+    {
+      "context": "Disk Mark 2022 snapshot; benchmark version unspecified",
+      "reference": 490.0
+    }
+  ],
+  "definition": "Fixed model-equal median from train+validation only; no test targets."
+}

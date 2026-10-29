@@ -1,0 +1,451 @@
+[
+  {
+    "name": "cpu_passmark_cpuMark",
+    "component": "CPU",
+    "benchmark": "PassMark",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm"
+    ],
+    "categorical": [
+      "vendor",
+      "segment",
+      "context"
+    ],
+    "notes": [
+      "2022 aggregate; benchmark version unavailable."
+    ]
+  },
+  {
+    "name": "cpu_passmark_threadMark",
+    "component": "CPU",
+    "benchmark": "PassMark",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm"
+    ],
+    "categorical": [
+      "vendor",
+      "segment",
+      "context"
+    ],
+    "notes": [
+      "2022 aggregate; benchmark version unavailable."
+    ]
+  },
+  {
+    "name": "cpu_cinebench_r23_singleScore",
+    "component": "CPU",
+    "benchmark": "Cinebench R23",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm"
+    ],
+    "categorical": [
+      "vendor",
+      "segment",
+      "context"
+    ],
+    "notes": [
+      "Excluded 1 rows with inconsistent cores/threads."
+    ]
+  },
+  {
+    "name": "cpu_cinebench_r23_multiScore",
+    "component": "CPU",
+    "benchmark": "Cinebench R23",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm"
+    ],
+    "categorical": [
+      "vendor",
+      "segment",
+      "context"
+    ],
+    "notes": [
+      "Excluded 1 rows with inconsistent cores/threads."
+    ]
+  },
+  {
+    "name": "gpu_passmark_G3Dmark",
+    "component": "GPU",
+    "benchmark": "PassMark GPU",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "fp32_tflops",
+      "bandwidth_gbs",
+      "vram_gb",
+      "shaders",
+      "rt_cores",
+      "tensor_cores",
+      "gpu_clock_mhz",
+      "tdp_w"
+    ],
+    "categorical": [
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "2022 aggregate; benchmark version unavailable. Missing specifications stay missing."
+    ]
+  },
+  {
+    "name": "gpu_passmark_G2Dmark",
+    "component": "GPU",
+    "benchmark": "PassMark GPU",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "fp32_tflops",
+      "bandwidth_gbs",
+      "vram_gb",
+      "shaders",
+      "rt_cores",
+      "tensor_cores",
+      "gpu_clock_mhz",
+      "tdp_w"
+    ],
+    "categorical": [
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "2022 aggregate; benchmark version unavailable. Missing specifications stay missing."
+    ]
+  },
+  {
+    "name": "gpu_geekbench_2022",
+    "component": "GPU",
+    "benchmark": "Geekbench GPU snapshot 2022",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "fp32_tflops",
+      "bandwidth_gbs",
+      "vram_gb",
+      "shaders",
+      "rt_cores",
+      "tensor_cores",
+      "gpu_clock_mhz",
+      "tdp_w"
+    ],
+    "categorical": [
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "API scores modeled conditionally; snapshots kept separate. 2024 benchmark major version remains unverified."
+    ]
+  },
+  {
+    "name": "gpu_geekbench_2024_unverified_version",
+    "component": "GPU",
+    "benchmark": "Geekbench GPU snapshot 2024_unverified_version",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "fp32_tflops",
+      "bandwidth_gbs",
+      "vram_gb",
+      "shaders",
+      "rt_cores",
+      "tensor_cores",
+      "gpu_clock_mhz",
+      "tdp_w"
+    ],
+    "categorical": [
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "API scores modeled conditionally; snapshots kept separate. 2024 benchmark major version remains unverified."
+    ]
+  },
+  {
+    "name": "ram_latency",
+    "component": "RAM",
+    "benchmark": "PassMark memory snapshot",
+    "unit": "source_native_unverified",
+    "higher_is_better": false,
+    "numeric": [
+      "capacity_gb",
+      "explicit_rate_mt_s"
+    ],
+    "categorical": [
+      "generation",
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "Native target units unverified; do not label predictions ns/MB/s. CPU/channel/timings are missing. No other performance target is an input."
+    ]
+  },
+  {
+    "name": "ram_readUncached",
+    "component": "RAM",
+    "benchmark": "PassMark memory snapshot",
+    "unit": "source_native_unverified",
+    "higher_is_better": true,
+    "numeric": [
+      "capacity_gb",
+      "explicit_rate_mt_s"
+    ],
+    "categorical": [
+      "generation",
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "Native target units unverified; do not label predictions ns/MB/s. CPU/channel/timings are missing. No other performance target is an input."
+    ]
+  },
+  {
+    "name": "ram_write",
+    "component": "RAM",
+    "benchmark": "PassMark memory snapshot",
+    "unit": "source_native_unverified",
+    "higher_is_better": true,
+    "numeric": [
+      "capacity_gb",
+      "explicit_rate_mt_s"
+    ],
+    "categorical": [
+      "generation",
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "Native target units unverified; do not label predictions ns/MB/s. CPU/channel/timings are missing. No other performance target is an input."
+    ]
+  },
+  {
+    "name": "storage_ssd_diskmark",
+    "component": "SSD",
+    "benchmark": "PassMark Disk Mark",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "capacity_reported",
+      "explicit_pcie_generation"
+    ],
+    "categorical": [
+      "interface_hint",
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "No rank, price, value, samples, or test date inputs. Capacity alone cannot describe controller/NAND/firmware."
+    ]
+  },
+  {
+    "name": "storage_hdd_diskmark",
+    "component": "HDD",
+    "benchmark": "PassMark Disk Mark",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "capacity_reported",
+      "explicit_pcie_generation"
+    ],
+    "categorical": [
+      "interface_hint",
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "No rank, price, value, samples, or test date inputs. Capacity alone cannot describe controller/NAND/firmware."
+    ]
+  },
+  {
+    "name": "blender_cpu_samples_per_minute",
+    "component": "CPU",
+    "benchmark": "Blender scene samples_per_minute",
+    "unit": "samples/min",
+    "higher_is_better": true,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm",
+      "benchmark_threads"
+    ],
+    "categorical": [
+      "vendor",
+      "context",
+      "os"
+    ],
+    "notes": [
+      "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+    ]
+  },
+  {
+    "name": "blender_cpu_render_time_seconds",
+    "component": "CPU",
+    "benchmark": "Blender scene render_time_seconds",
+    "unit": "seconds",
+    "higher_is_better": false,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm",
+      "benchmark_threads"
+    ],
+    "categorical": [
+      "vendor",
+      "context",
+      "os"
+    ],
+    "notes": [
+      "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+    ]
+  },
+  {
+    "name": "blender_gpu_samples_per_minute",
+    "component": "GPU",
+    "benchmark": "Blender scene samples_per_minute",
+    "unit": "samples/min",
+    "higher_is_better": true,
+    "numeric": [
+      "fp32_tflops",
+      "bandwidth_gbs",
+      "vram_gb",
+      "shaders",
+      "rt_cores",
+      "tensor_cores",
+      "gpu_clock_mhz",
+      "tdp_w"
+    ],
+    "categorical": [
+      "vendor",
+      "context",
+      "os"
+    ],
+    "notes": [
+      "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+    ]
+  },
+  {
+    "name": "blender_gpu_render_time_seconds",
+    "component": "GPU",
+    "benchmark": "Blender scene render_time_seconds",
+    "unit": "seconds",
+    "higher_is_better": false,
+    "numeric": [
+      "fp32_tflops",
+      "bandwidth_gbs",
+      "vram_gb",
+      "shaders",
+      "rt_cores",
+      "tensor_cores",
+      "gpu_clock_mhz",
+      "tdp_w"
+    ],
+    "categorical": [
+      "vendor",
+      "context",
+      "os"
+    ],
+    "notes": [
+      "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+    ]
+  },
+  {
+    "name": "cpu_fiftin_rating",
+    "component": "CPU",
+    "benchmark": "Historical PassMark rating",
+    "unit": "points",
+    "higher_is_better": true,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm"
+    ],
+    "categorical": [
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "Historical aggregate. Do not compare raw scores with another PassMark release."
+    ]
+  },
+  {
+    "name": "cpu_openbenchmarking_2021",
+    "component": "CPU",
+    "benchmark": "OpenBenchmarking 2021 suites",
+    "unit": "source_native_unverified",
+    "higher_is_better": null,
+    "numeric": [
+      "cores",
+      "threads",
+      "base_mhz",
+      "boost_mhz",
+      "cache_l2_kb",
+      "cache_l3_kb",
+      "cache_unspecified_kb",
+      "tdp_w",
+      "process_nm"
+    ],
+    "categorical": [
+      "vendor",
+      "context"
+    ],
+    "notes": [
+      "Only 17437/29032 rows matched physical CPU facts. Suite/version/settings/units are incompletely recorded; exploratory conditional regression, not a universal score."
+    ]
+  }
+]

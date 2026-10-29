@@ -1,0 +1,92 @@
+{
+  "audit_date_local": "2026-10-26",
+  "timezone": "America/Los_Angeles",
+  "models_retrained": false,
+  "existing_training_tables_modified": false,
+  "fetch_system_restored": false,
+  "datasets": [
+    {
+      "ref": "ellimaaac/gpus-specs-from-1986-to-2026",
+      "rows": 3203,
+      "columns": 134,
+      "status": "REFERENCE_CANDIDATE_REQUIRES_VERIFICATION",
+      "notes": [
+        "Specifications, not measured benchmark labels.",
+        "2874 distinct (Brand, Name) pairs; duplicate names and variants require resolution.",
+        "Architecture nonmissing in 3178 rows; FP32 nonmissing in 2367 rows; RT cores nonmissing in 363 rows.",
+        "270 Blender GPU names have one exact normalized-name candidate, representing 280616 scene observations. This is not proof that specifications are correct or complete.",
+        "Keep original units and source provenance. Verify selected hardware against manufacturer documentation before model enrichment."
+      ]
+    },
+    {
+      "ref": "fiftin/intel-and-amd-processors",
+      "status": "HISTORICAL_CPU_REFERENCE_CANDIDATE",
+      "tables": {
+        "amd_processors.csv": 538,
+        "amd_archive_processors.csv": 496,
+        "intel_ark_processors.csv": 2877,
+        "intel_processors.csv": 1098,
+        "cpu_benchmarks.csv": 1667,
+        "Windows11_supported_intel_processors.csv": 584
+      },
+      "notes": [
+        "Last updated 2021; tables overlap and are not independent CPU samples.",
+        "Individual source URLs are present in specification and benchmark rows.",
+        "Base/turbo frequency and cache fields may help enrich older CPUs after exact matching and unit checks.",
+        "Do not assume generic cache_size means L3 cache. Benchmark rating version is not recorded in the table."
+      ]
+    },
+    {
+      "ref": "nuhmanpk/geekbench-dataset",
+      "rows": 1000,
+      "unique_cpu_names": 212,
+      "status": "QUARANTINED_SCORE_COLUMNS_REQUIRE_CORRECTION",
+      "notes": [
+        "All 1000 rows have identical single_core_score and multi_core_score values.",
+        "This is suspicious of a collection/parsing error; do not train either score column until checked against original results.",
+        "Mobile and desktop records are mixed, and benchmark version is not explicit."
+      ]
+    },
+    {
+      "ref": "basselashraf/nvidia-consumer-gpu-performance",
+      "rows": 17,
+      "status": "QUARANTINED_UNTRACEABLE_BENCHMARK_LABELS",
+      "notes": [
+        "GeForce 256 is assigned CUDA core/SM counts and a nonzero Time Spy result.",
+        "No individual measurement evidence establishes these historical scores as direct benchmark measurements."
+      ]
+    },
+    {
+      "ref": "basselashraf/amd-consumer-gpu-performance",
+      "rows": 17,
+      "status": "QUARANTINED_UNTRACEABLE_BENCHMARK_LABELS",
+      "notes": [
+        "Historical Radeon HD 2900 XT is assigned a nonzero Time Spy result without direct measurement evidence."
+      ]
+    },
+    {
+      "ref": "basselashraf/amd-consumer-cpu-performance",
+      "rows": 23,
+      "status": "QUARANTINED_UNSUPPORTED_HISTORICAL_BENCHMARK_LABELS",
+      "notes": [
+        "AMD Am486DX4-100 is assigned nonzero Geekbench 6 and Cinebench R23 scores, which cannot be treated as native supported benchmark measurements."
+      ]
+    },
+    {
+      "ref": "basselashraf/intel-consumer-cpu-performance",
+      "rows": 30,
+      "status": "QUARANTINED_UNSUPPORTED_HISTORICAL_BENCHMARK_LABELS",
+      "notes": [
+        "Intel 4004 is assigned Geekbench 6 and Cinebench R23 scores, which cannot be treated as native supported benchmark measurements."
+      ]
+    }
+  ],
+  "current_blender_feature_coverage": {
+    "cpu_scene_rows": 518074,
+    "cpu_clock_nonmissing_rows": 0,
+    "cpu_cache_nonmissing_rows": 0,
+    "gpu_scene_rows": 513311,
+    "gpu_seed_fp32_bandwidth_vram_nonmissing_rows": 204520
+  },
+  "assessment": "Additional specifications may improve hardware description. Additional unverified or incompatible labels do not establish unknown-hardware prediction accuracy."
+}

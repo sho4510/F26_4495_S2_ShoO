@@ -1,0 +1,38 @@
+{
+  "task": "storage_hdd_diskmark",
+  "metric": "hdd_diskmark",
+  "component": "HDD",
+  "benchmark": "PassMark Disk Mark",
+  "unit": "points",
+  "higher_is_better": true,
+  "seed": 20261026,
+  "trees": 590,
+  "settings": {
+    "depth": 6,
+    "l2_leaf_reg": 3,
+    "learning_rate": 0.05
+  },
+  "fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "test_used_for_selection": false,
+  "validation_from_train_only_model": true,
+  "numeric_ranges": {
+    "capacity_reported": {
+      "min": 3.7,
+      "max": 14600.0
+    }
+  },
+  "notes": [
+    "No rank, price, value, samples, or test date inputs. Capacity alone cannot describe controller/NAND/firmware."
+  ],
+  "seconds": 1.1814772190118674,
+  "feature_names": [
+    "capacity_reported_log_scaled",
+    "capacity_reported_missing",
+    "interface_hint",
+    "vendor",
+    "context"
+  ]
+}

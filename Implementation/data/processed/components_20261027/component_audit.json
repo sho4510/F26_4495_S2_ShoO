@@ -1,0 +1,66 @@
+{
+  "kaggle": {
+    "label_rows_by_component": {
+      "CPU": 8080,
+      "RAM": 32565,
+      "GPU": 8992,
+      "STORAGE": 8927
+    },
+    "skipped_identical_tables": [
+      {
+        "skipped": "Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-scores-with-cuda-metal-opencl-vulkan/extracted/GPU_scores_graphicsAPIs.csv",
+        "same_as": "Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-benchmarks/extracted/GPU_scores_graphicsAPIs.csv"
+      }
+    ],
+    "reference_tables_not_merged": [
+      {
+        "path": "Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__amd-processor-specifications/extracted/AMDfullspecs_adjusted.csv",
+        "status": "reference_only_unverified_specs"
+      },
+      {
+        "path": "Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__amd-processor-specifications/extracted/INTELpartialspecs_adjusted.csv",
+        "status": "reference_only_unverified_specs"
+      },
+      {
+        "path": "Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__graphics-card-full-specs/extracted/gpu_specs_v6.csv",
+        "status": "reference_only_unverified_specs"
+      },
+      {
+        "path": "Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__graphics-card-full-specs/extracted/gpu_specs_v7.csv",
+        "status": "reference_only_unverified_specs"
+      }
+    ],
+    "policy": "Exploratory labels only; source versions and host conditions need verification before training.",
+    "target_leakage_columns_excluded": [
+      "cpuValue",
+      "threadValue",
+      "powerPerf",
+      "gpuValue",
+      "powerPerformance",
+      "driveValue",
+      "rank"
+    ]
+  },
+  "blender": {
+    "rows": {
+      "GPU_samples_per_minute": 513311,
+      "CPU_samples_per_minute": 518074,
+      "CPU_render_time_seconds": 143014,
+      "GPU_render_time_seconds": 140942
+    },
+    "device_name_variants": {
+      "CPU": 2693,
+      "GPU": 1180
+    },
+    "excluded_from_single_component_tables": {
+      "multi_socket_samples_per_minute": 8066,
+      "multi_gpu_samples_per_minute": 3,
+      "multi_socket_render_time_seconds": 3517,
+      "multi_gpu_render_time_seconds": 812
+    },
+    "all_scenes_preserved_at": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/processed/blender_refresh_20261027/all_scenes",
+    "cpu_policy": "Pure CPU only; explicitly multi-socket results excluded, missing socket count remains missing.",
+    "gpu_policy": "Pure single-GPU measurements only; CPU+GPU and multi-GPU results preserved in all_scenes.",
+    "score_policy": "Scene-level measurements. Seconds and samples/minute remain in separate files."
+  }
+}

@@ -1,0 +1,1659 @@
+{
+  "conditions": [
+    "context",
+    "os"
+  ],
+  "rows": [
+    {
+      "context": "CUDA|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 178.17518231293326
+    },
+    {
+      "context": "CUDA|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 112.06691666327244
+    },
+    {
+      "context": "CUDA|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 149.1338162114438
+    },
+    {
+      "context": "CUDA|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 94.38383694588066
+    },
+    {
+      "context": "CUDA|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 340.9028916809749
+    },
+    {
+      "context": "CUDA|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 238.047266899057
+    },
+    {
+      "context": "CUDA|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 114.38851142798424
+    },
+    {
+      "context": "CUDA|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 79.46690498985295
+    },
+    {
+      "context": "CUDA|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 93.93120695658352
+    },
+    {
+      "context": "CUDA|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 72.8103277842243
+    },
+    {
+      "context": "CUDA|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 229.270387573
+    },
+    {
+      "context": "CUDA|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 179.171790405209
+    },
+    {
+      "context": "CUDA|3.1.2|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 59.43080417441968
+    },
+    {
+      "context": "CUDA|3.1.2|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 16.38104544378057
+    },
+    {
+      "context": "CUDA|3.1.2|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 205.98949541281817
+    },
+    {
+      "context": "CUDA|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 489.267790444765
+    },
+    {
+      "context": "CUDA|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 92.74891797176448
+    },
+    {
+      "context": "CUDA|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 510.588147878248
+    },
+    {
+      "context": "CUDA|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 78.95457229221432
+    },
+    {
+      "context": "CUDA|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 1102.360507371041
+    },
+    {
+      "context": "CUDA|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 214.79497472219595
+    },
+    {
+      "context": "CUDA|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 145.8943002560704
+    },
+    {
+      "context": "CUDA|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 123.37767453140287
+    },
+    {
+      "context": "CUDA|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 134.12467406710007
+    },
+    {
+      "context": "CUDA|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 120.46144517163349
+    },
+    {
+      "context": "CUDA|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 310.73492110665
+    },
+    {
+      "context": "CUDA|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 255.52725424311424
+    },
+    {
+      "context": "CUDA|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 116.8849738710872
+    },
+    {
+      "context": "CUDA|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 63.43069979615545
+    },
+    {
+      "context": "CUDA|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 101.61174860314728
+    },
+    {
+      "context": "CUDA|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 39.36329749417001
+    },
+    {
+      "context": "CUDA|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 249.93507381030668
+    },
+    {
+      "context": "CUDA|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 137.7590456532479
+    },
+    {
+      "context": "CUDA|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 189.0909284666744
+    },
+    {
+      "context": "CUDA|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 68.27191090065284
+    },
+    {
+      "context": "CUDA|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 214.1572059282644
+    },
+    {
+      "context": "CUDA|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 32.2429258388245
+    },
+    {
+      "context": "CUDA|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 433.4312226542183
+    },
+    {
+      "context": "CUDA|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 136.79937084283284
+    },
+    {
+      "context": "CUDA|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 185.8686789878652
+    },
+    {
+      "context": "CUDA|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 65.93098948145297
+    },
+    {
+      "context": "CUDA|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 153.05704209944832
+    },
+    {
+      "context": "CUDA|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 47.93560643017283
+    },
+    {
+      "context": "CUDA|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 342.03157053803
+    },
+    {
+      "context": "CUDA|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 141.7200484249862
+    },
+    {
+      "context": "CUDA|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 121.82139477937852
+    },
+    {
+      "context": "CUDA|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 70.86172098031382
+    },
+    {
+      "context": "CUDA|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 105.63677505662734
+    },
+    {
+      "context": "CUDA|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 49.92141957945997
+    },
+    {
+      "context": "CUDA|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 244.6190524425007
+    },
+    {
+      "context": "CUDA|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 159.6498360931642
+    },
+    {
+      "context": "CUDA|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 139.6005343526345
+    },
+    {
+      "context": "CUDA|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 61.9303316287415
+    },
+    {
+      "context": "CUDA|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 136.51750730792384
+    },
+    {
+      "context": "CUDA|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 36.273669917177926
+    },
+    {
+      "context": "CUDA|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 317.93096019978674
+    },
+    {
+      "context": "CUDA|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 130.1124399909652
+    },
+    {
+      "context": "CUDA|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 164.11204345999505
+    },
+    {
+      "context": "CUDA|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 96.55153276081018
+    },
+    {
+      "context": "CUDA|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 197.4890257816986
+    },
+    {
+      "context": "CUDA|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 92.6776488124268
+    },
+    {
+      "context": "CUDA|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 404.17397553611147
+    },
+    {
+      "context": "CUDA|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 226.09071511354537
+    },
+    {
+      "context": "CUDA|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 427.50285106835315
+    },
+    {
+      "context": "CUDA|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 133.24804497181418
+    },
+    {
+      "context": "CUDA|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 253.04908044668508
+    },
+    {
+      "context": "CUDA|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 115.23679886204415
+    },
+    {
+      "context": "CUDA|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 484.3110239113963
+    },
+    {
+      "context": "CUDA|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 130.12127820050097
+    },
+    {
+      "context": "CUDA|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 301.81028055796287
+    },
+    {
+      "context": "CUDA|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 101.53649242036857
+    },
+    {
+      "context": "CUDA|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 931.0736701838364
+    },
+    {
+      "context": "CUDA|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 268.42425271987537
+    },
+    {
+      "context": "CUDA|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 582.4902824683579
+    },
+    {
+      "context": "CUDA|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 214.559010247758
+    },
+    {
+      "context": "CUDA|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 119.22320414814968
+    },
+    {
+      "context": "CUDA|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 58.88896509425
+    },
+    {
+      "context": "CUDA|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 120.53322669643066
+    },
+    {
+      "context": "CUDA|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 43.75161888915908
+    },
+    {
+      "context": "CUDA|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 242.45428401195713
+    },
+    {
+      "context": "CUDA|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 128.7558324845453
+    },
+    {
+      "context": "CUDA|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 134.26794199157888
+    },
+    {
+      "context": "CUDA|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 45.3379853172606
+    },
+    {
+      "context": "CUDA|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 161.58245183044838
+    },
+    {
+      "context": "CUDA|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 31.86919781417296
+    },
+    {
+      "context": "CUDA|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 308.88246197356324
+    },
+    {
+      "context": "CUDA|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 114.21152368018411
+    },
+    {
+      "context": "CUDA|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 23.89142340475511
+    },
+    {
+      "context": "CUDA|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 36.67962637231675
+    },
+    {
+      "context": "CUDA|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 118.26287414418167
+    },
+    {
+      "context": "CUDA|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 46.843151109844925
+    },
+    {
+      "context": "CUDA|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 2.79583394647525
+    },
+    {
+      "context": "CUDA|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 5.272988163137582
+    },
+    {
+      "context": "CUDA|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 105.32947032774953
+    },
+    {
+      "context": "CUDA|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 34.31006542910356
+    },
+    {
+      "context": "CUDA|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 48.70065357575783
+    },
+    {
+      "context": "CUDA|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 73.74771398696485
+    },
+    {
+      "context": "CUDA|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 232.82492167669284
+    },
+    {
+      "context": "CUDA|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 97.41377535242097
+    },
+    {
+      "context": "CUDA|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 270.18718619241054
+    },
+    {
+      "context": "CUDA|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 70.44571394578577
+    },
+    {
+      "context": "CUDA|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 338.3332389266633
+    },
+    {
+      "context": "CUDA|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 65.14073722075268
+    },
+    {
+      "context": "CUDA|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 425.77150667218257
+    },
+    {
+      "context": "CUDA|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 96.38708117135812
+    },
+    {
+      "context": "CUDA|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 788.8353456794939
+    },
+    {
+      "context": "CUDA|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 188.90276346156685
+    },
+    {
+      "context": "CUDA|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1031.7909737564987
+    },
+    {
+      "context": "CUDA|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 232.74780019468295
+    },
+    {
+      "context": "CUDA|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1293.98690170893
+    },
+    {
+      "context": "CUDA|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 309.17948485645434
+    },
+    {
+      "context": "CUDA|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 251.65045596804217
+    },
+    {
+      "context": "CUDA|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 129.7365611900954
+    },
+    {
+      "context": "CUDA|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 342.5290729800428
+    },
+    {
+      "context": "CUDA|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 135.08951516118336
+    },
+    {
+      "context": "CUDA|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 438.3080726103906
+    },
+    {
+      "context": "CUDA|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 173.66693593573768
+    },
+    {
+      "context": "HIP|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 123.5525301887197
+    },
+    {
+      "context": "HIP|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 66.44766932985848
+    },
+    {
+      "context": "HIP|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 257.2567381412079
+    },
+    {
+      "context": "HIP|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 208.1484543307539
+    },
+    {
+      "context": "HIP|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 160.43777990161598
+    },
+    {
+      "context": "HIP|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 388.3653314832538
+    },
+    {
+      "context": "HIP|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 740.1950115854938
+    },
+    {
+      "context": "HIP|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 184.04556383413524
+    },
+    {
+      "context": "HIP|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 790.5281388391957
+    },
+    {
+      "context": "HIP|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 149.55156563280718
+    },
+    {
+      "context": "HIP|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 1720.53106526621
+    },
+    {
+      "context": "HIP|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 379.6051110193922
+    },
+    {
+      "context": "HIP|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 799.978221723104
+    },
+    {
+      "context": "HIP|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 156.9567716563066
+    },
+    {
+      "context": "HIP|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 939.9493306846184
+    },
+    {
+      "context": "HIP|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 114.86695282285754
+    },
+    {
+      "context": "HIP|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 1802.521490159464
+    },
+    {
+      "context": "HIP|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 333.4382457378648
+    },
+    {
+      "context": "HIP|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 752.2709763276243
+    },
+    {
+      "context": "HIP|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 182.08957992924508
+    },
+    {
+      "context": "HIP|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 815.1344515266067
+    },
+    {
+      "context": "HIP|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 141.2802937842293
+    },
+    {
+      "context": "HIP|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 1674.6874808449038
+    },
+    {
+      "context": "HIP|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 368.36502198937353
+    },
+    {
+      "context": "HIP|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 790.7385686502281
+    },
+    {
+      "context": "HIP|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 195.7414696757249
+    },
+    {
+      "context": "HIP|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 919.6450158287696
+    },
+    {
+      "context": "HIP|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 160.49641607540028
+    },
+    {
+      "context": "HIP|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 1684.5639387819351
+    },
+    {
+      "context": "HIP|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 367.92991919998434
+    },
+    {
+      "context": "HIP|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 702.904463950629
+    },
+    {
+      "context": "HIP|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 191.9411860868493
+    },
+    {
+      "context": "HIP|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 808.729853184883
+    },
+    {
+      "context": "HIP|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 764.3600085195944
+    },
+    {
+      "context": "HIP|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 148.2225888260919
+    },
+    {
+      "context": "HIP|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 976.619791983792
+    },
+    {
+      "context": "HIP|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 1442.5105675575894
+    },
+    {
+      "context": "HIP|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 356.005821279298
+    },
+    {
+      "context": "HIP|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1798.6222728865034
+    },
+    {
+      "context": "HIP|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 807.8127467558643
+    },
+    {
+      "context": "HIP|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 940.8537976166627
+    },
+    {
+      "context": "HIP|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1836.3693943928445
+    },
+    {
+      "context": "HIP|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 690.7562547680741
+    },
+    {
+      "context": "HIP|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 199.3498103956321
+    },
+    {
+      "context": "HIP|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 765.8726013405955
+    },
+    {
+      "context": "HIP|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 229.99439514950737
+    },
+    {
+      "context": "HIP|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1427.7783047083797
+    },
+    {
+      "context": "HIP|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 422.9461029007918
+    },
+    {
+      "context": "HIP|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 786.306798049178
+    },
+    {
+      "context": "HIP|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 102.63966296749662
+    },
+    {
+      "context": "HIP|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 908.623313467604
+    },
+    {
+      "context": "HIP|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 21.218306280207152
+    },
+    {
+      "context": "HIP|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1703.041022990588
+    },
+    {
+      "context": "HIP|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 224.3122002347007
+    },
+    {
+      "context": "HIP|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1022.2971629049936
+    },
+    {
+      "context": "HIP|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 104.32104322092992
+    },
+    {
+      "context": "HIP|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1326.8402705166775
+    },
+    {
+      "context": "HIP|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 24.48684212095985
+    },
+    {
+      "context": "HIP|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1382.6636326544049
+    },
+    {
+      "context": "HIP|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 161.9868917046513
+    },
+    {
+      "context": "HIP|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 113.00156525315988
+    },
+    {
+      "context": "HIP|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 24.9016531017992
+    },
+    {
+      "context": "HIP|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 181.88638822553705
+    },
+    {
+      "context": "OPTIX|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 644.1278642083532
+    },
+    {
+      "context": "OPTIX|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 463.5369378856862
+    },
+    {
+      "context": "OPTIX|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 694.8058890185955
+    },
+    {
+      "context": "OPTIX|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 501.5186061451446
+    },
+    {
+      "context": "OPTIX|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 1212.136857291173
+    },
+    {
+      "context": "OPTIX|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 888.0818615898808
+    },
+    {
+      "context": "OPTIX|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 397.8199596856177
+    },
+    {
+      "context": "OPTIX|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 145.51691393234978
+    },
+    {
+      "context": "OPTIX|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 449.04485364020746
+    },
+    {
+      "context": "OPTIX|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 170.16485060034518
+    },
+    {
+      "context": "OPTIX|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 723.4026002283698
+    },
+    {
+      "context": "OPTIX|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 287.31853275210005
+    },
+    {
+      "context": "OPTIX|3.1.2|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 1021.691497734472
+    },
+    {
+      "context": "OPTIX|3.1.2|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 207.76973207276345
+    },
+    {
+      "context": "OPTIX|3.1.2|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 1191.7249647580888
+    },
+    {
+      "context": "OPTIX|3.1.2|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 428.168132100865
+    },
+    {
+      "context": "OPTIX|3.1.2|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 2084.920150356792
+    },
+    {
+      "context": "OPTIX|3.1.2|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 479.7466659027999
+    },
+    {
+      "context": "OPTIX|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 583.1617578301629
+    },
+    {
+      "context": "OPTIX|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 481.7678160324605
+    },
+    {
+      "context": "OPTIX|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 656.5530658261889
+    },
+    {
+      "context": "OPTIX|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 524.2071533073439
+    },
+    {
+      "context": "OPTIX|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 1118.9366226887234
+    },
+    {
+      "context": "OPTIX|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 966.7122887032622
+    },
+    {
+      "context": "OPTIX|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 239.12212152112068
+    },
+    {
+      "context": "OPTIX|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 348.08269041126306
+    },
+    {
+      "context": "OPTIX|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 284.1070237036368
+    },
+    {
+      "context": "OPTIX|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 394.79415067043305
+    },
+    {
+      "context": "OPTIX|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 465.60328552867855
+    },
+    {
+      "context": "OPTIX|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 706.9957314192936
+    },
+    {
+      "context": "OPTIX|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 429.39481076834676
+    },
+    {
+      "context": "OPTIX|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 233.533123837426
+    },
+    {
+      "context": "OPTIX|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 484.92037560028757
+    },
+    {
+      "context": "OPTIX|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 295.39905074473273
+    },
+    {
+      "context": "OPTIX|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 826.3515340287066
+    },
+    {
+      "context": "OPTIX|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 469.586079056735
+    },
+    {
+      "context": "OPTIX|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 442.96596237651715
+    },
+    {
+      "context": "OPTIX|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 200.6153047631572
+    },
+    {
+      "context": "OPTIX|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 491.66066780914133
+    },
+    {
+      "context": "OPTIX|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 247.2840493775778
+    },
+    {
+      "context": "OPTIX|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 758.0867796763212
+    },
+    {
+      "context": "OPTIX|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 378.94485494534683
+    },
+    {
+      "context": "OPTIX|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 498.5364141245647
+    },
+    {
+      "context": "OPTIX|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 205.3616939353856
+    },
+    {
+      "context": "OPTIX|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 580.9425109771418
+    },
+    {
+      "context": "OPTIX|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 257.3821405106521
+    },
+    {
+      "context": "OPTIX|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 874.8207555707965
+    },
+    {
+      "context": "OPTIX|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 402.1658626183103
+    },
+    {
+      "context": "OPTIX|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 458.48813338840387
+    },
+    {
+      "context": "OPTIX|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 491.1513082761714
+    },
+    {
+      "context": "OPTIX|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 519.7439499456609
+    },
+    {
+      "context": "OPTIX|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 578.4408368118504
+    },
+    {
+      "context": "OPTIX|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 852.2820739276847
+    },
+    {
+      "context": "OPTIX|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 946.2458729079451
+    },
+    {
+      "context": "OPTIX|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 548.2673201016885
+    },
+    {
+      "context": "OPTIX|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 466.719469763677
+    },
+    {
+      "context": "OPTIX|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 579.6855642303792
+    },
+    {
+      "context": "OPTIX|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 520.150664847443
+    },
+    {
+      "context": "OPTIX|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 984.8083651555282
+    },
+    {
+      "context": "OPTIX|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 853.7281242453687
+    },
+    {
+      "context": "OPTIX|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 521.2439734537209
+    },
+    {
+      "context": "OPTIX|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 513.6727495723113
+    },
+    {
+      "context": "OPTIX|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 593.3124687531787
+    },
+    {
+      "context": "OPTIX|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 566.0864423900155
+    },
+    {
+      "context": "OPTIX|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 929.0470858269973
+    },
+    {
+      "context": "OPTIX|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 933.9933197571501
+    },
+    {
+      "context": "OPTIX|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 999.8902942175711
+    },
+    {
+      "context": "OPTIX|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 726.1419234015833
+    },
+    {
+      "context": "OPTIX|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 561.2743789801644
+    },
+    {
+      "context": "OPTIX|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 458.8523418520173
+    },
+    {
+      "context": "OPTIX|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 779.8878400704817
+    },
+    {
+      "context": "OPTIX|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 539.5999019216433
+    },
+    {
+      "context": "OPTIX|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 959.5974306631795
+    },
+    {
+      "context": "OPTIX|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 763.395559655199
+    },
+    {
+      "context": "OPTIX|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 603.8198757640606
+    },
+    {
+      "context": "OPTIX|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 518.5762386711706
+    },
+    {
+      "context": "OPTIX|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 816.8337179354637
+    },
+    {
+      "context": "OPTIX|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 574.8290231688702
+    },
+    {
+      "context": "OPTIX|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1840.4359069457446
+    },
+    {
+      "context": "OPTIX|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 1339.9956908769525
+    },
+    {
+      "context": "OPTIX|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 996.323475740802
+    },
+    {
+      "context": "OPTIX|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 811.5164351020138
+    },
+    {
+      "context": "OPTIX|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1278.9754877255205
+    },
+    {
+      "context": "OPTIX|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 960.1451554671
+    },
+    {
+      "context": "OPTIX|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1246.9241696775518
+    },
+    {
+      "context": "OPTIX|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 880.3447056148359
+    },
+    {
+      "context": "OPTIX|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 600.6548525544318
+    },
+    {
+      "context": "OPTIX|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 590.7046079984297
+    },
+    {
+      "context": "OPTIX|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1245.731586955543
+    },
+    {
+      "context": "OPTIX|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 945.0659390743808
+    },
+    {
+      "context": "OPTIX|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 625.8951543723601
+    },
+    {
+      "context": "OPTIX|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 617.773302533129
+    },
+    {
+      "context": "OPTIX|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 2331.9729836651413
+    },
+    {
+      "context": "OPTIX|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 1617.6614546790674
+    },
+    {
+      "context": "OPTIX|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1038.001514366509
+    },
+    {
+      "context": "OPTIX|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 1016.1975975664645
+    },
+    {
+      "context": "OPTIX|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 2295.877430333228
+    },
+    {
+      "context": "OPTIX|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 790.6301628767316
+    },
+    {
+      "context": "OPTIX|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 564.207569817433
+    },
+    {
+      "context": "OPTIX|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 203.84142728861423
+    },
+    {
+      "context": "OPTIX|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 2233.749299335669
+    },
+    {
+      "context": "OPTIX|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 847.7940962810831
+    },
+    {
+      "context": "OPTIX|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 621.5602947022596
+    },
+    {
+      "context": "OPTIX|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 261.2999969547745
+    },
+    {
+      "context": "OPTIX|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 4411.724891522618
+    },
+    {
+      "context": "OPTIX|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 1358.1860519818415
+    },
+    {
+      "context": "OPTIX|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1005.436379477822
+    },
+    {
+      "context": "OPTIX|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 397.61174505333713
+    },
+    {
+      "context": "OPTIX|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 865.6109602326044
+    },
+    {
+      "context": "OPTIX|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 770.4276419955762
+    },
+    {
+      "context": "OPTIX|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 574.9202462233778
+    },
+    {
+      "context": "OPTIX|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 413.489474835021
+    },
+    {
+      "context": "OPTIX|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 960.8565521082996
+    },
+    {
+      "context": "OPTIX|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 786.1705417659156
+    },
+    {
+      "context": "OPTIX|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 626.5915702417284
+    },
+    {
+      "context": "OPTIX|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 419.7992305206111
+    },
+    {
+      "context": "OPTIX|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1539.912340839524
+    },
+    {
+      "context": "OPTIX|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 1318.5221341667086
+    },
+    {
+      "context": "OPTIX|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 1004.0880869058792
+    },
+    {
+      "context": "OPTIX|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 715.454400420873
+    },
+    {
+      "context": "OPTIX|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1133.4037339597915
+    },
+    {
+      "context": "OPTIX|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 845.5681802743563
+    },
+    {
+      "context": "OPTIX|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 2398.33943356331
+    },
+    {
+      "context": "OPTIX|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 1271.9442614022369
+    },
+    {
+      "context": "OPTIX|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1410.8958688699095
+    },
+    {
+      "context": "OPTIX|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 1056.3219377210157
+    },
+    {
+      "context": "OPTIX|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 3053.649765444797
+    },
+    {
+      "context": "OPTIX|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 1597.0669568391029
+    },
+    {
+      "context": "OPTIX|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1787.8458521048624
+    },
+    {
+      "context": "OPTIX|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 1352.664484645335
+    },
+    {
+      "context": "OPTIX|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 4346.1521530572245
+    },
+    {
+      "context": "OPTIX|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 2076.4784634661055
+    },
+    {
+      "context": "OPTIX|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 870.5436247321079
+    },
+    {
+      "context": "OPTIX|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 697.8316208199378
+    },
+    {
+      "context": "OPTIX|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1103.5186381916374
+    },
+    {
+      "context": "OPTIX|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 897.2034971851072
+    },
+    {
+      "context": "OPTIX|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 1256.8126345243472
+    },
+    {
+      "context": "OPTIX|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 900.7780840363014
+    },
+    {
+      "context": "OPTIX|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 691.9013961217371
+    },
+    {
+      "context": "OPTIX|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 676.0887920721539
+    },
+    {
+      "context": "OPTIX|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 872.5524321701425
+    },
+    {
+      "context": "OPTIX|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 848.420774415224
+    },
+    {
+      "context": "OPTIX|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 882.7863143829512
+    },
+    {
+      "context": "OPTIX|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 883.1368702665957
+    },
+    {
+      "context": "OPTIX|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 693.9725453374999
+    },
+    {
+      "context": "OPTIX|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 462.24302557226474
+    },
+    {
+      "context": "OPTIX|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 892.7930279241612
+    },
+    {
+      "context": "OPTIX|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 589.4010853623363
+    },
+    {
+      "context": "OPTIX|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 924.005667234759
+    },
+    {
+      "context": "OPTIX|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 690.5452405002144
+    }
+  ],
+  "definition": "Fixed model-equal median from train+validation only; no test targets."
+}

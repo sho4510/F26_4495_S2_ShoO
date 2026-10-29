@@ -1,0 +1,40 @@
+{
+  "numeric": [
+    "capacity_reported"
+  ],
+  "categorical": [
+    "interface_hint",
+    "vendor",
+    "context"
+  ],
+  "statistics": {
+    "capacity_reported": {
+      "median": 5.454893673590133,
+      "mean": 5.435956160800144,
+      "std": 1.3096372681577304
+    }
+  },
+  "vocab": {
+    "interface_hint": {
+      "unknown": 1
+    },
+    "vendor": {
+      "fujitsu": 1,
+      "hgst": 2,
+      "hitachi": 3,
+      "hp": 4,
+      "ibm": 5,
+      "kingston": 6,
+      "patriot": 7,
+      "samsung": 8,
+      "seagate": 9,
+      "toshiba": 10,
+      "unknown": 11,
+      "wd": 12,
+      "wdc": 13
+    },
+    "context": {
+      "Disk Mark 2022 snapshot; benchmark version unspecified": 1
+    }
+  }
+}

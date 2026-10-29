@@ -1,0 +1,60 @@
+{
+  "numeric": [
+    "capacity_reported",
+    "explicit_pcie_generation"
+  ],
+  "categorical": [
+    "interface_hint",
+    "vendor",
+    "context"
+  ],
+  "statistics": {
+    "capacity_reported": {
+      "median": 5.4785534168509695,
+      "mean": 5.479491583914442,
+      "std": 0.8909226699327323
+    },
+    "explicit_pcie_generation": {
+      "median": 1.6094379124341003,
+      "mean": 1.6094379124341003,
+      "std": 1e-05
+    }
+  },
+  "vocab": {
+    "interface_hint": {
+      "NVMe": 1,
+      "SATA": 2,
+      "unknown": 3
+    },
+    "vendor": {
+      "adata": 1,
+      "corsair": 2,
+      "crucial": 3,
+      "fujitsu": 4,
+      "hitachi": 5,
+      "hp": 6,
+      "intel": 7,
+      "kingston": 8,
+      "lexar": 9,
+      "liteon": 10,
+      "micron": 11,
+      "ocz": 12,
+      "patriot": 13,
+      "phison": 14,
+      "plextor": 15,
+      "samsung": 16,
+      "sandisk": 17,
+      "seagate": 18,
+      "sk": 19,
+      "team": 20,
+      "toshiba": 21,
+      "transcend": 22,
+      "unknown": 23,
+      "wd": 24,
+      "wdc": 25
+    },
+    "context": {
+      "Disk Mark 2022 snapshot; benchmark version unspecified": 1
+    }
+  }
+}

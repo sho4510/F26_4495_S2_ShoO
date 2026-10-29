@@ -1,0 +1,86 @@
+{
+  "task": "cpu_cinebench_r23_singleScore",
+  "metric": "cpu_single",
+  "component": "CPU",
+  "benchmark": "Cinebench R23",
+  "unit": "points",
+  "higher_is_better": true,
+  "seed": 20261026,
+  "trees": 321,
+  "settings": {
+    "depth": 6,
+    "l2_leaf_reg": 3,
+    "learning_rate": 0.05
+  },
+  "fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "test_used_for_selection": false,
+  "validation_from_train_only_model": true,
+  "numeric_ranges": {
+    "cores": {
+      "min": 4.0,
+      "max": 64.0
+    },
+    "threads": {
+      "min": 6.0,
+      "max": 128.0
+    },
+    "base_mhz": {
+      "min": 1100.0,
+      "max": 4200.0
+    },
+    "boost_mhz": {
+      "min": 3200.0,
+      "max": 5300.0
+    },
+    "cache_l2_kb": {
+      "min": 2048.0,
+      "max": 8192.0
+    },
+    "cache_l3_kb": {
+      "min": 4096.0,
+      "max": 262144.0
+    },
+    "cache_unspecified_kb": {
+      "min": 8192.0,
+      "max": 25600.0
+    },
+    "tdp_w": {
+      "min": 15.0,
+      "max": 200.0
+    },
+    "process_nm": {
+      "min": 7.0,
+      "max": 22.0
+    }
+  },
+  "notes": [
+    "Excluded 1 rows with inconsistent cores/threads."
+  ],
+  "seconds": 0.6441799580061343,
+  "feature_names": [
+    "cores_log_scaled",
+    "cores_missing",
+    "threads_log_scaled",
+    "threads_missing",
+    "base_mhz_log_scaled",
+    "base_mhz_missing",
+    "boost_mhz_log_scaled",
+    "boost_mhz_missing",
+    "cache_l2_kb_log_scaled",
+    "cache_l2_kb_missing",
+    "cache_l3_kb_log_scaled",
+    "cache_l3_kb_missing",
+    "cache_unspecified_kb_log_scaled",
+    "cache_unspecified_kb_missing",
+    "tdp_w_log_scaled",
+    "tdp_w_missing",
+    "process_nm_log_scaled",
+    "process_nm_missing",
+    "vendor",
+    "segment",
+    "context"
+  ]
+}

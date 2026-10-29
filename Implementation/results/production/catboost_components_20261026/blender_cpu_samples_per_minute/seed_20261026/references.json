@@ -1,0 +1,1179 @@
+{
+  "conditions": [
+    "context",
+    "os"
+  ],
+  "rows": [
+    {
+      "context": "CPU|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 22.25446784714667
+    },
+    {
+      "context": "CPU|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 32.20827919500522
+    },
+    {
+      "context": "CPU|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 21.95059847087253
+    },
+    {
+      "context": "CPU|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 22.53158646777952
+    },
+    {
+      "context": "CPU|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 44.88015194468137
+    },
+    {
+      "context": "CPU|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 26.54476132499061
+    },
+    {
+      "context": "CPU|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 43.61924038084224
+    },
+    {
+      "context": "CPU|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 74.00735204615722
+    },
+    {
+      "context": "CPU|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 47.34586946743787
+    },
+    {
+      "context": "CPU|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 16.06729489423627
+    },
+    {
+      "context": "CPU|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 20.99897382505678
+    },
+    {
+      "context": "CPU|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 15.217445778837503
+    },
+    {
+      "context": "CPU|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 18.044246115457256
+    },
+    {
+      "context": "CPU|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 28.57956004690532
+    },
+    {
+      "context": "CPU|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 18.550091565892455
+    },
+    {
+      "context": "CPU|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 36.3683845549596
+    },
+    {
+      "context": "CPU|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 50.182720066300725
+    },
+    {
+      "context": "CPU|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 33.722835695141924
+    },
+    {
+      "context": "CPU|3.1.2|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 37.246896822215874
+    },
+    {
+      "context": "CPU|3.1.2|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 26.418459967656748
+    },
+    {
+      "context": "CPU|3.1.2|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 32.98747839536794
+    },
+    {
+      "context": "CPU|3.1.2|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 46.746204658552244
+    },
+    {
+      "context": "CPU|3.1.2|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 33.634962714955364
+    },
+    {
+      "context": "CPU|3.1.2|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 41.56120314196426
+    },
+    {
+      "context": "CPU|3.1.2|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 88.13508653077272
+    },
+    {
+      "context": "CPU|3.1.2|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 59.40206653549127
+    },
+    {
+      "context": "CPU|3.1.2|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 72.65179545799575
+    },
+    {
+      "context": "CPU|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 18.89788721808445
+    },
+    {
+      "context": "CPU|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 33.78359733555602
+    },
+    {
+      "context": "CPU|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 26.395541884916128
+    },
+    {
+      "context": "CPU|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 23.893374393624605
+    },
+    {
+      "context": "CPU|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 40.45552846296317
+    },
+    {
+      "context": "CPU|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 33.78839566701589
+    },
+    {
+      "context": "CPU|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 47.21565997752255
+    },
+    {
+      "context": "CPU|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 79.37061810062433
+    },
+    {
+      "context": "CPU|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 62.37596083394517
+    },
+    {
+      "context": "CPU|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 15.831684838469993
+    },
+    {
+      "context": "CPU|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 24.45350645555129
+    },
+    {
+      "context": "CPU|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 21.27288682944097
+    },
+    {
+      "context": "CPU|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 18.32391586218277
+    },
+    {
+      "context": "CPU|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 33.74628052714315
+    },
+    {
+      "context": "CPU|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 27.114575132012085
+    },
+    {
+      "context": "CPU|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Darwin",
+      "reference": 36.3222318279766
+    },
+    {
+      "context": "CPU|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 56.7632722134322
+    },
+    {
+      "context": "CPU|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Windows",
+      "reference": 48.81234943829449
+    },
+    {
+      "context": "CPU|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 16.065382058883436
+    },
+    {
+      "context": "CPU|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 28.362696602844107
+    },
+    {
+      "context": "CPU|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 19.94300095406287
+    },
+    {
+      "context": "CPU|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 18.234954019791353
+    },
+    {
+      "context": "CPU|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 35.30576043348806
+    },
+    {
+      "context": "CPU|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 25.24463426107904
+    },
+    {
+      "context": "CPU|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 37.04636482545151
+    },
+    {
+      "context": "CPU|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 64.04129224713779
+    },
+    {
+      "context": "CPU|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 46.00014350561974
+    },
+    {
+      "context": "CPU|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 14.774200502564312
+    },
+    {
+      "context": "CPU|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 25.80523204161157
+    },
+    {
+      "context": "CPU|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 18.749840532568633
+    },
+    {
+      "context": "CPU|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 18.83982297725534
+    },
+    {
+      "context": "CPU|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 34.53564932808656
+    },
+    {
+      "context": "CPU|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 23.439950833714462
+    },
+    {
+      "context": "CPU|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 35.16793690455912
+    },
+    {
+      "context": "CPU|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 57.86573291246826
+    },
+    {
+      "context": "CPU|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 41.5532048608105
+    },
+    {
+      "context": "CPU|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 16.899018641523348
+    },
+    {
+      "context": "CPU|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 29.557432495445585
+    },
+    {
+      "context": "CPU|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 21.27526998398198
+    },
+    {
+      "context": "CPU|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 18.778875165582434
+    },
+    {
+      "context": "CPU|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 37.38857119282521
+    },
+    {
+      "context": "CPU|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 28.458514412019014
+    },
+    {
+      "context": "CPU|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 38.387194690204325
+    },
+    {
+      "context": "CPU|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 65.8580077504729
+    },
+    {
+      "context": "CPU|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 47.769487233939685
+    },
+    {
+      "context": "CPU|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 19.07573784304951
+    },
+    {
+      "context": "CPU|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 27.073399010568128
+    },
+    {
+      "context": "CPU|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 20.249833693251503
+    },
+    {
+      "context": "CPU|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 19.490622355480024
+    },
+    {
+      "context": "CPU|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 36.45903720419055
+    },
+    {
+      "context": "CPU|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 26.38186979385612
+    },
+    {
+      "context": "CPU|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 42.67917777481327
+    },
+    {
+      "context": "CPU|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 61.48674673383678
+    },
+    {
+      "context": "CPU|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 44.377020887879276
+    },
+    {
+      "context": "CPU|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 23.49276481449102
+    },
+    {
+      "context": "CPU|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 29.188010643866154
+    },
+    {
+      "context": "CPU|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 20.711796017429165
+    },
+    {
+      "context": "CPU|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 27.26370266762017
+    },
+    {
+      "context": "CPU|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 37.54134348568108
+    },
+    {
+      "context": "CPU|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 28.282097956044463
+    },
+    {
+      "context": "CPU|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 49.22134614549597
+    },
+    {
+      "context": "CPU|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 63.445651815289835
+    },
+    {
+      "context": "CPU|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 43.55365057198955
+    },
+    {
+      "context": "CPU|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 22.21390915217458
+    },
+    {
+      "context": "CPU|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 35.44445279409264
+    },
+    {
+      "context": "CPU|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 21.773094040865537
+    },
+    {
+      "context": "CPU|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 27.430700110307598
+    },
+    {
+      "context": "CPU|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 46.19817934823116
+    },
+    {
+      "context": "CPU|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 30.29080244351483
+    },
+    {
+      "context": "CPU|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 48.24596222197766
+    },
+    {
+      "context": "CPU|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 73.5614730863919
+    },
+    {
+      "context": "CPU|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 46.39081704513049
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 32.074548843336935
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 55.612926784262584
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 39.044834500171945
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 20.14752497766228
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 32.65252080501781
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 23.07338441844736
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 26.48449599626388
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 37.87479234604638
+    },
+    {
+      "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 26.665576438378224
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 50.436814608437416
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 75.62665031694002
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 55.86726029180815
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 28.406815452282736
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 45.33875987912687
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 34.183415253507
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 38.23801651709201
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 53.363068715798015
+    },
+    {
+      "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 37.78095101134471
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 79.39889032624616
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 114.82040410859224
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 82.6633121982051
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 47.2595040956914
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Linux",
+      "reference": 68.08815464569284
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Windows",
+      "reference": 50.74440635540982
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 61.70091921537693
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 82.57943554147536
+    },
+    {
+      "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 55.14029383007308
+    },
+    {
+      "context": "CPU|4.2.2 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 108.23545240587428
+    },
+    {
+      "context": "CPU|4.2.2 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 150.86429359779578
+    },
+    {
+      "context": "CPU|4.2.2 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 226.2821250452564
+    },
+    {
+      "context": "CPU|4.3.0 Alpha|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 52.42958027726057
+    },
+    {
+      "context": "CPU|4.3.0 Alpha|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 77.4214161610723
+    },
+    {
+      "context": "CPU|4.3.0 Alpha|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+      "os": "Darwin",
+      "reference": 119.42768782116862
+    },
+    {
+      "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 39.97930301094421
+    },
+    {
+      "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 35.91266946054634
+    },
+    {
+      "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 50.32211638305531
+    },
+    {
+      "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 21.11487567305266
+    },
+    {
+      "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 33.64001816560982
+    },
+    {
+      "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 22.90616104828711
+    },
+    {
+      "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 62.195025311515465
+    },
+    {
+      "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 53.67315633860052
+    },
+    {
+      "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 74.94663503743355
+    },
+    {
+      "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 26.6911901267528
+    },
+    {
+      "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 47.01829265483053
+    },
+    {
+      "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 32.86558622877806
+    },
+    {
+      "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 95.17990333703248
+    },
+    {
+      "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 82.63989335256176
+    },
+    {
+      "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 111.80019207272998
+    },
+    {
+      "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 44.0638153887064
+    },
+    {
+      "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 72.77547757507631
+    },
+    {
+      "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 48.467861424461134
+    },
+    {
+      "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 21.03762205765348
+    },
+    {
+      "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 57.84567720222936
+    },
+    {
+      "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 46.88862114444245
+    },
+    {
+      "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 25.57915301652656
+    },
+    {
+      "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 34.34978699792499
+    },
+    {
+      "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 28.32408467889236
+    },
+    {
+      "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 24.2318901886894
+    },
+    {
+      "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 79.9128169230176
+    },
+    {
+      "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 67.2233684245907
+    },
+    {
+      "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 35.893480115510535
+    },
+    {
+      "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 48.20655389953902
+    },
+    {
+      "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 39.93942773710207
+    },
+    {
+      "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 43.66640901279976
+    },
+    {
+      "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 118.5874981383555
+    },
+    {
+      "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 93.4906231448948
+    },
+    {
+      "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 59.245907319652325
+    },
+    {
+      "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 68.51064398649442
+    },
+    {
+      "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 58.16806381165864
+    },
+    {
+      "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 27.986563488305592
+    },
+    {
+      "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 48.94063973390912
+    },
+    {
+      "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 42.28162672339614
+    },
+    {
+      "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 26.67146791585284
+    },
+    {
+      "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 34.73771025290082
+    },
+    {
+      "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 28.55787597941616
+    },
+    {
+      "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 37.63771543847845
+    },
+    {
+      "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 68.94240116575148
+    },
+    {
+      "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 60.383490055937074
+    },
+    {
+      "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 30.38456583210889
+    },
+    {
+      "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 48.02996405508574
+    },
+    {
+      "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 37.871739102169386
+    },
+    {
+      "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 59.82902348848802
+    },
+    {
+      "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 101.72369832001712
+    },
+    {
+      "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 87.65290359170757
+    },
+    {
+      "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 56.74756663154322
+    },
+    {
+      "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Linux",
+      "reference": 73.90018105974956
+    },
+    {
+      "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 56.53618254201285
+    },
+    {
+      "context": "CPU|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 53.72131530472521
+    },
+    {
+      "context": "CPU|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 58.73058120050113
+    },
+    {
+      "context": "CPU|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 41.401560280858014
+    },
+    {
+      "context": "CPU|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 71.83428175015379
+    },
+    {
+      "context": "CPU|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 61.36287681298409
+    },
+    {
+      "context": "CPU|5.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 50.02473338260128
+    },
+    {
+      "context": "CPU|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 81.34994601849424
+    },
+    {
+      "context": "CPU|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 81.30073777445112
+    },
+    {
+      "context": "CPU|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 56.211149875246804
+    },
+    {
+      "context": "CPU|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 97.36774812055994
+    },
+    {
+      "context": "CPU|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 84.36737015084918
+    },
+    {
+      "context": "CPU|5.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 69.64326167782357
+    },
+    {
+      "context": "CPU|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 117.27915982941818
+    },
+    {
+      "context": "CPU|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 109.1166150113215
+    },
+    {
+      "context": "CPU|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 72.1207338532958
+    },
+    {
+      "context": "CPU|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Darwin",
+      "reference": 149.73356400315527
+    },
+    {
+      "context": "CPU|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+      "os": "Windows",
+      "reference": 110.49720124499996
+    },
+    {
+      "context": "CPU|5.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+      "os": "Linux",
+      "reference": 90.92475724604722
+    },
+    {
+      "context": "CPU|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 55.05653199097948
+    },
+    {
+      "context": "CPU|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 51.51930598475008
+    },
+    {
+      "context": "CPU|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 39.86603998095542
+    },
+    {
+      "context": "CPU|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 82.60430031881425
+    },
+    {
+      "context": "CPU|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 79.06502458681211
+    },
+    {
+      "context": "CPU|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 56.18680740005225
+    },
+    {
+      "context": "CPU|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 114.49058004874789
+    },
+    {
+      "context": "CPU|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 95.98429461876458
+    },
+    {
+      "context": "CPU|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 75.71392754376382
+    },
+    {
+      "context": "CPU|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 55.01860657966744
+    },
+    {
+      "context": "CPU|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 39.9713863122721
+    },
+    {
+      "context": "CPU|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 35.6719193590457
+    },
+    {
+      "context": "CPU|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 82.31961726374207
+    },
+    {
+      "context": "CPU|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 59.273694317416684
+    },
+    {
+      "context": "CPU|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 51.5555231820002
+    },
+    {
+      "context": "CPU|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 113.57454340665798
+    },
+    {
+      "context": "CPU|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 75.75767831383149
+    },
+    {
+      "context": "CPU|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 69.333616155203
+    },
+    {
+      "context": "CPU|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 63.39423916506906
+    },
+    {
+      "context": "CPU|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 37.71056993021376
+    },
+    {
+      "context": "CPU|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 34.17107769262178
+    },
+    {
+      "context": "CPU|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 93.98846427351111
+    },
+    {
+      "context": "CPU|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 58.12214449784374
+    },
+    {
+      "context": "CPU|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 49.38620373575296
+    },
+    {
+      "context": "CPU|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Darwin",
+      "reference": 130.587642127809
+    },
+    {
+      "context": "CPU|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Linux",
+      "reference": 73.70141527894035
+    },
+    {
+      "context": "CPU|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 66.34574870283816
+    },
+    {
+      "context": "CPU|5.3.0 Beta|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 91.32867188478522
+    },
+    {
+      "context": "CPU|5.3.0 Beta|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 133.29565686276004
+    },
+    {
+      "context": "CPU|5.3.0 Beta|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+      "os": "Windows",
+      "reference": 181.33086008841096
+    }
+  ],
+  "definition": "Fixed model-equal median from train+validation only; no test targets."
+}

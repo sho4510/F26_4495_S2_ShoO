@@ -1,0 +1,80 @@
+{
+  "task": "blender_gpu_samples_per_minute",
+  "metric": "gpu_render",
+  "component": "GPU",
+  "benchmark": "Blender scene samples_per_minute",
+  "unit": "samples/min",
+  "higher_is_better": true,
+  "seed": 20261026,
+  "trees": 402,
+  "settings": {
+    "depth": 8,
+    "l2_leaf_reg": 10,
+    "learning_rate": 0.05
+  },
+  "fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "test_used_for_selection": false,
+  "validation_from_train_only_model": true,
+  "numeric_ranges": {
+    "fp32_tflops": {
+      "min": 0.3263999999999999,
+      "max": 104.8832
+    },
+    "bandwidth_gbs": {
+      "min": 14.4,
+      "max": 1792.0
+    },
+    "vram_gb": {
+      "min": 1.024,
+      "max": 48.0
+    },
+    "shaders": {
+      "min": 192.0,
+      "max": 21760.0
+    },
+    "rt_cores": {
+      "min": 0.0,
+      "max": 170.0
+    },
+    "tensor_cores": {
+      "min": 24.0,
+      "max": 680.0
+    },
+    "gpu_clock_mhz": {
+      "min": 601.0,
+      "max": 2617.0
+    },
+    "tdp_w": {
+      "min": 10.0,
+      "max": 575.0
+    }
+  },
+  "notes": [
+    "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+  ],
+  "seconds": 2.723266307992162,
+  "feature_names": [
+    "fp32_tflops_log_scaled",
+    "fp32_tflops_missing",
+    "bandwidth_gbs_log_scaled",
+    "bandwidth_gbs_missing",
+    "vram_gb_log_scaled",
+    "vram_gb_missing",
+    "shaders_log_scaled",
+    "shaders_missing",
+    "rt_cores_log_scaled",
+    "rt_cores_missing",
+    "tensor_cores_log_scaled",
+    "tensor_cores_missing",
+    "gpu_clock_mhz_log_scaled",
+    "gpu_clock_mhz_missing",
+    "tdp_w_log_scaled",
+    "tdp_w_missing",
+    "vendor",
+    "context",
+    "os"
+  ]
+}

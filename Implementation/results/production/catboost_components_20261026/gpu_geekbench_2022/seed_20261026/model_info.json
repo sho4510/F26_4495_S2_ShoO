@@ -1,0 +1,79 @@
+{
+  "task": "gpu_geekbench_2022",
+  "metric": "gpu_compute",
+  "component": "GPU",
+  "benchmark": "Geekbench GPU snapshot 2022",
+  "unit": "points",
+  "higher_is_better": true,
+  "seed": 20261026,
+  "trees": 598,
+  "settings": {
+    "depth": 8,
+    "l2_leaf_reg": 10,
+    "learning_rate": 0.05
+  },
+  "fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "test_used_for_selection": false,
+  "validation_from_train_only_model": true,
+  "numeric_ranges": {
+    "fp32_tflops": {
+      "min": 0.096,
+      "max": 35.6864
+    },
+    "bandwidth_gbs": {
+      "min": 6.4,
+      "max": 1020.0
+    },
+    "vram_gb": {
+      "min": 0.512,
+      "max": 32.0
+    },
+    "shaders": {
+      "min": 48.0,
+      "max": 10496.0
+    },
+    "rt_cores": {
+      "min": 0.0,
+      "max": 82.0
+    },
+    "tensor_cores": {
+      "min": 40.0,
+      "max": 640.0
+    },
+    "gpu_clock_mhz": {
+      "min": 450.0,
+      "max": 2815.0
+    },
+    "tdp_w": {
+      "min": 5.0,
+      "max": 475.0
+    }
+  },
+  "notes": [
+    "API scores modeled conditionally; snapshots kept separate. 2024 benchmark major version remains unverified."
+  ],
+  "seconds": 1.385859204980079,
+  "feature_names": [
+    "fp32_tflops_log_scaled",
+    "fp32_tflops_missing",
+    "bandwidth_gbs_log_scaled",
+    "bandwidth_gbs_missing",
+    "vram_gb_log_scaled",
+    "vram_gb_missing",
+    "shaders_log_scaled",
+    "shaders_missing",
+    "rt_cores_log_scaled",
+    "rt_cores_missing",
+    "tensor_cores_log_scaled",
+    "tensor_cores_missing",
+    "gpu_clock_mhz_log_scaled",
+    "gpu_clock_mhz_missing",
+    "tdp_w_log_scaled",
+    "tdp_w_missing",
+    "vendor",
+    "context"
+  ]
+}

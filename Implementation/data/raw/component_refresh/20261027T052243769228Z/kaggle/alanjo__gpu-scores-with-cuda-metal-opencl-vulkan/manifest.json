@@ -1,0 +1,90 @@
+{
+  "ref": "alanjo/gpu-scores-with-cuda-metal-opencl-vulkan",
+  "page_url": "https://www.kaggle.com/datasets/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan",
+  "version": 9,
+  "source_updated_at": "2024-08-27T07:55:34.053Z",
+  "uploader_declared_license": "CC0: Public Domain",
+  "original_source_rights": "Not independently verified; see metadata.description",
+  "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-scores-with-cuda-metal-opencl-vulkan/dataset.zip",
+  "receipt": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan?datasetVersionNumber=9",
+    "retrieved_at": "2026-10-27T05:23:02.913468+00:00",
+    "bytes": 28855,
+    "sha256": "ad667fb39b8ff61afc47c4b83e60a20ec94937a27227bae1eb37c2ff85b85cd4",
+    "response_headers": {
+      "etag": "\"a7b29a896d702e2d9362f49a4b22bdb9\"",
+      "last-modified": "Tue, 27 Aug 2024 07:55:36 GMT",
+      "content-type": "application/zip"
+    }
+  },
+  "tables": [
+    {
+      "filename": "GPU_scores_graphicsAPIs.csv",
+      "rows": 1213,
+      "columns": [
+        "Manufacturer",
+        "Device",
+        "CUDA",
+        "Metal",
+        "OpenCL",
+        "Vulkan"
+      ],
+      "missing_cells": {
+        "Manufacturer": 0,
+        "Device": 0,
+        "CUDA": 947,
+        "Metal": 972,
+        "OpenCL": 237,
+        "Vulkan": 584
+      },
+      "examples": [
+        {
+          "Manufacturer": "Nvidia",
+          "Device": "GeForce RTX 3090 Ti",
+          "CUDA": "260346",
+          "Metal": "",
+          "OpenCL": "229738",
+          "Vulkan": "141134"
+        },
+        {
+          "Manufacturer": "Nvidia",
+          "Device": "A100 80GB PCIe",
+          "CUDA": "259828",
+          "Metal": "",
+          "OpenCL": "214586",
+          "Vulkan": ""
+        }
+      ]
+    },
+    {
+      "filename": "GPU_scores_graphics_API_v2_noCUDA.csv",
+      "rows": 1501,
+      "columns": [
+        "Device",
+        "OpenCL",
+        "Metal",
+        "Vulkan"
+      ],
+      "missing_cells": {
+        "Device": 0,
+        "OpenCL": 0,
+        "Metal": 1393,
+        "Vulkan": 864
+      },
+      "examples": [
+        {
+          "Device": "NVIDIA L40S",
+          "OpenCL": "349129",
+          "Metal": "",
+          "Vulkan": ""
+        },
+        {
+          "Device": "AMD Instinct MI300X",
+          "OpenCL": "341515",
+          "Metal": "",
+          "Vulkan": ""
+        }
+      ]
+    }
+  ]
+}

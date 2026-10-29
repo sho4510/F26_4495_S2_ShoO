@@ -1,0 +1,110 @@
+{
+  "ref": "alanjo/gpu-benchmarks",
+  "page_url": "https://www.kaggle.com/datasets/alanjo/gpu-benchmarks",
+  "version": 30,
+  "source_updated_at": "2022-12-13T01:29:46.813Z",
+  "uploader_declared_license": "CC0: Public Domain",
+  "original_source_rights": "Not independently verified; see metadata.description",
+  "archive_path": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-benchmarks/dataset.zip",
+  "receipt": {
+    "url": "https://www.kaggle.com/api/v1/datasets/download/alanjo/gpu-benchmarks?datasetVersionNumber=30",
+    "retrieved_at": "2026-10-27T05:23:02.394013+00:00",
+    "bytes": 46578,
+    "sha256": "70cfcf717822e6fce4914f5d559075083ab9805c2ecae6ea742fcf06ec18ecb3",
+    "response_headers": {
+      "etag": "\"4a2b22b0db6e09b285eec45629dcadf3\"",
+      "last-modified": "Tue, 13 Dec 2022 01:29:49 GMT",
+      "content-type": "application/zip"
+    }
+  },
+  "tables": [
+    {
+      "filename": "GPU_benchmarks_v7.csv",
+      "rows": 2317,
+      "columns": [
+        "gpuName",
+        "G3Dmark",
+        "G2Dmark",
+        "price",
+        "gpuValue",
+        "TDP",
+        "powerPerformance",
+        "testDate",
+        "category"
+      ],
+      "missing_cells": {
+        "gpuName": 0,
+        "G3Dmark": 0,
+        "G2Dmark": 0,
+        "price": 1764,
+        "gpuValue": 1764,
+        "TDP": 1625,
+        "powerPerformance": 1625,
+        "testDate": 0,
+        "category": 0
+      },
+      "examples": [
+        {
+          "gpuName": "GeForce RTX 3090 Ti",
+          "G3Dmark": "29094",
+          "G2Dmark": "1117",
+          "price": "2099.99",
+          "gpuValue": "13.85",
+          "TDP": "450",
+          "powerPerformance": "64.65",
+          "testDate": "2022",
+          "category": "Unknown"
+        },
+        {
+          "gpuName": "GeForce RTX 3080 Ti",
+          "G3Dmark": "26887",
+          "G2Dmark": "1031",
+          "price": "1199.99",
+          "gpuValue": "22.41",
+          "TDP": "350",
+          "powerPerformance": "76.82",
+          "testDate": "2021",
+          "category": "Desktop"
+        }
+      ]
+    },
+    {
+      "filename": "GPU_scores_graphicsAPIs.csv",
+      "rows": 1213,
+      "columns": [
+        "Manufacturer",
+        "Device",
+        "CUDA",
+        "Metal",
+        "OpenCL",
+        "Vulkan"
+      ],
+      "missing_cells": {
+        "Manufacturer": 0,
+        "Device": 0,
+        "CUDA": 947,
+        "Metal": 972,
+        "OpenCL": 237,
+        "Vulkan": 584
+      },
+      "examples": [
+        {
+          "Manufacturer": "Nvidia",
+          "Device": "GeForce RTX 3090 Ti",
+          "CUDA": "260346",
+          "Metal": "",
+          "OpenCL": "229738",
+          "Vulkan": "141134"
+        },
+        {
+          "Manufacturer": "Nvidia",
+          "Device": "A100 80GB PCIe",
+          "CUDA": "259828",
+          "Metal": "",
+          "OpenCL": "214586",
+          "Vulkan": ""
+        }
+      ]
+    }
+  ]
+}

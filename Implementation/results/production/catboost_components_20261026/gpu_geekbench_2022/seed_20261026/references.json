@@ -1,0 +1,24 @@
+{
+  "conditions": [
+    "context"
+  ],
+  "rows": [
+    {
+      "context": "CUDA",
+      "reference": 13735.0
+    },
+    {
+      "context": "Metal",
+      "reference": 18321.5
+    },
+    {
+      "context": "OpenCL",
+      "reference": 11154.5
+    },
+    {
+      "context": "Vulkan",
+      "reference": 20696.0
+    }
+  ],
+  "definition": "Fixed model-equal median from train+validation only; no test targets."
+}

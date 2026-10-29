@@ -1,0 +1,44 @@
+{
+  "task": "ram_readUncached",
+  "metric": "ram_read",
+  "component": "RAM",
+  "benchmark": "PassMark memory snapshot",
+  "unit": "source_native_unverified",
+  "higher_is_better": true,
+  "seed": 20261026,
+  "trees": 410,
+  "settings": {
+    "depth": 6,
+    "l2_leaf_reg": 3,
+    "learning_rate": 0.05
+  },
+  "fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "test_used_for_selection": false,
+  "validation_from_train_only_model": true,
+  "numeric_ranges": {
+    "capacity_gb": {
+      "min": 0.0,
+      "max": 8001.0
+    },
+    "explicit_rate_mt_s": {
+      "min": 2000.0,
+      "max": 8500.0
+    }
+  },
+  "notes": [
+    "Native target units unverified; do not label predictions ns/MB/s. CPU/channel/timings are missing. No other performance target is an input."
+  ],
+  "seconds": 1.6383916839840822,
+  "feature_names": [
+    "capacity_gb_log_scaled",
+    "capacity_gb_missing",
+    "explicit_rate_mt_s_log_scaled",
+    "explicit_rate_mt_s_missing",
+    "generation",
+    "vendor",
+    "context"
+  ]
+}
