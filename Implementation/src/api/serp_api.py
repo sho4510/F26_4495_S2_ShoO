@@ -89,16 +89,23 @@ class SerpAPIClient:
     ) -> dict:
         query = " ".join(query.split())
         location = " ".join(location.split()) if location else None
+
+        def invalid_price(value: object) -> bool:
+            return value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value <= 0
+            )
+
         if (
             component not in COMPONENT_TERMS
             or country not in MARKETS
             or not 2 <= len(query) <= 160
             or not 1 <= limit <= 20
             or (location is not None and not 2 <= len(location) <= 160)
-            or min_price is not None
-            and (not math.isfinite(min_price) or min_price < 0)
-            or max_price is not None
-            and (not math.isfinite(max_price) or max_price < 0)
+            or invalid_price(min_price)
+            or invalid_price(max_price)
             or min_price is not None
             and max_price is not None
             and min_price > max_price
@@ -107,6 +114,16 @@ class SerpAPIClient:
             raise SearchError(
                 "INVALID_SEARCH",
                 "Choose a component, market, and a search query of 2–160 characters.",
+                422,
+            )
+        min_price = math.ceil(min_price) if min_price is not None else None
+        max_price = math.floor(max_price) if max_price is not None else None
+        if max_price is not None and (
+            max_price < 1 or min_price is not None and min_price > max_price
+        ):
+            raise SearchError(
+                "INVALID_SEARCH",
+                "Price filters must produce a positive integer range.",
                 422,
             )
         identity = hashlib.sha256(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import secrets
 from datetime import UTC, datetime
@@ -79,6 +80,8 @@ def create_search_plan(request: dict) -> dict:
         for band_number, (lower, upper) in enumerate(
             _bands(normalized["profile"])[component], start=1
         ):
+            minimum_price = math.ceil(max(1.0, normalized["budget"] * lower))
+            maximum_price = max(minimum_price, math.floor(normalized["budget"] * upper))
             condition = (
                 f" {normalized['condition']}"
                 if normalized["condition"] != "any"
@@ -89,8 +92,8 @@ def create_search_plan(request: dict) -> dict:
                     "component": component,
                     "band": band_number,
                     "query": f"{SEARCH_QUERIES[component]}{condition}",
-                    "min_price": round(max(1.0, normalized["budget"] * lower), 2),
-                    "max_price": round(normalized["budget"] * upper, 2),
+                    "min_price": minimum_price,
+                    "max_price": maximum_price,
                     "limit": 20,
                 }
             )
