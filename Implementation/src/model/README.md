@@ -64,6 +64,35 @@ offline comparison artifacts and are not used by the production scoring API.
 The training seed remains in `model_info.json` for reproducibility but is no
 longer part of the directory name.
 
+## Why the production API currently uses CatBoost
+
+Transformer is not considered a bad model. The current all-CatBoost release is
+a conservative engineering baseline for these reasons:
+
+1. CatBoost has lower unknown-hardware test MAPE on 14 of all 19 research tasks
+   and on 8 of the 10 targets selected for the application.
+2. The inputs are heterogeneous tabular specifications with missing values and
+   categorical fields. CatBoost produced strong results on these small-to-medium
+   tabular datasets without requiring a neural inference path in the web API.
+3. The CatBoost runtime already provides the complete production path: input
+   validation, encoding, benchmark-condition references, range warnings,
+   prediction caching, component scoring, and FastAPI integration.
+4. Using one architecture for the first production release reduces deployment
+   complexity. The web request path does not need to construct PyTorch models or
+   maintain a second inference implementation.
+5. CatBoost is clearly stronger on important selected CPU and GPU-compute tasks,
+   including Cinebench R23 multi, Cinebench R23 single, and Geekbench GPU 2022.
+
+This is not evidence that CatBoost is universally superior. Transformer has
+lower MAPE for the selected Blender GPU target (`27.57%` versus `36.77%`) and RAM
+latency (`20.52%` versus `22.23%`). The saved Transformer artifacts are retained
+for that reason.
+
+A future hybrid release could select an architecture per target. That selection
+must be made using validation data or nested cross-validation and then evaluated
+once on untouched hardware. Selecting winners directly from the final test graph
+would leak test information and overstate expected production accuracy.
+
 ## Held-out hardware accuracy
 
 The table uses the same unknown-hardware splits and three seeds from

@@ -57,3 +57,17 @@ Transformer on 5 tasks. This is not a universal
 winner count: every task has a different benchmark, unit, population and evidence
 coverage. MAPE is lower-is-better; Spearman is higher-is-better. Dataset row count
 is not model accuracy, and p95 should be checked before using an average error.
+
+## Why CatBoost is deployed
+
+CatBoost has lower MAPE on 8 of the 10 targets selected for the application,
+including both Cinebench R23 targets and Geekbench GPU 2022. It also has the
+complete production runtime for condition-aware references, warnings, caching,
+scoring, and API responses. One production architecture keeps the initial web
+deployment simpler and easier to audit.
+
+Transformer remains competitive and is better on the selected Blender GPU and
+RAM-latency comparisons. Therefore, the deployment decision is a conservative
+baseline rather than a claim that CatBoost always wins. A per-target hybrid is a
+reasonable future experiment, but architecture selection must use validation or
+nested cross-validation rather than choosing winners from this final test graph.
