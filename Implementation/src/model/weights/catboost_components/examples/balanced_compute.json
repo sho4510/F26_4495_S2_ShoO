@@ -63,8 +63,8 @@
       "task": "cpu_cinebench_r23_singleScore",
       "unit": "points",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/cpu_cinebench_r23_singleScore/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/cpu_cinebench_r23_singleScore/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     },
     "cpu_multi": {
@@ -90,8 +90,8 @@
       "task": "cpu_cinebench_r23_multiScore",
       "unit": "points",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/cpu_cinebench_r23_multiScore/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/cpu_cinebench_r23_multiScore/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     },
     "cpu_render": {
@@ -118,8 +118,8 @@
       "task": "blender_cpu_samples_per_minute",
       "unit": "samples/min",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/blender_cpu_samples_per_minute/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/blender_cpu_samples_per_minute/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     },
     "gpu_render": {
@@ -143,8 +143,8 @@
       "task": "blender_gpu_samples_per_minute",
       "unit": "samples/min",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/blender_gpu_samples_per_minute/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/blender_gpu_samples_per_minute/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     },
     "gpu_compute": {
@@ -167,8 +167,8 @@
       "task": "gpu_geekbench_2022",
       "unit": "points",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/gpu_geekbench_2022/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/gpu_geekbench_2022/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     },
     "ram_latency": {
@@ -186,8 +186,8 @@
       "task": "ram_latency",
       "unit": "source_native_unverified",
       "higher_is_better": false,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/ram_latency/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/ram_latency/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": "target_unit_unverified"
     },
     "ram_read": {
@@ -205,8 +205,8 @@
       "task": "ram_readUncached",
       "unit": "source_native_unverified",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/ram_readUncached/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/ram_readUncached/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": "target_unit_unverified"
     },
     "ram_write": {
@@ -224,8 +224,8 @@
       "task": "ram_write",
       "unit": "source_native_unverified",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/ram_write/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/ram_write/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": "target_unit_unverified"
     },
     "ssd_diskmark": {
@@ -243,8 +243,8 @@
       "task": "storage_ssd_diskmark",
       "unit": "points",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/storage_ssd_diskmark/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/storage_ssd_diskmark/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     },
     "hdd_diskmark": {
@@ -261,8 +261,8 @@
       "task": "storage_hdd_diskmark",
       "unit": "points",
       "higher_is_better": true,
-      "reference_id": "/home/sho-ogawa/F26_4495_S2_ShoO/Implementation/results/catboost_selected_20261026/storage_hdd_diskmark/seed_20261026",
-      "reference_set_id": "catboost_selected_20261026:seed_20261026",
+      "reference_id": "catboost_components/storage_hdd_diskmark/production",
+      "reference_set_id": "catboost_components:production",
       "input_warnings": ""
     }
   },

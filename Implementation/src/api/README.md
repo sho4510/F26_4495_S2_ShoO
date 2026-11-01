@@ -47,7 +47,7 @@ The code executes the following steps:
 
 The runtime caches repeated predictions for identical inputs. The API currently
 uses the CatBoost artifacts in
-`model/weights/catboost_components_20261026`. The `transformer.pt` files are
+`model/weights/catboost_components`. The `transformer.pt` files are
 research comparison models and are not used by this production API flow.
 
 ## Separate product-search flow

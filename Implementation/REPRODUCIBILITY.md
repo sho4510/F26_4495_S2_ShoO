@@ -31,7 +31,7 @@ before redistributing the repository publicly.
   the current offline training pipeline.
 - `results/experiments/validation/.../prepared_tasks/`: ten selected, fixed
   modeling tables used by the CatBoost training command.
-- `src/model/weights/catboost_components_20261026/`: minimized production
+- `src/model/weights/catboost_components/`: minimized production
   CatBoost bundle.
 - `src/model/weights/transformer_components_20261026/`: representative
   Transformer weights for the

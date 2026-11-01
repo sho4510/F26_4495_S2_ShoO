@@ -25,7 +25,7 @@ DEFAULT_VALIDATION = (
 )
 DEFAULT_PRODUCTION = (
     IMPLEMENTATION
-    / "src/model/weights/catboost_components_20261026/results_by_part.csv"
+    / "src/model/weights/catboost_components/results_by_part.csv"
 )
 DEFAULT_OUTPUT = IMPLEMENTATION / "results"
 

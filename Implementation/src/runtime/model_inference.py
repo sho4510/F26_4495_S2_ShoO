@@ -153,7 +153,8 @@ def predict_rows(directory: Path, inputs: pd.DataFrame) -> pd.DataFrame:
 
 
 IMPLEMENTATION = Path(__file__).resolve().parents[2]
-DEFAULT_BUNDLE = IMPLEMENTATION / "src/model/weights/catboost_components_20261026"
+DEFAULT_BUNDLE = IMPLEMENTATION / "src/model/weights/catboost_components"
+DEFAULT_VARIANT = "production"
 DEFAULT_PREPARED = (
     IMPLEMENTATION
     / "results/experiments/validation/component_validation_20261026/prepared_tasks"
@@ -207,14 +208,19 @@ FIELD_LABELS = {
 
 
 class ComponentPredictor:
-    def __init__(self, bundle: Path = DEFAULT_BUNDLE, seed: int = 20261026):
-        self.bundle, self.seed = bundle.resolve(), seed
+    def __init__(
+        self, bundle: Path = DEFAULT_BUNDLE, variant: str = DEFAULT_VARIANT
+    ):
+        if not variant or Path(variant).name != variant:
+            raise ValueError("Model variant must be one directory name")
+        self.bundle, self.variant = bundle.resolve(), variant
         self.models = {}
+        seeds = set()
         self.schema: dict[str, dict] = {
             part: {} for part in ("CPU", "GPU", "RAM", "SSD", "HDD")
         }
         for task, (metric, reason) in SELECTION.items():
-            directory = self.bundle / task / f"seed_{seed}"
+            directory = self.bundle / task / self.variant
             for filename in (
                 "catboost.cbm",
                 "encoder.json",
@@ -226,6 +232,7 @@ class ComponentPredictor:
                         f"Model artifact missing: {task}/{filename}"
                     )
             info = json.loads((directory / "model_info.json").read_text())
+            seeds.add(info["seed"])
             encoder = json.loads((directory / "encoder.json").read_text())
             references = json.loads((directory / "references.json").read_text())
             self.models[metric] = {
@@ -261,6 +268,9 @@ class ComponentPredictor:
                     "type": "select" if options else "text",
                     "options": options,
                 }
+        if len(seeds) != 1:
+            raise ValueError("All deployed component models must use one training seed")
+        self.seed = next(iter(seeds))
         self.results = pd.read_csv(self.bundle / "results_by_part.csv").to_dict(
             "records"
         )
@@ -272,7 +282,9 @@ class ComponentPredictor:
             model["directory"], pd.DataFrame([json.loads(encoded_input)])
         )
         item = json.loads(result.to_json(orient="records"))[0]
-        item["reference_id"] = f"{self.bundle.name}/{model['task']}/seed_{self.seed}"
+        item["reference_id"] = (
+            f"{self.bundle.name}/{model['task']}/{self.variant}"
+        )
         return json.dumps(item, allow_nan=False)
 
     def evaluate(self, build: dict, profile: str) -> dict:
@@ -342,6 +354,7 @@ class ComponentPredictor:
             conditions[metric] = rows
         return {
             "release": self.bundle.name,
+            "variant": self.variant,
             "seed": self.seed,
             "model_count": len(self.models),
             "profiles": [
@@ -359,4 +372,6 @@ class ComponentPredictor:
 
 def evaluate_build(bundle: Path, seed: int, build: dict, profile: str) -> dict:
     """Evaluate one explicit PC build through the shared production runtime."""
-    return ComponentPredictor(bundle=bundle, seed=seed).evaluate(build, profile)
+    return ComponentPredictor(bundle=bundle, variant=f"seed_{seed}").evaluate(
+        build, profile
+    )

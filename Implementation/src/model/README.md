@@ -8,14 +8,38 @@ in `src/scorer`, and product-specification lookup in `src/catalog`.
 
 - `transformer_model.py`: Transformer architectures used by the component and
   earlier Blender experiments. It is a model definition, not an HTTP API.
-- `weights/catboost_components_20261026/`: deployed CatBoost bundle. Each task contains
-  `catboost.cbm`, `encoder.json`, `model_info.json`, and `references.json`.
+- `weights/catboost_components/`: deployed CatBoost bundle. Each task's
+  `production/` directory contains `catboost.cbm`, `encoder.json`,
+  `model_info.json`, and `references.json`.
 - `weights/transformer_components_20261026/`: representative seed-42 Transformer bundles for the
   same ten component targets. Each contains `transformer.pt`, `encoder.json`,
   and `model_info.json`.
 
 `catboost.cbm` and `transformer.pt` are the trained weights. The JSON files are
 required to reproduce input encoding, benchmark context, units, and model shape.
+
+### CatBoost artifact files
+
+Each `catboost_components/<task>/production/` directory contains four files:
+
+- `catboost.cbm`: CatBoost's binary model format. It stores the trained decision
+  trees and leaf values used for inference. It is not a dataset and is not meant
+  to be edited as text.
+- `encoder.json`: Describes how raw specification fields must be prepared before
+  inference. It records numeric columns, categorical columns, scaling statistics,
+  missing-value handling, and known category values.
+- `model_info.json`: Human-readable metadata about the model, including its task,
+  predicted metric, component, benchmark, unit, score direction, training seed,
+  hyperparameters, supported numeric ranges, and feature names. The seed remains
+  here for reproducibility even though it was removed from directory names.
+- `references.json`: Stores the fixed reference value for each supported benchmark
+  condition. The scorer compares a prediction with the matching reference to
+  create an index where `100` means equal to the reference. It is not another
+  trained model and does not contain every SSD, CPU, or GPU score.
+
+For example, the SSD reference is `3536` PassMark Disk Mark points for the
+recorded benchmark context. A predicted value of `5304` under that same context
+would produce a relative metric score of `150`.
 
 ## Held-out hardware accuracy
 
@@ -46,7 +70,7 @@ in `results/README.md`.
 ```text
 prediction_model_api.py
   -> runtime/model_inference.py
-  -> model/weights/catboost_components_20261026/.../catboost.cbm
+  -> model/weights/catboost_components/<task>/production/catboost.cbm
   -> scorer/component_scoring.py
 ```
 
