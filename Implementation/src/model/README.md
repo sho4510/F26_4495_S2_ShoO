@@ -11,9 +11,9 @@ in `src/scorer`, and product-specification lookup in `src/catalog`.
 - `weights/catboost_components/`: deployed CatBoost bundle. Each task's
   `production/` directory contains `catboost.cbm`, `encoder.json`,
   `model_info.json`, and `references.json`.
-- `weights/transformer_components_20261026/`: representative seed-42 Transformer bundles for the
-  same ten component targets. Each contains `transformer.pt`, `encoder.json`,
-  and `model_info.json`.
+- `weights/transformer_components/`: representative Transformer comparison
+  bundles for the same ten component targets. Each task's `comparison/`
+  directory contains `transformer.pt`, `encoder.json`, and `model_info.json`.
 
 `catboost.cbm` and `transformer.pt` are the trained weights. The JSON files are
 required to reproduce input encoding, benchmark context, units, and model shape.
@@ -40,6 +40,29 @@ Each `catboost_components/<task>/production/` directory contains four files:
 For example, the SSD reference is `3536` PassMark Disk Mark points for the
 recorded benchmark context. A predicted value of `5304` under that same context
 would produce a relative metric score of `150`.
+
+### Transformer artifact files
+
+Each `transformer_components/<task>/comparison/` directory contains three files:
+
+- `transformer.pt`: A PyTorch `state_dict` containing learned Transformer
+  parameters. It needs the `PerformanceModel` architecture in
+  `transformer_model.py`; it is not a complete standalone application.
+- `encoder.json`: Defines numeric and categorical input columns, normalization
+  statistics, and category vocabularies. It serves the same input-preparation
+  purpose as the CatBoost encoder, but its category IDs are consumed by PyTorch
+  embedding layers.
+- `model_info.json`: Records the Transformer shape, training seed, target
+  normalization values, training duration, selected epoch, device, parameter
+  count, benchmark, unit, and score direction. `target_log_mean` and
+  `target_log_scale` are required to convert the model output back to the native
+  benchmark scale.
+
+The Transformer bundles do not contain `references.json` because they are
+offline comparison artifacts and are not used by the production scoring API.
+`runtime/transformer_cli.py` loads them when a research prediction is needed.
+The training seed remains in `model_info.json` for reproducibility but is no
+longer part of the directory name.
 
 ## Held-out hardware accuracy
 

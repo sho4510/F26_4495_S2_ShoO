@@ -1,4 +1,5 @@
 {
+  "seed": 42,
   "model_config": {
     "numeric_width": 18,
     "category_sizes": [
@@ -11,11 +12,11 @@
     "layers": 1,
     "dropout": 0.1
   },
-  "target_log_mean": 7.2025499763092915,
-  "target_log_scale": 0.17917676570365,
-  "best_epoch": 73,
-  "epochs_run": 88,
-  "seconds": 0.4846244390064385,
+  "target_log_mean": 9.303815048409236,
+  "target_log_scale": 0.45989800111535223,
+  "best_epoch": 50,
+  "epochs_run": 65,
+  "seconds": 0.31305915798293427,
   "device": "cuda",
   "parameters": 8401,
   "input_numeric_features": [

@@ -1,34 +1,33 @@
 {
+  "seed": 42,
   "model_config": {
-    "numeric_width": 20,
+    "numeric_width": 16,
     "category_sizes": [
-      6,
-      84,
-      3
+      3,
+      195,
+      2
     ],
     "d_model": 24,
     "heads": 4,
     "layers": 1,
     "dropout": 0.1
   },
-  "target_log_mean": 3.548947988842591,
-  "target_log_scale": 1.186650129837336,
-  "best_epoch": 86,
+  "target_log_mean": 5.758363393662096,
+  "target_log_scale": 1.5841903072397594,
+  "best_epoch": 93,
   "epochs_run": 100,
-  "seconds": 24.420811546995537,
+  "seconds": 5.560538580000866,
   "device": "cuda",
-  "parameters": 10585,
+  "parameters": 12961,
   "input_numeric_features": [
-    "cores",
-    "threads",
-    "base_mhz",
-    "boost_mhz",
-    "cache_l2_kb",
-    "cache_l3_kb",
-    "cache_unspecified_kb",
-    "tdp_w",
-    "process_nm",
-    "benchmark_threads"
+    "fp32_tflops",
+    "bandwidth_gbs",
+    "vram_gb",
+    "shaders",
+    "rt_cores",
+    "tensor_cores",
+    "gpu_clock_mhz",
+    "tdp_w"
   ],
   "input_categorical_features": [
     "vendor",

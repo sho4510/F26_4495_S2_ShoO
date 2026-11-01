@@ -33,7 +33,7 @@ before redistributing the repository publicly.
   modeling tables used by the CatBoost training command.
 - `src/model/weights/catboost_components/`: minimized production
   CatBoost bundle.
-- `src/model/weights/transformer_components_20261026/`: representative
+- `src/model/weights/transformer_components/`: representative
   Transformer weights for the
   same ten targets.
 

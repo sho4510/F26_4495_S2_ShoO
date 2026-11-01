@@ -1,23 +1,23 @@
 {
+  "seed": 42,
   "model_config": {
     "numeric_width": 16,
     "category_sizes": [
       3,
-      195,
-      2
+      4
     ],
     "d_model": 24,
     "heads": 4,
     "layers": 1,
     "dropout": 0.1
   },
-  "target_log_mean": 5.758363393662096,
-  "target_log_scale": 1.5841903072397594,
-  "best_epoch": 93,
-  "epochs_run": 100,
-  "seconds": 5.560538580000866,
+  "target_log_mean": 9.687461710499637,
+  "target_log_scale": 1.3076170092704726,
+  "best_epoch": 73,
+  "epochs_run": 88,
+  "seconds": 0.7252701089892071,
   "device": "cuda",
-  "parameters": 12961,
+  "parameters": 8305,
   "input_numeric_features": [
     "fp32_tflops",
     "bandwidth_gbs",
@@ -30,14 +30,13 @@
   ],
   "input_categorical_features": [
     "vendor",
-    "context",
-    "os"
+    "context"
   ],
-  "benchmark": "Blender scene samples_per_minute",
-  "unit": "samples/min",
+  "benchmark": "Geekbench GPU snapshot 2022",
+  "unit": "points",
   "higher_is_better": true,
   "notes": [
-    "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+    "API scores modeled conditionally; snapshots kept separate. 2024 benchmark major version remains unverified."
   ],
   "test_used_for_checkpoint_selection": false
 }
