@@ -1,90 +1,100 @@
 # Prediction API
 
-このディレクトリは、フロントエンドからローカルの性能予測処理を呼び出す
-FastAPI 層です。
+This directory contains the FastAPI layer that connects the frontend to the
+local performance-prediction system.
 
-重要な点として、`prediction_model_api.py` が別の「モデルAPI」へ HTTP
-リクエストを送るわけではありません。同じ Python プロセス内で
-`runtime/model_inference.py` の `ComponentPredictor` を直接呼び出します。
-HTTP API は入口、runtime は推論処理、`model/weights` は学習済み重みです。
+`prediction_model_api.py` does not send an HTTP request to a separate model
+API. It calls `ComponentPredictor` from `runtime/model_inference.py` directly
+inside the same Python process. The HTTP API is the entry point, the runtime
+performs inference, and `model/weights` contains the trained model artifacts.
 
-## 性能予測の全体フロー
+## Complete prediction flow
 
 ```mermaid
 flowchart TD
     A[Browser: frontend/app.js] -->|JSON| B[frontend/api.php]
     B -->|POST /api/predict| C[api/prediction_model_api.py]
-    C --> D[Pydantic: 入力形式・範囲を検証]
+    C --> D[Pydantic: validate input types and ranges]
     D --> E[runtime/model_inference.py<br/>ComponentPredictor.evaluate]
-    E --> F[encoder.json<br/>入力の数値化・正規化]
-    E --> G[references.json<br/>同じベンチマーク条件の基準値]
-    E --> H[catboost.cbm<br/>各コンポーネント性能を予測]
+    E --> F[encoder.json<br/>encode and normalize inputs]
+    E --> G[references.json<br/>reference values for matching benchmark conditions]
+    E --> H[catboost.cbm<br/>predict component performance]
     F --> H
     G --> H
-    H --> I[scorer/component_scoring.py<br/>基準値を100として正規化・集約]
-    I --> J[予測値・部品スコア・総合スコア・警告]
+    H --> I[scorer/component_scoring.py<br/>normalize and aggregate scores]
+    I --> J[Predictions, component scores, total score, and warnings]
     J -->|JSON response| B
     B --> A
 ```
 
-処理をコード単位で見ると、次の順番です。
+The code executes the following steps:
 
-1. `frontend/app.js` が選択された部品、仕様、用途プロファイル、必要容量、
-   互換性確認を JSON にします。
-2. `frontend/api.php?action=predict` がその JSON をローカル FastAPI の
-   `POST /api/predict` へ中継します。PHP はモデルを実行しません。
-3. `PredictionRequest` がフィールド名、型、値の範囲を検証します。
-4. `ComponentPredictor.evaluate()` が CPU、GPU、RAM、SSD、HDD のうち、
-   入力された部品に対応する CatBoost モデルを選びます。
-5. `predict_rows()` が `encoder.json` と `references.json` を使って入力を整え、
-   `catboost.cbm` からベンチマーク値を予測します。
-6. `score_build()` が各予測値を固定基準値 `100` に対する相対スコアへ変換し、
-   選択した用途プロファイルの重みで幾何平均します。
-7. API が個別予測、部品別スコア、総合スコア、検証結果、警告を JSON で返し、
-   PHP がそのままブラウザへ返します。
+1. `frontend/app.js` converts the selected components, specifications,
+   workload profile, capacity requirements, and compatibility checks into JSON.
+2. `frontend/api.php?action=predict` forwards that JSON to the local FastAPI
+   endpoint at `POST /api/predict`. PHP does not run the model.
+3. `PredictionRequest` validates field names, value types, and allowed ranges.
+4. `ComponentPredictor.evaluate()` selects the CatBoost models for the provided
+   CPU, GPU, RAM, SSD, and HDD inputs.
+5. `predict_rows()` prepares the inputs with `encoder.json` and
+   `references.json`, then predicts benchmark values with `catboost.cbm`.
+6. `score_build()` converts each prediction into a relative score where the
+   fixed reference is `100`, then calculates a weighted geometric mean for the
+   selected workload profile.
+7. The API returns individual predictions, component scores, the total score,
+   validation evidence, and warnings as JSON. PHP forwards the response to the
+   browser.
 
-同じ入力の予測結果は runtime 内でキャッシュされます。API が現在使用するのは
-`model/weights/catboost_components_20261026` の CatBoost 重みです。
-`transformer.pt` は比較研究用であり、この API の本番推論フローからは呼ばれません。
+The runtime caches repeated predictions for identical inputs. The API currently
+uses the CatBoost artifacts in
+`model/weights/catboost_components_20261026`. The `transformer.pt` files are
+research comparison models and are not used by this production API flow.
 
-## 商品検索の別フロー
+## Separate product-search flow
 
-商品検索と性能予測は別の処理です。
+Product search and performance prediction are separate operations.
 
 ```text
 Browser
   -> frontend/api.php?action=search
   -> GET /api/search
-  -> SerpAPI / Google Shopping（商品名・価格）
-  -> catalog/feature_catalog.py（ローカル仕様候補との照合）
-  -> Browserで候補を選択
-  -> POST /api/predict（ここで初めて性能を予測）
+  -> SerpAPI / Google Shopping (product names and prices)
+  -> catalog/feature_catalog.py (match against local specification candidates)
+  -> user selects a candidate in the browser
+  -> POST /api/predict (performance prediction begins here)
 ```
 
-`serp_api.py` が取得する価格や商品名だけから性能を決めることはありません。
-予測には、ローカルカタログとの一致結果またはユーザーが入力した物理仕様が必要です。
+The product names and prices returned by `serp_api.py` do not determine
+performance. Prediction requires either a match from the local specification
+catalog or physical specifications entered by the user.
 
-## ファイル
+## Files
 
-- `prediction_model_api.py`: FastAPI アプリ、入力検証、エンドポイント、runtime 呼び出し。
-- `serp_api.py`: SerpAPI の Google Shopping 検索、結果整形、短時間キャッシュ。
-- `../runtime/model_inference.py`: CatBoost の入力変換、重みの読み込み、予測の統合処理。
-- `../scorer/component_scoring.py`: 個別予測の正規化、用途別集約、制約判定。
-- `../model/weights/`: 学習済み CatBoost / Transformer 重みとエンコーダー情報。
-- `../catalog/feature_catalog.py`: 商品名をローカル仕様候補へ対応付ける処理。
+- `prediction_model_api.py`: FastAPI application, request validation,
+  endpoints, and runtime calls.
+- `serp_api.py`: SerpAPI Google Shopping search, result normalization, and
+  short-term caching.
+- `../runtime/model_inference.py`: CatBoost input transformation, model loading,
+  prediction, and inference orchestration.
+- `../scorer/component_scoring.py`: Prediction normalization, workload-specific
+  aggregation, and constraint checks.
+- `../model/weights/`: Trained CatBoost and Transformer artifacts and encoder
+  metadata.
+- `../catalog/feature_catalog.py`: Matches product names against local
+  specification candidates.
 
-## エンドポイント
+## Endpoints
 
-| Method | Path | 役割 |
+| Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | モデルと検索サービスの状態 |
-| `GET` | `/api/model` | 入力フィールド、用途プロファイル、検証精度 |
-| `GET` | `/api/example` | デモ用の入力データ |
-| `GET` | `/api/catalog` | ローカル仕様データの検索 |
-| `GET` | `/api/search` | SerpAPI による商品・価格検索 |
-| `POST` | `/api/predict` | 部品性能と総合スコアの予測 |
+| `GET` | `/api/health` | Report model and search-service status |
+| `GET` | `/api/model` | Return input fields, workload profiles, and validation accuracy |
+| `GET` | `/api/example` | Return demonstration input data |
+| `GET` | `/api/catalog` | Search local specification data |
+| `GET` | `/api/search` | Search products and prices through SerpAPI |
+| `POST` | `/api/predict` | Predict component performance and calculate a total score |
 
-## `/api/predict` の最小例
+## Minimal `/api/predict` request
 
 ```json
 {
@@ -114,43 +124,51 @@ Browser
 }
 ```
 
-CPU の個別予測は返せますが、総合スコアは必要な性能指標と制約情報が不足すると
-`null` になります。その場合はレスポンスの `status`、
-`missing_weighted_metrics`、`unverified_constraints` を確認してください。
+The API can return individual CPU predictions from this request. However, the
+total score is `null` when required performance metrics or constraint data are
+missing. Check `status`, `missing_weighted_metrics`, and
+`unverified_constraints` in the response to identify the missing information.
 
-## 起動と確認
+## Start the services
 
-リポジトリのルートから FastAPI を起動します。
+Start FastAPI from the repository root:
 
 ```bash
 python -m uvicorn Implementation.src.api.prediction_model_api:app --host 127.0.0.1 --port 8000
 ```
 
-別のターミナルで PHP フロントエンドを起動します。
+Start the PHP frontend in a separate terminal:
 
 ```bash
 php -S 127.0.0.1:8080 -t Implementation/src/frontend
 ```
 
-ブラウザでは `http://127.0.0.1:8080/` を開きます。API 単体は次でも確認できます。
+Open `http://127.0.0.1:8080/` in a browser. The API can also be checked
+directly:
 
 ```bash
 curl http://127.0.0.1:8000/api/health
 curl http://127.0.0.1:8000/api/model
 ```
 
-`api.php` は安全のため、ローカルAPIだけへ接続します。ローカルのポートなどを
-変える場合は `PREDICTION_API_URL` を設定してください。外部ホストは許可されません。
+For safety, `api.php` connects only to a local API host. Set
+`PREDICTION_API_URL` to change the local port or address. External hosts are not
+allowed.
 
-## レスポンスの読み方
+## Response fields
 
-- `component_predictions`: モデルが出した元のベンチマーク予測値。
-- `metric_scores`: 各予測値を基準 `100` に変換した相対値。
-- `component_scores`: CPU、GPU、RAM、SSD、HDD 単位の集約値。
-- `total_performance_score`: 選んだ用途プロファイルに対する推薦用の総合値。
-- `quality_evidence`: モデルの検証精度。
-- `warnings`: 学習範囲外の値や実験的評価に関する注意。
-- `status`: 総合スコアを表示できるか、制約や入力が不足しているかを示す状態。
+- `component_predictions`: Raw benchmark values predicted by the models.
+- `metric_scores`: Each prediction converted into a relative index where the
+  reference is `100`.
+- `component_scores`: Aggregated CPU, GPU, RAM, SSD, and HDD scores.
+- `total_performance_score`: Recommendation score for the selected workload
+  profile.
+- `quality_evidence`: Model validation results.
+- `warnings`: Notices about out-of-training-range inputs and experimental
+  evaluations.
+- `status`: Indicates whether a total score is available or whether constraints
+  or required inputs are missing.
 
-`total_performance_score` は実測したPC全体性能ではありません。異なる構成を同じ用途と
-同じ基準セットで比較するための、実験的な推薦スコアです。
+`total_performance_score` is not a measured whole-PC benchmark. It is an
+experimental recommendation score for comparing builds with the same workload
+profile and reference set.
