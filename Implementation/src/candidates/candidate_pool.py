@@ -159,7 +159,10 @@ class CandidatePoolStore:
                 "estimated_max_serpapi_calls": len(plan["searches"]),
                 "completed_search_requests": 0,
                 "cache_hits": 0,
+                "provider_request_attempts": 0,
                 "new_serpapi_calls": 0,
+                "successful_new_calls": 0,
+                "failed_provider_calls": 0,
                 "product_detail_calls": 0,
             },
             "candidate_counts": {},
@@ -278,7 +281,10 @@ class CandidatePoolBuilder:
                     sort_by=1,
                 )
                 status["api_calls"]["cache_hits"] += int(response["cached"])
-                status["api_calls"]["new_serpapi_calls"] += int(not response["cached"])
+                if not response["cached"]:
+                    status["api_calls"]["provider_request_attempts"] += 1
+                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["successful_new_calls"] += 1
                 for listing in response["results"]:
                     price = listing.get("price")
                     if (
@@ -337,6 +343,10 @@ class CandidatePoolBuilder:
                     }:
                         record["offers"].append(listing)
             except SearchError as exc:
+                if exc.provider_attempted:
+                    status["api_calls"]["provider_request_attempts"] += 1
+                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["failed_provider_calls"] += 1
                 errors.append(
                     {
                         "component": item_plan["component"],

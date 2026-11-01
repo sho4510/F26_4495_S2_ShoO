@@ -32,9 +32,17 @@ COMPONENT_TERMS = {
 
 
 class SearchError(Exception):
-    def __init__(self, code: str, message: str, status_code: int = 503):
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        status_code: int = 503,
+        *,
+        provider_attempted: bool = False,
+    ):
         super().__init__(message)
         self.code, self.status_code = code, status_code
+        self.provider_attempted = provider_attempted
 
 
 def safe_url(value: object) -> str | None:
@@ -175,7 +183,7 @@ class SerpAPIClient:
             params["sort_by"] = sort_by
         try:
             with httpx.Client(
-                timeout=httpx.Timeout(25, connect=10),
+                timeout=httpx.Timeout(60, connect=10),
                 transport=self.transport,
                 follow_redirects=False,
             ) as client:
@@ -184,18 +192,21 @@ class SerpAPIClient:
                 raise SearchError(
                     "SEARCH_AUTHENTICATION_FAILED",
                     "The search provider could not authenticate the server credentials.",
+                    provider_attempted=True,
                 )
             if response.status_code == 429:
                 raise SearchError(
                     "SEARCH_QUOTA_EXCEEDED",
                     "The search provider's request limit has been reached. Try a cached or local search.",
                     429,
+                    provider_attempted=True,
                 )
             if response.status_code >= 400:
                 raise SearchError(
                     "SEARCH_PROVIDER_ERROR",
                     "The search provider could not complete this request.",
                     502,
+                    provider_attempted=True,
                 )
             data = response.json()
             if not isinstance(data, dict):
@@ -205,6 +216,7 @@ class SerpAPIClient:
                 "SEARCH_TIMEOUT",
                 "The search provider timed out. Please try again.",
                 504,
+                provider_attempted=True,
             ) from None
         except (httpx.HTTPError, TypeError, ValueError):
             # Exception URLs can contain api_key; never forward/log their string.
@@ -212,12 +224,18 @@ class SerpAPIClient:
                 "SEARCH_CONNECTION_FAILED",
                 "The search provider is temporarily unavailable.",
                 502,
+                provider_attempted=True,
             ) from None
-        if data.get("error"):
+        provider_error = str(data.get("error") or "")
+        no_results = (data.get("search_metadata") or {}).get(
+            "status"
+        ) == "Success" and "hasn't returned any results" in provider_error.casefold()
+        if provider_error and not no_results:
             raise SearchError(
                 "SEARCH_PROVIDER_ERROR",
                 "The search provider returned an error. Check the server's search account configuration.",
                 502,
+                provider_attempted=True,
             )
         raw_items = data.get("shopping_results")
         items = list(raw_items) if isinstance(raw_items, list) else []

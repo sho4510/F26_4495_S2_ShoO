@@ -89,10 +89,11 @@ Product-detail API calls = 0
 ```
 
 A valid local search-cache hit consumes no new application request, so a
-repeated identical collection can use zero new calls. `new_serpapi_calls` and
-`cache_hits` in the job status report what this application observed. The
-provider account dashboard remains authoritative for billing, including failed
-or retried provider requests.
+repeated identical collection can use zero new calls. The job status reports
+`provider_request_attempts`, `successful_new_calls`, `failed_provider_calls`,
+and `cache_hits` separately. Failed or timed-out attempts can still consume
+provider quota, so the provider account dashboard remains authoritative for
+billing.
 
 ```text
 POST /api/candidate-pools/plan

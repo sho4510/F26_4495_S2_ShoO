@@ -76,16 +76,23 @@ function renderPoolStatus(data) {
   const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
   const progress = data.progress || {completed_searches: 0, total_searches: 0};
   const calls = data.api_calls || {};
+  const attempts = calls.provider_request_attempts ?? Math.max(0, (calls.completed_search_requests || 0) - (calls.cache_hits || 0));
+  const successful = calls.successful_new_calls ?? Math.max(0, attempts - (data.errors?.length || 0));
+  const failed = calls.failed_provider_calls ?? (data.errors?.length || 0);
   box.append(
     element("strong", "", `${data.status} · ${progress.completed_searches}/${progress.total_searches} searches`),
-    element("p", "", `New SerpAPI calls: ${calls.new_serpapi_calls || 0}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${calls.estimated_max_serpapi_calls || 16}.`)
+    element("p", "", `SerpAPI attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${calls.estimated_max_serpapi_calls || 16}.`)
   );
   if (data.candidate_total !== undefined) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
   }
   if (data.next_step) box.append(element("small", "", data.next_step));
-  if (data.errors?.length) box.append(element("small", "error-text", `${data.errors.length} searches reported errors.`));
+  if (data.errors?.length) {
+    const list = element("ul", "pool-errors");
+    data.errors.forEach(error => list.append(element("li", "", `${error.component} band ${error.band}: ${error.code.replaceAll("_", " ").toLowerCase()}`)));
+    box.append(element("small", "error-text", `${data.errors.length} searches reported errors. Provider attempts can consume quota even when they fail.`), list);
+  }
 }
 async function pollCandidatePool(poolId) {
   clearTimeout(poolPollTimer);
@@ -93,7 +100,10 @@ async function pollCandidatePool(poolId) {
     const status = await api("pool_status", {pool_id: poolId});
     renderPoolStatus(status);
     if (["QUEUED", "COLLECTING"].includes(status.status)) poolPollTimer = setTimeout(() => pollCandidatePool(poolId), 1500);
-    else {$("pool-start").disabled = false; $("pool-plan-button").disabled = false;}
+    else {
+      $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
+      $("pool-start").textContent = status.status === "PARTIAL" ? "Retry failed searches using cache" : "Collect again";
+    }
   } catch (error) {
     renderPoolStatus({status: "ERROR", progress: {}, api_calls: {}, errors: [{message: error.message}]});
     $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
@@ -107,6 +117,7 @@ async function planCandidatePool() {
 }
 async function startCandidatePool() {
   if (!candidatePoolPlan || !candidatePoolRequest) return;
+  $("pool-start").textContent = "Collecting candidates…";
   $("pool-start").disabled = true; $("pool-plan-button").disabled = true;
   try {
     const job = await api("pool_create", {}, candidatePoolRequest);
