@@ -1,0 +1,36 @@
+{
+  "model_config": {
+    "numeric_width": 2,
+    "category_sizes": [
+      1,
+      13,
+      1
+    ],
+    "d_model": 24,
+    "heads": 4,
+    "layers": 1,
+    "dropout": 0.1
+  },
+  "target_log_mean": 6.12652239297387,
+  "target_log_scale": 0.5436019573315829,
+  "best_epoch": 74,
+  "epochs_run": 89,
+  "seconds": 1.3312477589934133,
+  "device": "cuda",
+  "parameters": 7849,
+  "input_numeric_features": [
+    "capacity_reported"
+  ],
+  "input_categorical_features": [
+    "interface_hint",
+    "vendor",
+    "context"
+  ],
+  "benchmark": "PassMark Disk Mark",
+  "unit": "points",
+  "higher_is_better": true,
+  "notes": [
+    "No rank, price, value, samples, or test date inputs. Capacity alone cannot describe controller/NAND/firmware."
+  ],
+  "test_used_for_checkpoint_selection": false
+}

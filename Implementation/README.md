@@ -63,6 +63,11 @@ MAPE can take these different 50% and 0.005% in terms of denominator, so it fits
 
 **Current architecture:** 10 independent CatBoost models trained on different performance metrics.
 
+Model definitions, CatBoost/Transformer weights, and the per-component accuracy
+table are documented in [`src/model/README.md`](src/model/README.md). Runtime
+inference is consolidated in `src/runtime/model_inference.py`; scoring and local
+specification lookup are separated into `src/scorer/` and `src/catalog/`.
+
 ## 3. Current Limitations and Unresolved Issues
 
 ### 3.1 Combining Component Performance Scores

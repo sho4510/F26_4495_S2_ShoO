@@ -1,0 +1,37 @@
+{
+  "model_config": {
+    "numeric_width": 4,
+    "category_sizes": [
+      4,
+      170,
+      1
+    ],
+    "d_model": 24,
+    "heads": 4,
+    "layers": 1,
+    "dropout": 0.1
+  },
+  "target_log_mean": 8.769491992092913,
+  "target_log_scale": 0.7964847872616915,
+  "best_epoch": 64,
+  "epochs_run": 79,
+  "seconds": 4.204867953987559,
+  "device": "cuda",
+  "parameters": 11785,
+  "input_numeric_features": [
+    "capacity_gb",
+    "explicit_rate_mt_s"
+  ],
+  "input_categorical_features": [
+    "generation",
+    "vendor",
+    "context"
+  ],
+  "benchmark": "PassMark memory snapshot",
+  "unit": "source_native_unverified",
+  "higher_is_better": true,
+  "notes": [
+    "Native target units unverified; do not label predictions ns/MB/s. CPU/channel/timings are missing. No other performance target is an input."
+  ],
+  "test_used_for_checkpoint_selection": false
+}

@@ -1,4 +1,4 @@
-"""catboost-based pc performance prediction model"""
+"""Load CatBoost artifacts, predict component metrics, and evaluate PC builds."""
 
 from __future__ import annotations
 
@@ -6,14 +6,154 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from catboost import CatBoostRegressor
 
-from Implementation.src.model.catboost_registry import SELECTION
-from Implementation.src.model.catboost_runtime import predict_rows
-from Implementation.src.model.component_scoring import PROFILES, score_build
+from Implementation.src.scorer.component_scoring import PROFILES, score_build
+
+SELECTION = {
+    "cpu_cinebench_r23_singleScore": (
+        "cpu_single",
+        "Cinebench R23 single-thread prediction.",
+    ),
+    "cpu_cinebench_r23_multiScore": (
+        "cpu_multi",
+        "Cinebench R23 multi-thread prediction.",
+    ),
+    "blender_cpu_samples_per_minute": (
+        "cpu_render",
+        "CPU Cycles rendering prediction for a matching Blender context.",
+    ),
+    "blender_gpu_samples_per_minute": (
+        "gpu_render",
+        "GPU Cycles rendering prediction for a matching Blender context.",
+    ),
+    "gpu_geekbench_2022": (
+        "gpu_compute",
+        "Geekbench 5 GPU compute prediction by backend.",
+    ),
+    "ram_latency": ("ram_latency", "Experimental memory latency prediction."),
+    "ram_readUncached": ("ram_read", "Experimental memory read prediction."),
+    "ram_write": ("ram_write", "Experimental memory write prediction."),
+    "storage_ssd_diskmark": ("ssd_diskmark", "SSD Disk Mark prediction."),
+    "storage_hdd_diskmark": ("hdd_diskmark", "HDD Disk Mark prediction."),
+}
+
+
+class RuntimeEncoder:
+    def __init__(self, saved: dict):
+        self.numeric = saved["numeric"]
+        self.categorical = saved["categorical"]
+        self.statistics = saved["statistics"]
+        self.vocab = saved["vocab"]
+
+    def transform_numbers(self, frame: pd.DataFrame) -> np.ndarray:
+        columns = []
+        for name in self.numeric:
+            raw = pd.to_numeric(frame[name], errors="coerce").to_numpy(float)
+            missing = ~np.isfinite(raw)
+            values = np.log1p(np.maximum(raw, 0))
+            statistic = self.statistics[name]
+            values = np.where(missing, statistic["median"], values)
+            columns.extend(
+                [
+                    (values - statistic["mean"]) / statistic["std"],
+                    missing.astype(float),
+                ]
+            )
+        return np.column_stack(columns).astype("float32")
+
+
+def feature_frame(encoder: RuntimeEncoder, frame: pd.DataFrame) -> pd.DataFrame:
+    names = [
+        part
+        for column in encoder.numeric
+        for part in (f"{column}_log_scaled", f"{column}_missing")
+    ]
+    output = pd.DataFrame(encoder.transform_numbers(frame), columns=names)
+    for column in encoder.categorical:
+        output[column] = frame[column].astype(str).to_numpy()
+    return output
+
+
+def predict_rows(directory: Path, inputs: pd.DataFrame) -> pd.DataFrame:
+    info = json.loads((directory / "model_info.json").read_text())
+    encoder = RuntimeEncoder(json.loads((directory / "encoder.json").read_text()))
+    references = json.loads((directory / "references.json").read_text())
+    frame = inputs.copy()
+    for column in encoder.numeric:
+        frame[column] = (
+            pd.to_numeric(frame[column], errors="coerce") if column in frame else np.nan
+        )
+        frame[column] = frame[column].replace([np.inf, -np.inf], np.nan)
+    for column in encoder.categorical:
+        if column not in frame:
+            vocabulary = encoder.vocab[column]
+            if len(vocabulary) != 1:
+                raise ValueError(f"Specify categorical condition/feature: {column}")
+            frame[column] = next(iter(vocabulary))
+        frame[column] = frame[column].fillna("unknown").astype(str)
+
+    reference_map = {
+        tuple(str(row[column]) for column in references["conditions"]): row["reference"]
+        for row in references["rows"]
+    }
+    keys = [
+        tuple(str(row[column]) for column in references["conditions"])
+        for _, row in frame.iterrows()
+    ]
+    frame["reference"] = [reference_map.get(key, np.nan) for key in keys]
+    supported = frame.reference.notna()
+    evidence = frame[encoder.numeric].notna().any(axis=1)
+    valid = supported & evidence
+    frame["value"] = np.nan
+    if valid.any():
+        model = CatBoostRegressor()
+        model.load_model(str(directory / "catboost.cbm"))
+        predicted_log = model.predict(feature_frame(encoder, frame.loc[valid]))
+        frame.loc[valid, "value"] = np.exp(np.clip(predicted_log, -20, 30))
+    frame["status"] = np.where(
+        ~supported,
+        "UNSUPPORTED_BENCHMARK_CONDITION",
+        np.where(~evidence, "NO_NUMERIC_HARDWARE_EVIDENCE", "EXPERIMENTAL_PREDICTION"),
+    )
+    frame["context_signature"] = [json.dumps(key) for key in keys]
+    frame["reference_context_signature"] = frame.context_signature
+    frame["metric"] = info["metric"]
+    frame["task"] = info["task"]
+    frame["unit"] = info["unit"]
+    frame["higher_is_better"] = info["higher_is_better"]
+    frame["reference_id"] = str(directory.resolve())
+    frame["reference_set_id"] = f"{directory.parent.parent.name}:{directory.name}"
+    frame["input_warnings"] = [
+        "|".join(
+            [
+                f"unseen_category:{column}"
+                for column in encoder.categorical
+                if row[column] not in encoder.vocab[column]
+            ]
+            + [
+                f"outside_training_range:{column}"
+                for column in encoder.numeric
+                if pd.notna(row[column])
+                and not info["numeric_ranges"][column]["min"]
+                <= row[column]
+                <= info["numeric_ranges"][column]["max"]
+            ]
+            + (
+                ["target_unit_unverified"]
+                if info["unit"] == "source_native_unverified"
+                else []
+            )
+        )
+        for _, row in frame.iterrows()
+    ]
+    return frame
+
 
 IMPLEMENTATION = Path(__file__).resolve().parents[2]
-DEFAULT_BUNDLE = IMPLEMENTATION / "results/production/catboost_components_20261026"
+DEFAULT_BUNDLE = IMPLEMENTATION / "src/model/weights/catboost_components_20261026"
 DEFAULT_PREPARED = (
     IMPLEMENTATION
     / "results/experiments/validation/component_validation_20261026/prepared_tasks"
@@ -215,3 +355,8 @@ class ComponentPredictor:
             "quality_evidence": self.results,
             "score_note": "100 is the fixed reference basket. This is a recommendation score, not measured whole-PC speed. Compatibility must be checked separately.",
         }
+
+
+def evaluate_build(bundle: Path, seed: int, build: dict, profile: str) -> dict:
+    """Evaluate one explicit PC build through the shared production runtime."""
+    return ComponentPredictor(bundle=bundle, seed=seed).evaluate(build, profile)

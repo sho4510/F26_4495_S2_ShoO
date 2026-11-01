@@ -31,14 +31,18 @@ before redistributing the repository publicly.
   the current offline training pipeline.
 - `results/experiments/validation/.../prepared_tasks/`: ten selected, fixed
   modeling tables used by the CatBoost training command.
-- `results/production/catboost_components_20261026/`: minimized production
-  bundle containing one seed and only inference-required artifacts.
+- `src/model/weights/catboost_components_20261026/`: minimized production
+  CatBoost bundle.
+- `src/model/weights/transformer_components_20261026/`: representative
+  Transformer weights for the
+  same ten targets.
 
 ## Main code
 
 - `src/process/blender_transformer_data.py`: Blender ZIP-to-table processing.
 - `src/process/catboost_datasets.py`: CatBoost task construction and feature joins.
-- `src/model/blender_transformer_model.py`: earlier Transformer architecture.
+- `src/model/transformer_model.py`: component and earlier Blender Transformer
+  architectures.
 - `src/train/blender_transformer_train.py`: earlier Blender Transformer training.
 - `src/train/transformer_catboost_comparison.py`: Transformer/CatBoost comparison
   with hardware holdouts.
@@ -46,11 +50,12 @@ before redistributing the repository publicly.
 - `src/train/catboost_report.py`: CatBoost evaluation report.
 - `src/train/catboost_transformer_performance_graphs.py`: pandas/Matplotlib
   dataset coverage and model-performance graphs.
-- `src/model/catboost_predict.py`: offline CatBoost inference.
-- `src/model/component_transformer_model.py`: Transformer architecture used by
-  the component comparison.
-- `src/model/component_transformer_predict.py`: offline Transformer inference.
-- `src/model/`: deployed CatBoost runtime and workload score.
+- `src/runtime/model_inference.py`: shared CatBoost preprocessing, inference,
+  multi-model orchestration, and build evaluation.
+- `src/runtime/catboost_cli.py`: thin CSV command-line wrapper.
+- `src/runtime/transformer_cli.py`: offline Transformer CSV inference.
+- `src/scorer/component_scoring.py`: normalized component and workload score.
+- `src/catalog/feature_catalog.py`: product-title to local-specification matching.
 - `src/api/` and `src/frontend/`: FastAPI and PHP application.
 
 ## Environment
@@ -74,7 +79,7 @@ python -m venv .venv
 ```
 
 The command trains seeds 20261026, 20261027, and 20261028. The committed
-production bundle contains only seed 20261026 to keep the repository small.
+CatBoost bundle contains only seed 20261026 to keep the repository small.
 
 ## Regenerate the performance graphs
 

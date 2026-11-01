@@ -1,0 +1,45 @@
+{
+  "model_config": {
+    "numeric_width": 20,
+    "category_sizes": [
+      6,
+      84,
+      3
+    ],
+    "d_model": 24,
+    "heads": 4,
+    "layers": 1,
+    "dropout": 0.1
+  },
+  "target_log_mean": 3.548947988842591,
+  "target_log_scale": 1.186650129837336,
+  "best_epoch": 86,
+  "epochs_run": 100,
+  "seconds": 24.420811546995537,
+  "device": "cuda",
+  "parameters": 10585,
+  "input_numeric_features": [
+    "cores",
+    "threads",
+    "base_mhz",
+    "boost_mhz",
+    "cache_l2_kb",
+    "cache_l3_kb",
+    "cache_unspecified_kb",
+    "tdp_w",
+    "process_nm",
+    "benchmark_threads"
+  ],
+  "input_categorical_features": [
+    "vendor",
+    "context",
+    "os"
+  ],
+  "benchmark": "Blender scene samples_per_minute",
+  "unit": "samples/min",
+  "higher_is_better": true,
+  "notes": [
+    "Median per model/context/OS; all scenes and versions of each model stay in one split. Added specification catalogs are reference candidates, not fully manufacturer-verified."
+  ],
+  "test_used_for_checkpoint_selection": false
+}

@@ -1,0 +1,37 @@
+{
+  "model_config": {
+    "numeric_width": 4,
+    "category_sizes": [
+      3,
+      26,
+      1
+    ],
+    "d_model": 24,
+    "heads": 4,
+    "layers": 1,
+    "dropout": 0.1
+  },
+  "target_log_mean": 8.334791696837469,
+  "target_log_scale": 0.8713198436013841,
+  "best_epoch": 62,
+  "epochs_run": 77,
+  "seconds": 2.367272759001935,
+  "device": "cuda",
+  "parameters": 8305,
+  "input_numeric_features": [
+    "capacity_reported",
+    "explicit_pcie_generation"
+  ],
+  "input_categorical_features": [
+    "interface_hint",
+    "vendor",
+    "context"
+  ],
+  "benchmark": "PassMark Disk Mark",
+  "unit": "points",
+  "higher_is_better": true,
+  "notes": [
+    "No rank, price, value, samples, or test date inputs. Capacity alone cannot describe controller/NAND/firmware."
+  ],
+  "test_used_for_checkpoint_selection": false
+}

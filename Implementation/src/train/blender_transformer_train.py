@@ -22,7 +22,7 @@ from sklearn.model_selection import GroupShuffleSplit
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from Implementation.src.model.blender_transformer_model import (
+from Implementation.src.model.transformer_model import (
     BlenderTransformer,
     Config,
 )

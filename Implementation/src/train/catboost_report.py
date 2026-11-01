@@ -13,9 +13,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from Implementation.src.model.catboost_build_evaluator import evaluate_build
-from Implementation.src.model.component_scoring import PROFILES
 from Implementation.src.process.catboost_datasets import Task
+from Implementation.src.runtime.model_inference import evaluate_build
+from Implementation.src.scorer.component_scoring import PROFILES
 from Implementation.src.train.catboost_train import SELECTION
 from Implementation.src.train.training_summary import LABELS, table
 from Implementation.src.train.transformer_catboost_comparison import (

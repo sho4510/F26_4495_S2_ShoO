@@ -1,1 +1,1 @@
-"""Runtime model package for the PC performance application."""
+"""Model architectures and versioned model-weight artifacts."""

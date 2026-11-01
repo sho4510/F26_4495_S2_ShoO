@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from Implementation.src.model.component_transformer_model import (
+from Implementation.src.model.transformer_model import (
     ModelConfig,
     PerformanceModel,
 )

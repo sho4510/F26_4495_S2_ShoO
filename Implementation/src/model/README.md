@@ -1,0 +1,55 @@
+# Models and weights
+
+This directory contains model architectures and versioned trained weights only.
+HTTP endpoints live in `src/api`, inference orchestration in `src/runtime`, scoring
+in `src/scorer`, and product-specification lookup in `src/catalog`.
+
+## Files
+
+- `transformer_model.py`: Transformer architectures used by the component and
+  earlier Blender experiments. It is a model definition, not an HTTP API.
+- `weights/catboost_components_20261026/`: deployed CatBoost bundle. Each task contains
+  `catboost.cbm`, `encoder.json`, `model_info.json`, and `references.json`.
+- `weights/transformer_components_20261026/`: representative seed-42 Transformer bundles for the
+  same ten component targets. Each contains `transformer.pt`, `encoder.json`,
+  and `model_info.json`.
+
+`catboost.cbm` and `transformer.pt` are the trained weights. The JSON files are
+required to reproduce input encoding, benchmark context, units, and model shape.
+
+## Held-out hardware accuracy
+
+The table uses the same unknown-hardware splits and three seeds from
+`results/model_performance.csv`. MAPE is lower-is-better. Spearman is
+higher-is-better and measures ranking, not absolute-score accuracy.
+
+| Component | Predicted performance | CatBoost MAPE | Transformer MAPE | CatBoost Spearman | Transformer Spearman |
+|---|---|---:|---:|---:|---:|
+| CPU | Blender CPU samples/min | 47.88% | 48.52% | 0.915 | 0.912 |
+| CPU | Cinebench R23 multi | 10.28% | 17.77% | 0.950 | 0.864 |
+| CPU | Cinebench R23 single | 5.96% | 7.19% | 0.876 | 0.781 |
+| GPU | Blender GPU samples/min | 36.77% | 27.57% | 0.963 | 0.967 |
+| GPU | Geekbench GPU 2022 | 23.73% | 34.61% | 0.976 | 0.960 |
+| RAM | Latency* | 22.23% | 20.52% | 0.606 | 0.597 |
+| RAM | Uncached read* | 20.72% | 21.04% | 0.853 | 0.851 |
+| RAM | Write* | 22.14% | 22.97% | 0.869 | 0.865 |
+| SSD | Disk Mark | 44.76% | 45.78% | 0.761 | 0.739 |
+| HDD | Disk Mark | 24.41% | 26.36% | 0.827 | 0.778 |
+
+`*` RAM source-native units remain unverified. The comparison table is research
+evidence, not a claim that one architecture wins every workload. The deployed
+CatBoost release uses seed 20261026; its release-specific results are documented
+in `results/README.md`.
+
+## Runtime flow
+
+```text
+prediction_model_api.py
+  -> runtime/model_inference.py
+  -> model/weights/catboost_components_20261026/.../catboost.cbm
+  -> scorer/component_scoring.py
+```
+
+`runtime/catboost_cli.py` is a thin CLI: it only reads a CSV, calls the shared
+`predict_rows()` function, and writes a CSV. It does not contain another copy of
+the CatBoost preprocessing or prediction logic.

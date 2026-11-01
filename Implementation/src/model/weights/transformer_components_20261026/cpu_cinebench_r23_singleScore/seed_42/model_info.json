@@ -1,0 +1,44 @@
+{
+  "model_config": {
+    "numeric_width": 18,
+    "category_sizes": [
+      3,
+      2,
+      1
+    ],
+    "d_model": 24,
+    "heads": 4,
+    "layers": 1,
+    "dropout": 0.1
+  },
+  "target_log_mean": 7.2025499763092915,
+  "target_log_scale": 0.17917676570365,
+  "best_epoch": 73,
+  "epochs_run": 88,
+  "seconds": 0.4846244390064385,
+  "device": "cuda",
+  "parameters": 8401,
+  "input_numeric_features": [
+    "cores",
+    "threads",
+    "base_mhz",
+    "boost_mhz",
+    "cache_l2_kb",
+    "cache_l3_kb",
+    "cache_unspecified_kb",
+    "tdp_w",
+    "process_nm"
+  ],
+  "input_categorical_features": [
+    "vendor",
+    "segment",
+    "context"
+  ],
+  "benchmark": "Cinebench R23",
+  "unit": "points",
+  "higher_is_better": true,
+  "notes": [
+    "Excluded 1 rows with inconsistent cores/threads."
+  ],
+  "test_used_for_checkpoint_selection": false
+}

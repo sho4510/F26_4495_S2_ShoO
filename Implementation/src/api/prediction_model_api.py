@@ -18,14 +18,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from Implementation.src.api.serp_api import SearchError, SerpAPIClient
-from Implementation.src.model.catboost_component_predictor import (
+from Implementation.src.catalog.feature_catalog import FeatureCatalog
+from Implementation.src.runtime.model_inference import (
     DEFAULT_BUNDLE,
     DEFAULT_PREPARED,
     IMPLEMENTATION,
     ComponentPredictor,
 )
-from Implementation.src.model.component_scoring import PROFILES
-from Implementation.src.model.feature_catalog import FeatureCatalog
+from Implementation.src.scorer.component_scoring import PROFILES
 
 Component = Literal["CPU", "GPU", "RAM", "SSD", "HDD"]
 Country = Literal["ca", "us", "jp"]
