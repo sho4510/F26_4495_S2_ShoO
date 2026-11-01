@@ -30,6 +30,29 @@ header('X-Content-Type-Options: nosniff');
     <p id="profile-description"></p>
     <span id="example-label" hidden>Example data only</span>
   </section>
+
+  <section class="panel pool-panel">
+    <div class="section-heading"><div><h2>Build a whole-PC candidate pool</h2><p>Enter a total budget. Missing options use the defaults shown below.</p></div><span id="pool-currency">CAD</span></div>
+    <form id="pool-form" class="pool-form">
+      <label>Total PC budget<input id="pool-budget" type="number" min="1" step="1" placeholder="2000" required></label>
+      <label>Country<select id="pool-country"><option value="">Default · Canada</option><option value="ca">Canada</option><option value="us">United States</option><option value="jp">Japan</option></select></label>
+      <label>Workload<select id="pool-profile"><option value="">Default · Balanced compute</option></select></label>
+      <label>Condition<select id="pool-condition"><option value="">Default · New</option><option value="new">New</option><option value="refurbished">Refurbished</option><option value="any">Any condition</option></select></label>
+      <button type="submit" class="button primary" id="pool-plan-button">Review search plan</button>
+    </form>
+    <details class="pool-minimums">
+      <summary>Optional location and minimum capacities</summary>
+      <div class="pool-minimum-grid">
+        <label>City / region<input id="pool-location" type="text" maxlength="160" placeholder="No location filter"></label>
+        <label>Minimum RAM (GB)<input id="pool-ram" type="number" min="0" step="1" placeholder="16"></label>
+        <label>Minimum VRAM (GB)<input id="pool-vram" type="number" min="0" step="1" placeholder="0"></label>
+        <label>Minimum storage (GB)<input id="pool-storage" type="number" min="0" step="1" placeholder="500"></label>
+      </div>
+    </details>
+    <div id="pool-plan" class="pool-plan" hidden></div>
+    <button type="button" class="button primary" id="pool-start" hidden>Start candidate collection</button>
+    <div id="pool-status" class="pool-status" role="status" hidden></div>
+  </section>
   <div id="notice" class="notice" role="status" hidden></div>
 
   <div class="workspace">

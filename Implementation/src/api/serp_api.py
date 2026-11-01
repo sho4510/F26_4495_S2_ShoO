@@ -24,6 +24,10 @@ COMPONENT_TERMS = {
     "RAM": "memory kit",
     "SSD": "SSD",
     "HDD": "hard drive",
+    "Motherboard": "motherboard",
+    "PSU": "power supply",
+    "Case": "PC case",
+    "Cooler": "CPU cooler",
 }
 
 
@@ -72,14 +76,33 @@ class SerpAPIClient:
         return bool(self._api_key)
 
     def search(
-        self, query: str, component: str, country: str = "ca", limit: int = 8
+        self,
+        query: str,
+        component: str,
+        country: str = "ca",
+        limit: int = 8,
+        *,
+        location: str | None = None,
+        min_price: float | None = None,
+        max_price: float | None = None,
+        sort_by: int | None = None,
     ) -> dict:
         query = " ".join(query.split())
+        location = " ".join(location.split()) if location else None
         if (
             component not in COMPONENT_TERMS
             or country not in MARKETS
             or not 2 <= len(query) <= 160
             or not 1 <= limit <= 20
+            or (location is not None and not 2 <= len(location) <= 160)
+            or min_price is not None
+            and (not math.isfinite(min_price) or min_price < 0)
+            or max_price is not None
+            and (not math.isfinite(max_price) or max_price < 0)
+            or min_price is not None
+            and max_price is not None
+            and min_price > max_price
+            or sort_by not in (None, 1, 2)
         ):
             raise SearchError(
                 "INVALID_SEARCH",
@@ -87,7 +110,17 @@ class SerpAPIClient:
                 422,
             )
         identity = hashlib.sha256(
-            json.dumps([query, component, country]).encode()
+            json.dumps(
+                [
+                    query,
+                    component,
+                    country,
+                    location,
+                    min_price,
+                    max_price,
+                    sort_by,
+                ]
+            ).encode()
         ).hexdigest()
         path = self.cache_dir / f"{identity}.json" if self.cache_dir else None
         if path and path.is_file():
@@ -115,6 +148,14 @@ class SerpAPIClient:
             "hl": "ja" if country == "jp" else "en",
             "api_key": self._api_key,
         }
+        if location is not None:
+            params["location"] = location
+        if min_price is not None:
+            params["min_price"] = min_price
+        if max_price is not None:
+            params["max_price"] = max_price
+        if sort_by is not None:
+            params["sort_by"] = sort_by
         try:
             with httpx.Client(
                 timeout=httpx.Timeout(25, connect=10),
@@ -206,6 +247,12 @@ class SerpAPIClient:
             results.append(
                 {
                     "id": identifier,
+                    "product_id": str(item.get("product_id"))[:200]
+                    if item.get("product_id") is not None
+                    else None,
+                    "page_token": str(item.get("immersive_product_page_token"))[:4096]
+                    if item.get("immersive_product_page_token") is not None
+                    else None,
                     "title": item["title"][:500],
                     "merchant": merchant,
                     "price": price,
@@ -216,7 +263,23 @@ class SerpAPIClient:
                     else "market_inferred",
                     "url": link,
                     "thumbnail": safe_url(item.get("thumbnail")),
-                    "condition": str(item.get("condition") or "Not specified")[:100],
+                    "delivery": str(item.get("delivery") or "Not specified")[:200],
+                    "rating": float(item["rating"])
+                    if isinstance(item.get("rating"), (int, float))
+                    and not isinstance(item.get("rating"), bool)
+                    and math.isfinite(item["rating"])
+                    else None,
+                    "reviews": int(item["reviews"])
+                    if isinstance(item.get("reviews"), (int, float))
+                    and not isinstance(item.get("reviews"), bool)
+                    and math.isfinite(item["reviews"])
+                    and item["reviews"] >= 0
+                    else None,
+                    "condition": str(
+                        item.get("second_hand_condition")
+                        or item.get("condition")
+                        or "Not specified"
+                    )[:100],
                 }
             )
             if len(results) >= 40:

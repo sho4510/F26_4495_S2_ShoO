@@ -68,6 +68,54 @@ The product names and prices returned by `serp_api.py` do not determine
 performance. Prediction requires either a match from the local specification
 catalog or physical specifications entered by the user.
 
+## Whole-PC candidate-pool flow
+
+The candidate-pool API searches for all parts needed by a complete desktop
+build before an evolutionary algorithm evaluates combinations. Only the total
+budget is required. If omitted, optional settings use these defaults:
+
+- country: Canada (`ca`), which selects CAD;
+- workload: `balanced_compute`;
+- product condition: `new`;
+- minimum capacities: 16 GB RAM, 0 GB VRAM, and 500 GB storage.
+
+The current plan covers CPU, GPU, motherboard, RAM, SSD, PSU, case, and CPU
+cooler. Each component is searched in two broad price bands. Therefore, one
+fresh collection has this fixed upper bound:
+
+```text
+8 component categories × 2 price bands = 16 SerpAPI Search API calls
+Product-detail API calls = 0
+```
+
+A valid local search-cache hit consumes no new application request, so a
+repeated identical collection can use zero new calls. `new_serpapi_calls` and
+`cache_hits` in the job status report what this application observed. The
+provider account dashboard remains authoritative for billing, including failed
+or retried provider requests.
+
+```text
+POST /api/candidate-pools/plan
+  -> review defaults, price bands, and the 16-call maximum
+POST /api/candidate-pools
+  -> create a background collection job
+GET /api/candidate-pools/{pool_id}
+  -> poll progress, actual calls, cache hits, and candidate counts
+```
+
+Completed snapshots are written under `data/candidate_pools/<pool_id>/` as
+`plan.json`, `status.json`, and `pool.json`. These generated files are ignored
+by Git. Known GPU, RAM, and SSD capacities below the requested minimums are
+removed locally without additional API calls; unknown capacities remain marked
+as unverified.
+
+This release deliberately reports `ready_for_ea: false`. Search listings alone
+do not reliably provide CPU socket, motherboard chipset and memory support,
+case dimensions, cooler clearance, PSU capacity, or power-connector data.
+Those fields must be normalized and compatibility-filtered, and the EA
+optimizer still needs to be connected to the versioned snapshot before the
+system can recommend complete builds.
+
 ## Files
 
 - `prediction_model_api.py`: FastAPI application, request validation,
@@ -82,6 +130,8 @@ catalog or physical specifications entered by the user.
   metadata.
 - `../catalog/feature_catalog.py`: Matches product names against local
   specification candidates.
+- `../candidates/candidate_pool.py`: Creates the fixed search plan, collects
+  offers in the background, records API usage, and stores versioned snapshots.
 
 ## Endpoints
 
@@ -92,6 +142,9 @@ catalog or physical specifications entered by the user.
 | `GET` | `/api/example` | Return demonstration input data |
 | `GET` | `/api/catalog` | Search local specification data |
 | `GET` | `/api/search` | Search products and prices through SerpAPI |
+| `POST` | `/api/candidate-pools/plan` | Preview defaults, searches, and maximum API calls |
+| `POST` | `/api/candidate-pools` | Start background whole-PC candidate collection |
+| `GET` | `/api/candidate-pools/{pool_id}` | Read collection progress and actual API usage |
 | `POST` | `/api/predict` | Predict component performance and calculate a total score |
 
 ## Minimal `/api/predict` request

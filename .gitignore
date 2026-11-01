@@ -28,6 +28,7 @@ Implementation/data/raw/blender/*
 
 # Generated outputs
 Implementation/data/cache/
+Implementation/data/candidate_pools/
 Implementation/results/*_new_run/
 Implementation/results/build_prediction.json
 

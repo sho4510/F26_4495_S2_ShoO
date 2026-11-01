@@ -7,9 +7,13 @@ const CAPACITIES = {ram_gb: "Memory", vram_gb: "GPU memory", storage_gb: "Storag
 const CHECKS = {socket: "CPU socket / BIOS", memory: "Memory compatibility", pcie: "PCIe / M.2 support", case_fit: "Case / physical fit", psu: "Power supply / cables", cooling: "Cooling capacity"};
 const METRICS = {cpu_single: "CPU · Cinebench single", cpu_multi: "CPU · Cinebench multi", cpu_render: "CPU · Blender scene", gpu_compute: "GPU · Geekbench compute", gpu_render: "GPU · Blender scene", ram_read: "RAM · read", ram_write: "RAM · write", ram_latency: "RAM · latency", ssd_diskmark: "SSD · Disk Mark", hdd_diskmark: "HDD · Disk Mark"};
 const PROFILE_TEXT = {balanced_compute: "CPU and GPU compute, equally weighted. Memory and storage capacity are prerequisites.", cpu_compute: "CPU single-thread and multi-thread performance. This is not a universal application score.", cpu_render: "CPU Cycles rendering for the selected Blender scene and software conditions.", gpu_render: "GPU Cycles rendering for the selected scene. Current model errors are high.", full_components_experimental: "An experimental index including RAM and SSD performance. These predictions have important limitations."};
+const COUNTRY_CURRENCY = {ca: "CAD", us: "USD", jp: "JPY"};
 const state = {metadata: null, active: "GPU", features: {}, conditions: {}, available: {}, required: {ram_gb: 16, vram_gb: 0, storage_gb: 500}, compatibility: Object.fromEntries(Object.keys(CHECKS).map(k => [k, null])), selections: {}, example_only: false, profile: "balanced_compute"};
 let pendingPrediction = false;
 let buildRevision = 0;
+let candidatePoolPlan = null;
+let candidatePoolRequest = null;
+let poolPollTimer = null;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -43,6 +47,73 @@ function notify(message, error = false) {
   $("notice").textContent = message;
   $("notice").classList.toggle("error", error);
   $("notice").hidden = !message;
+}
+function candidatePoolPayload() {
+  const value = id => $(id).value.trim();
+  const request = {budget: Number(value("pool-budget")), minimums: {}};
+  if (value("pool-country")) request.country = value("pool-country");
+  if (value("pool-location")) request.location = value("pool-location");
+  if (value("pool-profile")) request.profile = value("pool-profile");
+  if (value("pool-condition")) request.condition = value("pool-condition");
+  for (const [id, key] of [["pool-ram", "ram_gb"], ["pool-vram", "vram_gb"], ["pool-storage", "storage_gb"]]) {
+    if (value(id)) request.minimums[key] = Number(value(id));
+  }
+  return request;
+}
+function renderPoolPlan(plan) {
+  candidatePoolPlan = plan;
+  const box = $("pool-plan"); box.replaceChildren(); box.hidden = false;
+  box.append(
+    element("strong", "", `${plan.estimated_max_serpapi_calls} maximum SerpAPI search calls`),
+    element("p", "", plan.call_explanation),
+    element("p", "", `${plan.required_components.join(", ")} · ${plan.request.currency} · ${plan.request.profile} · ${plan.request.condition}`),
+    element("small", "", plan.scope_note)
+  );
+  $("pool-currency").textContent = plan.request.currency;
+  $("pool-start").hidden = false;
+}
+function renderPoolStatus(data) {
+  const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
+  const progress = data.progress || {completed_searches: 0, total_searches: 0};
+  const calls = data.api_calls || {};
+  box.append(
+    element("strong", "", `${data.status} · ${progress.completed_searches}/${progress.total_searches} searches`),
+    element("p", "", `New SerpAPI calls: ${calls.new_serpapi_calls || 0}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${calls.estimated_max_serpapi_calls || 16}.`)
+  );
+  if (data.candidate_total !== undefined) {
+    const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
+    box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
+  }
+  if (data.next_step) box.append(element("small", "", data.next_step));
+  if (data.errors?.length) box.append(element("small", "error-text", `${data.errors.length} searches reported errors.`));
+}
+async function pollCandidatePool(poolId) {
+  clearTimeout(poolPollTimer);
+  try {
+    const status = await api("pool_status", {pool_id: poolId});
+    renderPoolStatus(status);
+    if (["QUEUED", "COLLECTING"].includes(status.status)) poolPollTimer = setTimeout(() => pollCandidatePool(poolId), 1500);
+    else {$("pool-start").disabled = false; $("pool-plan-button").disabled = false;}
+  } catch (error) {
+    renderPoolStatus({status: "ERROR", progress: {}, api_calls: {}, errors: [{message: error.message}]});
+    $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
+  }
+}
+async function planCandidatePool() {
+  $("pool-plan-button").disabled = true; $("pool-start").hidden = true;
+  try {candidatePoolRequest = candidatePoolPayload(); renderPoolPlan(await api("pool_plan", {}, candidatePoolRequest));}
+  catch (error) {notify(error.message, true); candidatePoolPlan = null; candidatePoolRequest = null;}
+  finally {$("pool-plan-button").disabled = false;}
+}
+async function startCandidatePool() {
+  if (!candidatePoolPlan || !candidatePoolRequest) return;
+  $("pool-start").disabled = true; $("pool-plan-button").disabled = true;
+  try {
+    const job = await api("pool_create", {}, candidatePoolRequest);
+    renderPoolStatus(job); pollCandidatePool(job.pool_id);
+  } catch (error) {
+    notify(error.message, true); $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
+  }
 }
 function markChanged(resetChecks = true) {
   buildRevision += 1;
@@ -281,6 +352,14 @@ function renderEvidence() {
   }
 }
 $("search-form").addEventListener("submit", event => {event.preventDefault(); search();});
+$("pool-form").addEventListener("submit", event => {event.preventDefault(); planCandidatePool();});
+$("pool-start").addEventListener("click", startCandidatePool);
+for (const id of ["pool-budget", "pool-country", "pool-location", "pool-profile", "pool-condition", "pool-ram", "pool-vram", "pool-storage"]) {
+  $(id).addEventListener("input", () => {
+    if (id === "pool-country") $("pool-currency").textContent = COUNTRY_CURRENCY[$("pool-country").value || "ca"];
+    candidatePoolPlan = null; candidatePoolRequest = null; $("pool-start").hidden = true; $("pool-plan").hidden = true;
+  });
+}
 $("local-search").addEventListener("click", () => search(true));
 $("evaluate").addEventListener("click", evaluate);
 $("manual-part").addEventListener("click", () => {state.selections[state.active] = {title: "Manual specifications"}; markChanged(); renderParts(); renderRequirements(); $("feature-fields").querySelector("input,select")?.focus();});
@@ -304,6 +383,7 @@ async function initialize(attempt = 0) {
     const [health, metadata] = await Promise.all([api("health"), api("model")]);
     state.metadata = metadata; state.conditions = {gpu_compute: {context: "OpenCL"}};
     $("profile").replaceChildren(...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
+    $("pool-profile").replaceChildren(new Option("Default · Balanced compute", ""), ...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
     $("profile").disabled = false; $("profile-description").textContent = PROFILE_TEXT[state.profile]; $("evaluate").disabled = false;
     $("status-dot").className = "status-dot online";
     $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? " · live search enabled" : " · local specs available"}`;
