@@ -1,0 +1,625 @@
+"""Validate whether a structured set of PC parts can form a build.
+
+This module never infers compatibility from a product title. Missing or invalid
+specifications produce UNKNOWN checks, explicit mismatches produce FAIL checks,
+and only fully verified builds are marked ready for evolutionary optimization.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter
+from collections.abc import Mapping
+from typing import Any
+
+PASS = "PASS"
+FAIL = "FAIL"
+UNKNOWN = "UNKNOWN"
+
+REQUIRED_PARTS = (
+    "CPU",
+    "GPU",
+    "Motherboard",
+    "RAM",
+    "SSD",
+    "PSU",
+    "Case",
+    "Cooler",
+)
+
+CHECK_KEYS = ("socket", "memory", "pcie", "case_fit", "psu", "cooling")
+
+TOKEN_ALIASES = {
+    "matx": "micro_atx",
+    "microatx": "micro_atx",
+    "micro_atx": "micro_atx",
+    "miniitx": "mini_itx",
+    "mini_itx": "mini_itx",
+    "m_2": "m2",
+    "m_2_nvme": "m2_nvme",
+    "nvme": "m2_nvme",
+    "pcie_nvme": "m2_nvme",
+    "sata_iii": "sata",
+    "pcie16": "pcie_x16",
+    "pcie_x_16": "pcie_x16",
+    "8_pin_pcie": "pcie_8pin",
+    "pcie_8_pin": "pcie_8pin",
+    "12v_2x6": "12v_2x6",
+    "12vhpwr": "12vhpwr",
+}
+
+
+def _token(value: object) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    token = re.sub(r"[^a-z0-9]+", "_", value.casefold()).strip("_")
+    return TOKEN_ALIASES.get(token, token)
+
+
+def _tokens(value: object) -> set[str] | None:
+    if isinstance(value, str):
+        token = _token(value)
+        return {token} if token else None
+    if not isinstance(value, (list, tuple, set, frozenset)):
+        return None
+    result = {_token(item) for item in value}
+    result.discard(None)
+    return result or None
+
+
+def _number(value: object, *, allow_zero: bool = False) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    lower_ok = value >= 0 if allow_zero else value > 0
+    return value if math.isfinite(value) and lower_ok else None
+
+
+def _mapping(value: object) -> Mapping[str, Any]:
+    return value if isinstance(value, Mapping) else {}
+
+
+def _part(build: Mapping[str, Any], name: str) -> Mapping[str, Any]:
+    parts = _mapping(build.get("parts")) or build
+    raw = next(
+        (
+            value
+            for key, value in parts.items()
+            if isinstance(key, str) and key.casefold() == name.casefold()
+        ),
+        {},
+    )
+    raw = _mapping(raw)
+    nested = _mapping(raw.get("specs")) or _mapping(raw.get("features"))
+    return nested or raw
+
+
+def _clause(
+    clause_id: str,
+    status: str,
+    message: str,
+    *,
+    missing: tuple[str, ...] = (),
+    evidence: Mapping[str, Any] | None = None,
+) -> dict:
+    return {
+        "id": clause_id,
+        "status": status,
+        "message": message,
+        "missing_fields": list(missing),
+        "evidence": dict(evidence or {}),
+    }
+
+
+def _equal_clause(
+    clause_id: str,
+    left: object,
+    left_path: str,
+    right: object,
+    right_path: str,
+    label: str,
+) -> dict:
+    left_token, right_token = _token(left), _token(right)
+    missing = tuple(
+        path
+        for value, path in ((left_token, left_path), (right_token, right_path))
+        if value is None
+    )
+    if missing:
+        return _clause(
+            clause_id,
+            UNKNOWN,
+            f"{label} cannot be verified because required specifications are missing.",
+            missing=missing,
+        )
+    passed = left_token == right_token
+    return _clause(
+        clause_id,
+        PASS if passed else FAIL,
+        f"{label} match." if passed else f"{label} do not match.",
+        evidence={left_path: left_token, right_path: right_token},
+    )
+
+
+def _member_clause(
+    clause_id: str,
+    actual: object,
+    actual_path: str,
+    allowed: object,
+    allowed_path: str,
+    label: str,
+) -> dict:
+    actual_token, allowed_tokens = _token(actual), _tokens(allowed)
+    missing = tuple(
+        path
+        for value, path in (
+            (actual_token, actual_path),
+            (allowed_tokens, allowed_path),
+        )
+        if value is None
+    )
+    if missing:
+        return _clause(
+            clause_id,
+            UNKNOWN,
+            f"{label} cannot be verified because required specifications are missing.",
+            missing=missing,
+        )
+    passed = actual_token in allowed_tokens
+    return _clause(
+        clause_id,
+        PASS if passed else FAIL,
+        f"{label} is supported." if passed else f"{label} is not supported.",
+        evidence={actual_path: actual_token, allowed_path: sorted(allowed_tokens)},
+    )
+
+
+def _maximum_clause(
+    clause_id: str,
+    actual: object,
+    actual_path: str,
+    maximum: object,
+    maximum_path: str,
+    label: str,
+) -> dict:
+    actual_number, maximum_number = _number(actual), _number(maximum)
+    missing = tuple(
+        path
+        for value, path in (
+            (actual_number, actual_path),
+            (maximum_number, maximum_path),
+        )
+        if value is None
+    )
+    if missing:
+        return _clause(
+            clause_id,
+            UNKNOWN,
+            f"{label} cannot be verified because required dimensions are missing.",
+            missing=missing,
+        )
+    passed = actual_number <= maximum_number
+    return _clause(
+        clause_id,
+        PASS if passed else FAIL,
+        f"{label} is within the limit." if passed else f"{label} exceeds the limit.",
+        evidence={actual_path: actual_number, maximum_path: maximum_number},
+    )
+
+
+def _minimum_clause(
+    clause_id: str,
+    available: object,
+    available_path: str,
+    required: object,
+    required_path: str,
+    label: str,
+) -> dict:
+    available_number, required_number = _number(available), _number(required)
+    missing = tuple(
+        path
+        for value, path in (
+            (available_number, available_path),
+            (required_number, required_path),
+        )
+        if value is None
+    )
+    if missing:
+        return _clause(
+            clause_id,
+            UNKNOWN,
+            f"{label} cannot be verified because required values are missing.",
+            missing=missing,
+        )
+    passed = available_number >= required_number
+    return _clause(
+        clause_id,
+        PASS if passed else FAIL,
+        f"{label} meets the requirement."
+        if passed
+        else f"{label} is below the requirement.",
+        evidence={available_path: available_number, required_path: required_number},
+    )
+
+
+def _connector_counts(value: object) -> Counter | None:
+    if not isinstance(value, Mapping):
+        return None
+    result = Counter()
+    for connector, count in value.items():
+        name = _token(connector)
+        amount = _number(count, allow_zero=True)
+        if name is None or amount is None or not amount.is_integer():
+            return None
+        result[name] += int(amount)
+    return result
+
+
+def _connector_clause(gpu: Mapping, motherboard: Mapping, psu: Mapping) -> dict:
+    gpu_required = _connector_counts(gpu.get("required_power_connectors"))
+    board_required = _connector_counts(motherboard.get("required_power_connectors"))
+    available = _connector_counts(psu.get("power_connectors"))
+    missing = tuple(
+        path
+        for value, path in (
+            (gpu_required, "GPU.required_power_connectors"),
+            (board_required, "Motherboard.required_power_connectors"),
+            (available, "PSU.power_connectors"),
+        )
+        if value is None
+    )
+    if missing:
+        return _clause(
+            "psu.connectors",
+            UNKNOWN,
+            "Power connector compatibility cannot be verified.",
+            missing=missing,
+        )
+    required = gpu_required + board_required
+    shortages = {
+        connector: count - available[connector]
+        for connector, count in required.items()
+        if available[connector] < count
+    }
+    return _clause(
+        "psu.connectors",
+        FAIL if shortages else PASS,
+        "The PSU is missing required connectors."
+        if shortages
+        else "The PSU provides the required connectors.",
+        evidence={
+            "required": dict(required),
+            "available": dict(available),
+            "shortages": shortages,
+        },
+    )
+
+
+def _power_clause(
+    build: Mapping,
+    cpu: Mapping,
+    gpu: Mapping,
+    psu: Mapping,
+    headroom: float,
+    other_power_w: float,
+) -> tuple[dict, list[str]]:
+    available = _number(psu.get("wattage"))
+    recommended = _number(gpu.get("recommended_psu_w"))
+    estimated = _number(build.get("estimated_system_power_w"))
+    warnings = []
+    if estimated is not None:
+        required = math.ceil(estimated * headroom)
+        source = "build.estimated_system_power_w"
+    else:
+        cpu_power = _number(cpu.get("tdp_w"))
+        gpu_power = _number(gpu.get("board_power_w")) or _number(gpu.get("tdp_w"))
+        if cpu_power is not None and gpu_power is not None:
+            required = math.ceil((cpu_power + gpu_power + other_power_w) * headroom)
+            source = "CPU/GPU power plus allowance and headroom"
+            warnings.append(
+                f"PSU sizing uses a {other_power_w:g} W other-component allowance "
+                f"and {headroom:g}x headroom; verify transient-load guidance."
+            )
+        elif recommended is not None:
+            required, source = math.ceil(recommended), "GPU.recommended_psu_w"
+        else:
+            missing = ["build.estimated_system_power_w"]
+            if available is None:
+                missing.append("PSU.wattage")
+            if _number(cpu.get("tdp_w")) is None:
+                missing.append("CPU.tdp_w")
+            if (
+                _number(gpu.get("board_power_w")) is None
+                and _number(gpu.get("tdp_w")) is None
+            ):
+                missing.append("GPU.board_power_w")
+            missing.append("GPU.recommended_psu_w")
+            return (
+                _clause(
+                    "psu.wattage",
+                    UNKNOWN,
+                    "Required PSU wattage cannot be calculated.",
+                    missing=tuple(missing),
+                ),
+                warnings,
+            )
+    if recommended is not None:
+        required = max(required, math.ceil(recommended))
+    if available is None:
+        return (
+            _clause(
+                "psu.wattage",
+                UNKNOWN,
+                "PSU wattage is missing.",
+                missing=("PSU.wattage",),
+                evidence={"required_w": required, "source": source},
+            ),
+            warnings,
+        )
+    passed = available >= required
+    return (
+        _clause(
+            "psu.wattage",
+            PASS if passed else FAIL,
+            "PSU wattage meets the estimated requirement."
+            if passed
+            else "PSU wattage is below the estimated requirement.",
+            evidence={
+                "available_w": available,
+                "required_w": required,
+                "source": source,
+            },
+        ),
+        warnings,
+    )
+
+
+def _category(clauses: list[dict]) -> dict:
+    statuses = {clause["status"] for clause in clauses}
+    status = FAIL if FAIL in statuses else UNKNOWN if UNKNOWN in statuses else PASS
+    return {"status": status, "clauses": clauses}
+
+
+def validate_build(
+    build: Mapping[str, Any],
+    *,
+    psu_headroom: float = 1.2,
+    other_components_power_w: float = 100,
+) -> dict:
+    """Return deterministic tri-state compatibility evidence for one PC build.
+
+    `build` may contain a `parts` mapping or component keys at the top level.
+    Each component may contain specifications directly, under `specs`, or under
+    `features`. Unknown data never passes a compatibility check.
+    """
+    if not isinstance(build, Mapping):
+        raise TypeError("build must be a mapping")
+    if _number(psu_headroom) is None or psu_headroom < 1:
+        raise ValueError("psu_headroom must be a finite number of at least 1")
+    if _number(other_components_power_w, allow_zero=True) is None:
+        raise ValueError("other_components_power_w must be finite and nonnegative")
+
+    parts = {name: _part(build, name) for name in REQUIRED_PARTS}
+    cpu, gpu, motherboard, ram, ssd, psu, case, cooler = (
+        parts[name] for name in REQUIRED_PARTS
+    )
+    warnings = []
+
+    socket_checks = [
+        _equal_clause(
+            "socket.cpu_motherboard",
+            cpu.get("socket"),
+            "CPU.socket",
+            motherboard.get("socket"),
+            "Motherboard.socket",
+            "CPU and motherboard sockets",
+        ),
+        _member_clause(
+            "socket.cpu_support",
+            cpu.get("model"),
+            "CPU.model",
+            motherboard.get("supported_cpu_models"),
+            "Motherboard.supported_cpu_models",
+            "CPU model and motherboard BIOS support",
+        ),
+    ]
+
+    memory_checks = [
+        _member_clause(
+            "memory.ram_type",
+            ram.get("memory_type"),
+            "RAM.memory_type",
+            motherboard.get("memory_types"),
+            "Motherboard.memory_types",
+            "RAM memory type",
+        )
+    ]
+    if "max_memory_gb" in motherboard or "capacity_gb" in ram:
+        memory_checks.append(
+            _maximum_clause(
+                "memory.capacity",
+                ram.get("capacity_gb"),
+                "RAM.capacity_gb",
+                motherboard.get("max_memory_gb"),
+                "Motherboard.max_memory_gb",
+                "Installed RAM capacity",
+            )
+        )
+    memory_checks.append(
+        _maximum_clause(
+            "memory.module_count",
+            ram.get("module_count"),
+            "RAM.module_count",
+            motherboard.get("memory_slots"),
+            "Motherboard.memory_slots",
+            "RAM module count",
+        )
+    )
+
+    gpu_interface = _token(gpu.get("interface"))
+    pcie_slots = _number(motherboard.get("pcie_x16_slots"), allow_zero=True)
+    if gpu_interface is None or pcie_slots is None:
+        missing = []
+        if gpu_interface is None:
+            missing.append("GPU.interface")
+        if pcie_slots is None:
+            missing.append("Motherboard.pcie_x16_slots")
+        gpu_slot_check = _clause(
+            "pcie.gpu_slot",
+            UNKNOWN,
+            "GPU slot compatibility cannot be verified.",
+            missing=tuple(missing),
+        )
+    else:
+        gpu_slot_ok = gpu_interface == "pcie_x16" and pcie_slots >= 1
+        gpu_slot_check = _clause(
+            "pcie.gpu_slot",
+            PASS if gpu_slot_ok else FAIL,
+            "A compatible PCIe x16 slot is available."
+            if gpu_slot_ok
+            else "A compatible PCIe x16 slot is not available.",
+            evidence={
+                "GPU.interface": gpu_interface,
+                "Motherboard.pcie_x16_slots": pcie_slots,
+            },
+        )
+    pcie_checks = [
+        gpu_slot_check,
+        _member_clause(
+            "pcie.storage_interface",
+            ssd.get("interface"),
+            "SSD.interface",
+            motherboard.get("storage_interfaces"),
+            "Motherboard.storage_interfaces",
+            "SSD interface",
+        ),
+    ]
+    gpu_generation = _number(gpu.get("pcie_generation"))
+    board_generation = _number(motherboard.get("pcie_generation"))
+    if (
+        gpu_generation is not None
+        and board_generation is not None
+        and gpu_generation > board_generation
+    ):
+        warnings.append(
+            "The GPU PCIe generation is newer than the motherboard generation; "
+            "it may operate at a lower link speed even when electrically compatible."
+        )
+
+    case_checks = [
+        _member_clause(
+            "case_fit.motherboard",
+            motherboard.get("form_factor"),
+            "Motherboard.form_factor",
+            case.get("motherboard_form_factors"),
+            "Case.motherboard_form_factors",
+            "Motherboard form factor",
+        ),
+        _maximum_clause(
+            "case_fit.gpu_length",
+            gpu.get("length_mm"),
+            "GPU.length_mm",
+            case.get("max_gpu_length_mm"),
+            "Case.max_gpu_length_mm",
+            "GPU length",
+        ),
+        _maximum_clause(
+            "case_fit.gpu_slots",
+            gpu.get("slots"),
+            "GPU.slots",
+            case.get("max_gpu_slots"),
+            "Case.max_gpu_slots",
+            "GPU slot thickness",
+        ),
+        _member_clause(
+            "case_fit.psu_form_factor",
+            psu.get("form_factor"),
+            "PSU.form_factor",
+            case.get("psu_form_factors"),
+            "Case.psu_form_factors",
+            "PSU form factor",
+        ),
+    ]
+
+    power_check, power_warnings = _power_clause(
+        build,
+        cpu,
+        gpu,
+        psu,
+        float(psu_headroom),
+        float(other_components_power_w),
+    )
+    warnings.extend(power_warnings)
+    psu_checks = [power_check, _connector_clause(gpu, motherboard, psu)]
+
+    cooling_checks = [
+        _member_clause(
+            "cooling.socket",
+            cpu.get("socket"),
+            "CPU.socket",
+            cooler.get("supported_sockets"),
+            "Cooler.supported_sockets",
+            "Cooler socket",
+        ),
+        _maximum_clause(
+            "cooling.height",
+            cooler.get("height_mm"),
+            "Cooler.height_mm",
+            case.get("max_cooler_height_mm"),
+            "Case.max_cooler_height_mm",
+            "Cooler height",
+        ),
+        _minimum_clause(
+            "cooling.capacity",
+            cooler.get("cooling_capacity_w"),
+            "Cooler.cooling_capacity_w",
+            cpu.get("tdp_w"),
+            "CPU.tdp_w",
+            "Cooler capacity",
+        ),
+    ]
+
+    checks = {
+        "socket": _category(socket_checks),
+        "memory": _category(memory_checks),
+        "pcie": _category(pcie_checks),
+        "case_fit": _category(case_checks),
+        "psu": _category(psu_checks),
+        "cooling": _category(cooling_checks),
+    }
+    compatibility = {
+        name: True
+        if checks[name]["status"] == PASS
+        else False
+        if checks[name]["status"] == FAIL
+        else None
+        for name in CHECK_KEYS
+    }
+    all_clauses = [clause for check in checks.values() for clause in check["clauses"]]
+    failures = [clause["id"] for clause in all_clauses if clause["status"] == FAIL]
+    missing_fields = sorted(
+        {
+            field
+            for clause in all_clauses
+            for field in clause["missing_fields"]
+            if clause["status"] == UNKNOWN
+        }
+    )
+    status = (
+        "INCOMPATIBLE" if failures else "UNVERIFIED" if missing_fields else "COMPATIBLE"
+    )
+    return {
+        "status": status,
+        "ready_for_ea": status == "COMPATIBLE",
+        "compatibility": compatibility,
+        "checks": checks,
+        "failures": failures,
+        "missing_fields": missing_fields,
+        "warnings": warnings,
+        "policy": {
+            "unknown_is_compatible": False,
+            "psu_headroom": float(psu_headroom),
+            "other_components_power_w": float(other_components_power_w),
+        },
+    }
