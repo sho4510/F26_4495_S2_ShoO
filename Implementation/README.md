@@ -68,19 +68,28 @@ table are documented in [`src/model/README.md`](src/model/README.md). Runtime
 inference is consolidated in `src/runtime/model_inference.py`; scoring and local
 specification lookup are separated into `src/scorer/` and `src/catalog/`.
 
+### how to fetch candidates components at once?
+-> I thought fetching candidates pc components every after EA phase is not efficient in terms of API cost and the number of plausible pc components is not so many. 
+so, this system fetched all possible pc components info at once, then start EA and screening for compatibility.
+
+## entire flow
+** 1.display search page**
+** 2.serpAPI fetch information about pc components**
+** 3.fetch additional specification information based on phase2 pc components candidates and send it to validator**
+** 4.build candidates pc using EA model**
+** 5.validator check those cadidates compatibility based on fetched additional specification**
+** 6.catboost prediction model**
+** 7.prediction accuracy is lower than criteria this system remove that candidate or use official score instead of trusting prediction model**
+** 8.combine pc performance score with total pc price(their weight is determined by user preference or fixed)**
+** 9.return compound evaluation and price as multiple candidates to search page**
+
 ## 3. Current Limitations and Unresolved Issues
 
-### 3.1 Combining Component Performance Scores
+### 3.1 compatibility verifier needs additional information through serpAPI or something else
 
-**Problem:** How should the system combine individual component predictions into an overall PC performance score?
+**Problem:** current verifier barely check if it is compatible or not using existing datasets or fetched info from google shpopping information, so it is not enough to determine if candidates are compatible or not
 
-The current implementation calculates a workload-specific normalized recommendation index using a fixed reference of 100 and explicit profile weights. It is not measured universal whole-PC performance.
-
-**Questions to investigate:**
-
-- Should CPU, GPU, RAM, and storage scores be normalized?
-- Should different components have different weights based on intended PC usage?
-- Is it better to keep the scores separate rather than calculate a single overall score?
+For examle, motherboard needs to check CPU type, case size and power supply pin type so on. -> how to fetch these information efficiently? like serpAPI can fetch googleshopping, so I don't need to fetch dynamic data from each websites over and over. 
 
 ### 3.2 Prediction Accuracy for Unknown Components
 
@@ -90,10 +99,8 @@ The models may perform well on familiar hardware but produce larger errors when 
 
 **Possible improvements:**
 
-- Expand the training datasets to include more hardware architectures and generations.
-- Improve feature engineering and hardware specification representation.
-- Evaluate generalization using completely unseen hardware families.
-- Investigate methods for estimating prediction uncertainty.
+- check plausible scope by measuring prediction value using different random seeds and check 90 percentiles
+- still thinking... 
 
 ### 3.3 PC Component Exploration Model
 
@@ -130,7 +137,7 @@ Potential recommendation criteria include:
 | Transformer vs. CatBoost comparison | Completed |
 | CatBoost architecture adoption | Completed |
 | CPU, GPU, RAM, SSD, and HDD prediction coverage | Implemented |
-| Unified PC performance scoring | Implemented as an experimental workload-specific index |
+| Combining Component Performance Scores | distribute weights by users objectives and some fixed options like GPU performance or CPU performance |
 | Improved prediction for unseen hardware | Needs improvement |
 | Automated component data fetching | Partial: SerpAPI product search and local specification matching |
 | PC component exploration and optimization | Not implemented |
@@ -145,9 +152,9 @@ MAPE is lower-is-better and Spearman correlation is higher-is-better.
 
 ## 5. Next Steps
 
-1. **Performance score integration:** Develop a method to normalize and combine benchmark predictions based on usage requirements.
-2. **Model generalization:** Improve prediction accuracy and reliability for unseen hardware.
-3. **Component data fetching:** Implement automated retrieval of available PC components, specifications, and prices.
+1. **Model generalization:** Improve prediction accuracy and reliability for unseen hardware.
+2. **additional specification** fetch additional information via serpAPI or something else.
+3. **improve compatibility veirifer** add new specification info and improve accuracy. 
 4. **Exploration model:** Develop a search or evolutionary optimization algorithm to generate and evaluate compatible PC combinations.
 5. **Recommendation system:** Recommend optimized PC configurations based on user preferences, budget, and predicted performance.
 
