@@ -135,11 +135,11 @@ Potential recommendation criteria include:
 | Dataset collection and preparation | Completed for the current 10 metrics |
 | 10 performance prediction models | Implemented |
 | Transformer vs. CatBoost comparison | Completed |
-| CatBoost architecture adoption | Completed |
+| CatBoost architecture adoption | Implemented |
 | CPU, GPU, RAM, SSD, and HDD prediction coverage | Implemented |
 | Combining Component Performance Scores | distribute weights by users objectives and some fixed options like GPU performance or CPU performance |
 | Improved prediction for unseen hardware | Needs improvement |
-| Automated component data fetching | Partial: SerpAPI product search and local specification matching |
+| Automated component data fetching | Implemented |
 | PC component exploration and optimization | Not implemented |
 | PC recommendation system | Not implemented |
 
@@ -157,6 +157,8 @@ MAPE is lower-is-better and Spearman correlation is higher-is-better.
 3. **improve compatibility veirifer** add new specification info and improve accuracy. 
 4. **Exploration model:** Develop a search or evolutionary optimization algorithm to generate and evaluate compatible PC combinations.
 5. **Recommendation system:** Recommend optimized PC configurations based on user preferences, budget, and predicted performance.
+
+-> I will finish phase 1 to 3 or 4 this week. and connect them to entire pipeline.
 
 API
 ・SerpAPI -> for scraping pc parts data(scraping can allow system to get dynamic latest data)
