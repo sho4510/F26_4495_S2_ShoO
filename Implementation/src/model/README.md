@@ -118,9 +118,16 @@ must be made using validation data or nested cross-validation and then evaluated
 once on untouched hardware. Selecting winners directly from the final test graph
 would leak test information and overstate expected production accuracy.
 
-## Held-out hardware accuracy
+## Held-out hardware evaluation
 
-The table uses the same unknown-hardware splits and three seeds from
+This section reports two different experiments. The first compares model
+architectures. The second calibrates CatBoost prediction ranges. Their values
+must not be treated as one identical test run because they use different seeds
+and different partition roles.
+
+### Three-seed architecture comparison
+
+This table uses the same unknown-hardware splits and three seeds from
 `results/model_performance.csv`. MAPE is lower-is-better. Spearman is
 higher-is-better and measures ranking, not absolute-score accuracy.
 
@@ -141,6 +148,42 @@ higher-is-better and measures ranking, not absolute-score accuracy.
 evidence, not a claim that one architecture wins every workload. The deployed
 CatBoost release uses seed 20261026; its release-specific results are documented
 in `results/README.md`.
+
+### Five-seed CatBoost interval validation
+
+This follow-up retrains CatBoost with five new deterministic seeds. Each seed
+uses hardware-disjoint Train, Calibration, and Test partitions. The plausible
+range columns are medians across seeds; coverage is the mean percentage of
+unknown-hardware Test rows inside the calibrated range.
+
+| Component | Predicted performance | 90% plausible range | Mean Test coverage |
+|---|---|---:|---:|
+| CPU | Blender CPU samples/min | prediction × 0.542–1.844 | 90.5% |
+| CPU | Cinebench R23 multi | prediction × 0.740–1.351 | 92.6% |
+| CPU | Cinebench R23 single | prediction × 0.866–1.155 | 89.7% |
+| GPU | Blender GPU samples/min | prediction × 0.508–1.969 | 88.8% |
+| GPU | Geekbench GPU 2022 | prediction × 0.638–1.568 | 93.0% |
+| RAM | Latency* | prediction × 0.616–1.624 | 89.8% |
+| RAM | Uncached read* | prediction × 0.675–1.483 | 89.5% |
+| RAM | Write* | prediction × 0.648–1.544 | 89.9% |
+| SSD | Disk Mark | prediction × 0.375–2.669 | 90.0% |
+| HDD | Disk Mark | prediction × 0.624–1.602 | 89.6% |
+
+This table answers a different question from the architecture table: it asks
+how wide a CatBoost range must be to contain approximately 90% of unseen Test
+outputs. It does not compare CatBoost with Transformer.
+
+### Additional RAMspeed follow-up
+
+OpenBenchmarking RAMspeed is kept separate because it has a different benchmark
+definition and source-native unit.
+
+| Model | Test MAPE | Median plausible range | Mean row coverage | Calibration limitation |
+|---|---:|---:|---:|---|
+| Experimental RAMspeed CatBoost | 15.74% | prediction × 0.674–1.483 | 88.54% | As few as 10 groups; seed coverage 69.23–100% |
+
+The RAMspeed error is promising, but the Calibration sample is too small for a
+stable 90% range. It is not included in the deployed RAM score.
 
 ## How multiple datasets are combined
 
@@ -181,7 +224,7 @@ independent groups, and hardware-level interval coverage varied from `60%` to
 `100%`. I therefore kept it as research evidence instead of adding it to the
 production RAM score.
 
-## Five-seed 90% plausible ranges
+## How the five-seed 90% ranges were calculated
 
 For every seed, canonical hardware groups were assigned to three disjoint
 partitions:
@@ -200,24 +243,10 @@ error = abs(log(measured) - log(predicted))
 range = [prediction / exp(q90), prediction * exp(q90)]
 ```
 
-The following factors are medians across seeds `20261104` through `20261108`.
-Coverage is the mean unknown-hardware Test coverage across those five seeds.
-
-| Metric | Plausible range | Mean Test coverage |
-|---|---:|---:|
-| CPU Blender render | prediction × 0.542–1.844 | 90.5% |
-| GPU Blender render | prediction × 0.508–1.969 | 88.8% |
-| CPU Cinebench multi | prediction × 0.740–1.351 | 92.6% |
-| CPU Cinebench single | prediction × 0.866–1.155 | 89.7% |
-| GPU Geekbench compute | prediction × 0.638–1.568 | 93.0% |
-| RAM latency | prediction × 0.616–1.624 | 89.8% |
-| RAM read | prediction × 0.675–1.483 | 89.5% |
-| RAM write | prediction × 0.648–1.544 | 89.9% |
-| SSD Disk Mark | prediction × 0.375–2.669 | 90.0% |
-| HDD Disk Mark | prediction × 0.624–1.602 | 89.6% |
-
-These are plausible ranges, not a guarantee that every seed or every new
-hardware generation achieves exactly 90% coverage. CPU single-thread and GPU
+The reported factors in the held-out evaluation table are medians across seeds
+`20261104` through `20261108`. They are plausible ranges, not a guarantee that
+every seed or every new hardware generation achieves exactly 90% coverage. CPU
+single-thread and GPU
 Blender have substantial split variation. SSD reaches approximately 90%
 average coverage only with a very wide interval. Conservative intervals that
 cover every Blender context for one hardware model are even wider and are not
