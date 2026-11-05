@@ -27,6 +27,56 @@ The additional RAMspeed model and prediction intervals are research results.
 They have not replaced the ten deployed CatBoost models and are not yet returned
 by the production API.
 
+## Datasets used
+
+The project uses benchmark-result tables as prediction targets and separate
+specification catalogs as input features. A specification catalog does not
+become a performance label, and a research-only dataset is not silently included
+in the ten production models.
+
+### Production target datasets
+
+| Model output | Source dataset and external URL | Repository path | Role |
+|---|---|---|---|
+| CPU Blender samples/min | [Blender Open Data](https://opendata.blender.org/) | [raw archive](../../data/raw/blender/opendata-latest.zip), [processed CPU tables](../../data/processed/components_20261027/) | CPU rendering target |
+| GPU Blender samples/min | [Blender Open Data](https://opendata.blender.org/) | [raw archive](../../data/raw/blender/opendata-latest.zip), [processed GPU tables](../../data/processed/components_20261027/) | Single-GPU rendering target |
+| CPU Cinebench R23 single and multi | [CPU Benchmarks Compilation](https://www.kaggle.com/datasets/alanjo/cpu-benchmarks) | [CPU_r23_v2.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__cpu-benchmarks/extracted/CPU_r23_v2.csv) | CPU single- and multi-thread targets |
+| GPU Geekbench 2022 | [GPU CUDA, Metal, OpenCL and Vulkan Scores](https://www.kaggle.com/datasets/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan) | [GPU_scores_graphicsAPIs.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-scores-with-cuda-metal-opencl-vulkan/extracted/GPU_scores_graphicsAPIs.csv) | GPU compute target, conditioned on API backend |
+| RAM latency, uncached read and write | [DDR2/DDR3/DDR4/DDR5 RAM Benchmarks](https://www.kaggle.com/datasets/alanjo/ddr2ddr3ddr4ddr5-ram-benchmarks) | [RAM_Benchmarks_megalist.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ddr2ddr3ddr4ddr5-ram-benchmarks/extracted/RAM_Benchmarks_megalist.csv) | Three separate RAM targets |
+| SSD and HDD Disk Mark | [SSD and HDD Benchmarks](https://www.kaggle.com/datasets/alanjo/ssd-and-hdd-benchmarks) | [SSD_HDD_benchmarks_v9.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ssd-and-hdd-benchmarks/extracted/SSD_HDD_benchmarks_v9.csv) | Separate SSD and HDD targets |
+
+The Blender archive declares CC0 in its included license. The Kaggle download
+audit records the uploader-declared license as CC0 for the listed benchmark
+tables, but the original upstream source rights were not independently
+verified. Exact versions, hashes, download times, and table audits are stored in
+[`download_audit.json`](../../data/raw/component_refresh/20261027T052243769228Z/download_audit.json).
+
+### Specification feature catalogs
+
+| Component | Source and external URL | Repository path | Fields used |
+|---|---|---|---|
+| CPU | [Intel and AMD processors](https://www.kaggle.com/datasets/fiftin/intel-and-amd-processors) | [extracted tables](../../data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/) | Cores, threads, frequencies, caches, TDP and process node where an unambiguous model match exists |
+| GPU | [GPUs Specs From 1986 to 2026](https://www.kaggle.com/datasets/ellimaaac/gpus-specs-from-1986-to-2026) | [gpu_1986-2026.csv](../../data/raw/kaggle_additional/20261026T223403/ellimaaac__gpus-specs-from-1986-to-2026/extracted/gpu_1986-2026.csv) | FP32 throughput, bandwidth, VRAM, shader/RT/Tensor counts, clock, TDP and architecture |
+| GPU curated supplement | Project-maintained reference rows | [gpu_reference_specs_v3.csv](../../data/raw/gpu_reference_specs_v3.csv) | Missing GPU physical specifications and architecture labels |
+
+Hardware names are used for unambiguous joins and holdout grouping, not as model
+input features. Missing or conflicting specification matches remain missing
+instead of being guessed from another performance score.
+
+### Research and external-reference datasets
+
+| Dataset | External URL | Repository path | Status |
+|---|---|---|---|
+| OpenBenchmarking 2021 snapshot | [Zenodo record 5535465](https://doi.org/10.5281/zenodo.5535465) | [merge.csv](../../data/raw/openbenchmarking_zenodo_5535465/merge.csv) | RAMspeed follow-up and exploratory suite models; not a production target |
+| Official STREAM results | [STREAM site](https://www.cs.virginia.edu/stream/), [raw result table](https://www.cs.virginia.edu/stream/FTP/Tables/stream.csv) | External reference; not included in this minimal GitHub data bundle | Complete-system memory-bandwidth reference, not a retail DIMM target |
+
+The Zenodo OpenBenchmarking snapshot does not declare an explicit license value
+in its Rights field, so this project treats it as internal research evidence
+until reuse rights are clarified. SPEC, MLPerf, marketplace data, and other
+investigated sources are not training inputs for the ten selected production
+models. Their access decisions and limitations are recorded in
+[`BENCHMARK_DOWNLOAD_AUDIT.md`](../../data/raw/BENCHMARK_DOWNLOAD_AUDIT.md).
+
 ## Files
 
 - `transformer_model.py`: Transformer architectures used by the component and
