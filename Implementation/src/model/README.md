@@ -4,6 +4,29 @@ This directory contains model architectures and versioned trained weights only.
 HTTP endpoints live in `src/api`, inference orchestration in `src/runtime`, scoring
 in `src/scorer`, and product-specification lookup in `src/catalog`.
 
+## What I implemented
+
+For the component-performance part of this project, I:
+
+- prepared separate CPU, GPU, RAM, SSD, and HDD benchmark prediction tasks;
+- compared CatBoost and Transformer models with hardware-model holdouts instead
+  of randomly mixing rows from the same hardware across Train and Test;
+- selected ten CatBoost targets for the current web application while retaining
+  Transformer weights as research comparisons;
+- kept different benchmark units separate, normalized predictions against fixed
+  references, and combined normalized indices only in the workload scorer;
+- added the official STREAM complete-system table as an external memory-bandwidth
+  reference;
+- extracted OpenBenchmarking RAMspeed and STREAM Dynamic as separate memory
+  evaluation targets instead of merging them with PassMark RAM values;
+- trained and evaluated an exploratory RAMspeed CatBoost model; and
+- evaluated 90% plausible prediction ranges using five seeded,
+  hardware-disjoint Train/Calibration/Test splits.
+
+The additional RAMspeed model and prediction intervals are research results.
+They have not replaced the ten deployed CatBoost models and are not yet returned
+by the production API.
+
 ## Files
 
 - `transformer_model.py`: Transformer architectures used by the component and
@@ -69,8 +92,10 @@ longer part of the directory name.
 Transformer is not considered a bad model. The current all-CatBoost release is
 a conservative engineering baseline for these reasons:
 
-1. CatBoost has lower unknown-hardware test MAPE on 14 of all 19 research tasks
-   and on 8 of the 10 targets selected for the application.
+1. CatBoost has lower unknown-hardware test MAPE on 14 of the original 19-task
+   comparison and on 8 of the 10 targets selected for the application. The two
+   additional memory targets are separate follow-up experiments and do not
+   change that historical comparison.
 2. The inputs are heterogeneous tabular specifications with missing values and
    categorical fields. CatBoost produced strong results on these small-to-medium
    tabular datasets without requiring a neural inference path in the web API.
@@ -116,6 +141,93 @@ higher-is-better and measures ranking, not absolute-score accuracy.
 evidence, not a claim that one architecture wins every workload. The deployed
 CatBoost release uses seed 20261026; its release-specific results are documented
 in `results/README.md`.
+
+## How multiple datasets are combined
+
+Each benchmark dataset has its own prediction target. For example, the
+Cinebench model predicts Cinebench points, the Blender model predicts Blender
+samples/minute, and the RAMspeed experiment predicts its source-native value.
+Their raw outputs are not directly averaged because they use different units,
+versions, settings, and hardware populations.
+
+```text
+Hardware specifications
+  -> one model per benchmark target
+  -> native benchmark predictions
+  -> normalize each prediction against a matching fixed reference (100)
+  -> combine normalized indices with workload-specific weights
+```
+
+The final aggregation is performed by `src/scorer/component_scoring.py`. It uses
+a weighted geometric mean of positive normalized indices. This keeps every
+model independently auditable and avoids treating unrelated raw benchmark
+numbers as though they were on the same scale.
+
+### Additional memory evidence
+
+| Source/target | Evidence | Current use |
+|---|---:|---|
+| Official STREAM complete-system results | 1,018 rows | External memory-bandwidth reference only |
+| OpenBenchmarking RAMspeed 2021 | 99 rows, 80 configuration groups | Separate experimental CatBoost evaluation |
+| OpenBenchmarking STREAM Dynamic 2021 | 11 rows, 10 configuration groups | Too small for reliable three-way calibration |
+
+Official STREAM does not provide enough retail DIMM identity, timings,
+motherboard, channel topology, and host information for the deployed DIMM-level
+predictor. It is therefore not mixed into the PassMark RAM targets.
+
+The RAMspeed follow-up produced `15.74%` mean unknown-configuration Test MAPE
+across five seeds. However, a Calibration partition contained as few as ten
+independent groups, and hardware-level interval coverage varied from `60%` to
+`100%`. I therefore kept it as research evidence instead of adding it to the
+production RAM score.
+
+## Five-seed 90% plausible ranges
+
+For every seed, canonical hardware groups were assigned to three disjoint
+partitions:
+
+```text
+64% Train       -> model fitting only
+16% Calibration -> finite-sample 90th-percentile error only
+20% Test        -> final coverage measurement only
+```
+
+The Calibration score is absolute log error. This creates a multiplicative
+range that remains positive:
+
+```text
+error = abs(log(measured) - log(predicted))
+range = [prediction / exp(q90), prediction * exp(q90)]
+```
+
+The following factors are medians across seeds `20261104` through `20261108`.
+Coverage is the mean unknown-hardware Test coverage across those five seeds.
+
+| Metric | Plausible range | Mean Test coverage |
+|---|---:|---:|
+| CPU Blender render | prediction × 0.542–1.844 | 90.5% |
+| GPU Blender render | prediction × 0.508–1.969 | 88.8% |
+| CPU Cinebench multi | prediction × 0.740–1.351 | 92.6% |
+| CPU Cinebench single | prediction × 0.866–1.155 | 89.7% |
+| GPU Geekbench compute | prediction × 0.638–1.568 | 93.0% |
+| RAM latency | prediction × 0.616–1.624 | 89.8% |
+| RAM read | prediction × 0.675–1.483 | 89.5% |
+| RAM write | prediction × 0.648–1.544 | 89.9% |
+| SSD Disk Mark | prediction × 0.375–2.669 | 90.0% |
+| HDD Disk Mark | prediction × 0.624–1.602 | 89.6% |
+
+These are plausible ranges, not a guarantee that every seed or every new
+hardware generation achieves exactly 90% coverage. CPU single-thread and GPU
+Blender have substantial split variation. SSD reaches approximately 90%
+average coverage only with a very wide interval. Conservative intervals that
+cover every Blender context for one hardware model are even wider and are not
+yet useful for EA ranking.
+
+The production weight bundles do not currently include `uncertainty.json`.
+Before exposing ranges through the API, the interval policy should be frozen and
+evaluated on a new untouched hardware release. The recommendation system must
+also decide whether the EA optimizes the point prediction, the conservative
+lower bound, or both as separate objectives.
 
 ## Runtime flow
 
