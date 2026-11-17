@@ -51,7 +51,9 @@ header('X-Content-Type-Options: nosniff');
     </details>
     <div id="pool-plan" class="pool-plan" hidden></div>
     <button type="button" class="button primary" id="pool-start" hidden>Start candidate collection</button>
+    <button type="button" class="button primary" id="pool-optimize" hidden>Generate and optimize verified builds</button>
     <div id="pool-status" class="pool-status" role="status" hidden></div>
+    <div id="optimization-results" class="optimization-results" hidden></div>
   </section>
   <div id="notice" class="notice" role="status" hidden></div>
 

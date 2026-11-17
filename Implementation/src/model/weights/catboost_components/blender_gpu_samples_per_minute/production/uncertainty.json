@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "task": "blender_gpu_samples_per_minute",
+  "metric": "gpu_render",
+  "model_sha256": "bf88f9acb8124755d10e23e1406753294ba99480d0b2f5e536b4925531da5a85",
+  "confidence": 0.9,
+  "score": "absolute_log_error",
+  "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+  "calibration_seed": 20261104,
+  "model_fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "calibration_source": "held-out production test_predictions split by canonical hardware group",
+  "test_labels_used_for_model_fit": false,
+  "condition_keys": [
+    "context",
+    "os"
+  ],
+  "global": {
+    "row": {
+      "q_abs_log": 0.8599996829103587,
+      "lower_factor": 0.423162216498083,
+      "upper_factor": 2.363159944372137,
+      "calibration_rows": 1102,
+      "calibration_groups": 20,
+      "audit_rows": 822,
+      "audit_groups": 19,
+      "audit_coverage": 0.9525547445255474
+    },
+    "hardware_all_contexts": {
+      "q_abs_log": 2.352056246553131,
+      "lower_factor": 0.09517326118390435,
+      "upper_factor": 10.507152823813495,
+      "calibration_groups": 20,
+      "audit_groups": 19,
+      "audit_coverage": 0.9473684210526315
+    }
+  },
+  "contexts": [],
+  "limitations": [
+    "Historical Test results were previously inspected during project development; validate on a new untouched hardware release before claiming prospective coverage.",
+    "Coverage assumes future hardware is sufficiently exchangeable with Calibration hardware; architecture or market shifts can invalidate it.",
+    "The row interval is a practical per-context range. Repeated contexts per hardware are dependent; hardware_all_contexts is the conservative group-level range."
+  ]
+}

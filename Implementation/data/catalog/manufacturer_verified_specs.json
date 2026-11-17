@@ -1,0 +1,149 @@
+{
+  "records": [
+    {
+      "component": "CPU",
+      "identifiers": {
+        "provider_product_id": "11014790934219036926",
+        "brand": "AMD",
+        "model": "Ryzen 5 5500"
+      },
+      "features": {
+        "model": "AMD Ryzen 5 5500",
+        "socket": "AM4",
+        "tdp_w": 65,
+        "cores": 6,
+        "threads": 12,
+        "base_mhz": 3600,
+        "boost_mhz": 4200
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500.html",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "provider_product_id": "7463477767339187240",
+        "brand": "ASUS",
+        "model": "TUF GAMING B550-PLUS WIFI II"
+      },
+      "features": {
+        "socket": "AM4",
+        "supported_cpu_models": [
+          "AMD Ryzen 5 5500"
+        ],
+        "memory_types": [
+          "DDR4"
+        ],
+        "max_memory_gb": 128,
+        "memory_slots": 4,
+        "form_factor": "ATX",
+        "pcie_x16_slots": 2,
+        "pcie_generation": 4,
+        "storage_interfaces": [
+          "M.2 NVMe",
+          "SATA"
+        ],
+        "required_power_connectors": {
+          "EPS 8-pin": 1
+        }
+      },
+      "evidence": {
+        "supported_cpu_models": {
+          "source_url": "https://www.asus.com/nz/supportonly/tuf%20gaming%20b550-plus%20wifi%20ii/helpdesk_cpu/"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b550-plus-wifi-ii/techspec/",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "GPU",
+      "identifiers": {
+        "provider_product_id": "576487302331001292",
+        "brand": "ASRock",
+        "model": "Radeon RX 6500 XT Phantom Gaming D 4GB OC"
+      },
+      "features": {
+        "interface": "PCIe 4.0 x4",
+        "pcie_generation": 4,
+        "length_mm": 240,
+        "recommended_psu_w": 400,
+        "required_power_connectors": {
+          "PCIe 8-pin": 1
+        },
+        "vram_gb": 4
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asrock.com/Graphics-Card/AMD/Radeon%20RX%206500%20XT%20Phantom%20Gaming%20D%204GB%20OC/",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "PSU",
+      "identifiers": {
+        "provider_product_id": "12529191595545422518",
+        "brand": "Phanteks",
+        "model": "AMP GH 850W Black"
+      },
+      "features": {
+        "wattage": 850,
+        "form_factor": "ATX",
+        "power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 2,
+          "PCIe 8-pin": 3,
+          "12V-2x6": 1
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://phanteks.com/product/amp-gh-black-850/",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Case",
+      "identifiers": {
+        "provider_product_id": "14775943932610673420",
+        "brand": "LIAN LI",
+        "model": "Vector V100"
+      },
+      "features": {
+        "motherboard_form_factors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "psu_form_factors": [
+          "ATX"
+        ],
+        "max_gpu_length_mm": 420,
+        "max_gpu_slots": 7,
+        "max_cooler_height_mm": 178
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://lian-li.com/product/vector-v100/",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Cooler",
+      "identifiers": {
+        "provider_product_id": "6192632615032648549",
+        "brand": "Thermalright",
+        "model": "Assassin Spirit 120 EVO"
+      },
+      "features": {
+        "supported_sockets": [
+          "AM4",
+          "AM5",
+          "LGA115X",
+          "LGA1200",
+          "LGA1700",
+          "LGA1851"
+        ],
+        "height_mm": 156
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.thermalright.com/product/assassin-spirit-120-evo/",
+      "status": "SOURCE_CONFIRMED"
+    }
+  ]
+}

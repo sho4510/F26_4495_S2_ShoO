@@ -1,5 +1,17 @@
 # Dataset and model performance graphs
 
+The five-seed Train/Calibration/Test 90% prediction-interval experiment is
+documented in
+[`uncertainty/catboost_conformal_20261104/README.md`](uncertainty/catboost_conformal_20261104/README.md).
+It reports both exploratory per-context intervals and conservative
+hardware-group intervals; these intervals are evaluation artifacts and are not
+yet returned by the production API.
+
+The added OpenBenchmarking RAMspeed target has its own research-only evaluation
+in
+[`uncertainty/ram_openbenchmarking_conformal_20261104/README.md`](uncertainty/ram_openbenchmarking_conformal_20261104/README.md).
+It remains separate from the deployed PassMark RAM targets.
+
 These figures were generated with pandas plotting and Matplotlib from completed
 held-out-hardware experiments. They summarize 19 prediction tasks.
 

@@ -37,13 +37,14 @@ The code executes the following steps:
 4. `ComponentPredictor.evaluate()` selects the CatBoost models for the provided
    CPU, GPU, RAM, SSD, and HDD inputs.
 5. `predict_rows()` prepares the inputs with `encoder.json` and
-   `references.json`, then predicts benchmark values with `catboost.cbm`.
+   `references.json`, predicts benchmark values with `catboost.cbm`, and loads
+   the model-matched experimental interval from `uncertainty.json`.
 6. `score_build()` converts each prediction into a relative score where the
    fixed reference is `100`, then calculates a weighted geometric mean for the
    selected workload profile.
-7. The API returns individual predictions, component scores, the total score,
-   validation evidence, and warnings as JSON. PHP forwards the response to the
-   browser.
+7. The API returns individual predictions, 90% plausible ranges, component
+   scores, the total score, validation evidence, and warnings as JSON. PHP
+   forwards the response to the browser.
 
 The runtime caches repeated predictions for identical inputs. The API currently
 uses the CatBoost artifacts in
@@ -84,8 +85,11 @@ cooler. Each component is searched in two broad price bands. Therefore, one
 fresh collection has this fixed upper bound:
 
 ```text
-8 component categories × 2 price bands = 16 SerpAPI Search API calls
-Product-detail API calls = 0
+8 component categories × 2 price bands = 16 listing-search calls
+Up to 1 broader fallback × 8 categories = 8 fallback calls
+Up to 3 structured product-detail requests × 8 categories = 24 detail calls
+Maximum = 48 SerpAPI calls
+Optional: up to 3 Open Icecat lookups × 8 categories = 24 exact-ID lookups
 ```
 
 A valid local search-cache hit consumes no new application request, so a
@@ -95,14 +99,30 @@ and `cache_hits` separately. Failed or timed-out attempts can still consume
 provider quota, so the provider account dashboard remains authoritative for
 billing.
 
+Open Icecat calls use a separate cache and counter. They run only when Open
+Icecat is configured, required fields are still missing, and a candidate has a
+GTIN or an exact brand-plus-MPN identity. Provider product IDs and titles are
+not sent as substitutes for an MPN.
+
 ```text
 POST /api/candidate-pools/plan
-  -> review defaults, price bands, and the 16-call maximum
+  -> review defaults, price bands, and the 48-call worst-case maximum
 POST /api/candidate-pools
   -> create a background collection job
 GET /api/candidate-pools/{pool_id}
   -> poll progress, actual calls, cache hits, and candidate counts
+POST /api/candidate-pools/{pool_id}/optimization
+  -> generate combinations, validate each evaluation, and run NSGA-II
+GET /api/candidate-pools/{pool_id}/optimization/status
+  -> poll the background optimizer
+GET /api/candidate-pools/{pool_id}/optimization
+  -> read Pareto recommendations or missing-specification diagnostics
 ```
+
+Detail calls are made only for deduplicated offers that have a usable product
+page token and are still missing required compatibility fields. They are capped
+at three per component category. Listing and detail responses have independent
+local caches, so the actual count can be much lower than the maximum.
 
 Completed snapshots are written under `data/candidate_pools/<pool_id>/` as
 `plan.json`, `status.json`, and `pool.json`. These generated files are ignored
@@ -110,12 +130,46 @@ by Git. Known GPU, RAM, and SSD capacities below the requested minimums are
 removed locally without additional API calls; unknown capacities remain marked
 as unverified.
 
-This release deliberately reports `ready_for_ea: false`. Search listings alone
-do not reliably provide CPU socket, motherboard chipset and memory support,
-case dimensions, cooler clearance, PSU capacity, or power-connector data.
-Those fields must be normalized and compatibility-filtered, and the EA
-optimizer still needs to be connected to the versioned snapshot before the
-system can recommend complete builds.
+Structured label/value product specifications are normalized by
+`catalog/specification_enrichment.py`. Each normalized field retains its source
+URL, original label/value, retrieval time, and parser version. Missing values
+remain `UNKNOWN`; the code never guesses a socket or connector from a title.
+
+Exact GTIN or brand-plus-MPN/model matches are persisted in the local SQLite
+catalog at `data/catalog/component_specs.sqlite3`. A later collection reuses
+that evidence without another product-detail request. Source priority prevents
+a retailer or search result from overwriting a reviewed manufacturer value.
+The read-only `/api/specifications` and `/api/specifications/stats` endpoints
+show catalog contents and coverage; reviewed imports use
+`python -m Implementation.src.catalog.specification_import`.
+
+For automatic Open Icecat enrichment, register an Open Icecat channel-partner
+account and add one of these settings to the project `.env`:
+
+```text
+ICECAT_USERNAME=your_open_icecat_username
+# Or use the token issued in MyIcecat:
+# ICECAT_API_TOKEN=your_api_token
+# ICECAT_CONTENT_TOKEN=your_optional_content_token
+```
+
+The API reports `open_icecat_requests`, `open_icecat_calls`,
+`open_icecat_cache_hits`, `open_icecat_matches`, `open_icecat_not_found`, and
+`open_icecat_failures` for every collection job.
+
+Candidate collection itself reports `ready_for_ea: false` because raw shopping
+offers have not yet passed combination-level checks. The optimization endpoint
+encodes one candidate index for each of the eight components, calls the shared
+compatibility validator for every evaluated chromosome, and runs NSGA-II with
+three objectives: minimize cached total price, maximize the workload score, and
+minimize relative 90% interval width. Budget, capacity, compatibility, and
+required performance data are hard constraints. `UNKNOWN` compatibility is
+infeasible.
+
+Optimizer output is stored as `optimization_status.json` and
+`optimization.json` beside the immutable candidate snapshot. If no feasible
+build exists, the result reports common failed checks and missing fields rather
+than returning an unverified recommendation.
 
 ## Files
 
@@ -131,8 +185,12 @@ system can recommend complete builds.
   metadata.
 - `../catalog/feature_catalog.py`: Matches product names against local
   specification candidates.
+- `../catalog/icecat_client.py`: Exact GTIN/brand-plus-MPN Open Icecat JSON
+  lookup, identity verification, normalization, and long-term caching.
 - `../candidates/candidate_pool.py`: Creates the fixed search plan, collects
   offers in the background, records API usage, and stores versioned snapshots.
+- `../optimizer/nsga2_optimizer.py`: Generates categorical whole-PC
+  combinations, verifies constraints, runs NSGA-II, and stores Pareto results.
 
 ## Endpoints
 
@@ -146,6 +204,10 @@ system can recommend complete builds.
 | `POST` | `/api/candidate-pools/plan` | Preview defaults, searches, and maximum API calls |
 | `POST` | `/api/candidate-pools` | Start background whole-PC candidate collection |
 | `GET` | `/api/candidate-pools/{pool_id}` | Read collection progress and actual API usage |
+| `POST` | `/api/candidate-pools/{pool_id}/optimization` | Start whole-PC NSGA-II optimization |
+| `GET` | `/api/candidate-pools/{pool_id}/optimization/status` | Read optimizer progress and summary |
+| `GET` | `/api/candidate-pools/{pool_id}/optimization` | Read Pareto recommendations or diagnostics |
+| `POST` | `/api/compatibility/validate` | Validate one fully structured build |
 | `POST` | `/api/predict` | Predict component performance and calculate a total score |
 
 ## Minimal `/api/predict` request
@@ -217,6 +279,12 @@ allowed.
 - `component_scores`: Aggregated CPU, GPU, RAM, SSD, and HDD scores.
 - `total_performance_score`: Recommendation score for the selected workload
   profile.
+- `equal_weight_sensitivity_score`: Diagnostic score using the same required
+  metrics with equal weights; it does not replace the workload-specific score.
+- `total_performance_interval_90`: Experimental plausible range propagated from
+  the model intervals through the same score calculation.
+- `conservative_total_performance_interval_90`: Wider range calibrated so that
+  all retained contexts for one hardware group are treated together.
 - `quality_evidence`: Model validation results.
 - `warnings`: Notices about out-of-training-range inputs and experimental
   evaluations.
@@ -226,3 +294,7 @@ allowed.
 `total_performance_score` is not a measured whole-PC benchmark. It is an
 experimental recommendation score for comparing builds with the same workload
 profile and reference set.
+
+The interval is a retrospective split-conformal diagnostic, not a guarantee for
+a new architecture or a changed market distribution. Its `audit_coverage` and
+calibration scope are returned with each component prediction.

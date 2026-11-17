@@ -1,0 +1,2639 @@
+{
+  "schema_version": 1,
+  "task": "blender_cpu_samples_per_minute",
+  "metric": "cpu_render",
+  "model_sha256": "daa26f2da8392e612492607e16964eb9e83de74458c82f4f897e4eeb3138f29f",
+  "confidence": 0.9,
+  "score": "absolute_log_error",
+  "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+  "calibration_seed": 20261104,
+  "model_fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "calibration_source": "held-out production test_predictions split by canonical hardware group",
+  "test_labels_used_for_model_fit": false,
+  "condition_keys": [
+    "context",
+    "os"
+  ],
+  "global": {
+    "row": {
+      "q_abs_log": 0.6071941693220788,
+      "lower_factor": 0.5448775604289465,
+      "upper_factor": 1.835274697700462,
+      "calibration_rows": 6369,
+      "calibration_groups": 243,
+      "audit_rows": 5596,
+      "audit_groups": 243,
+      "audit_coverage": 0.9090421729807004
+    },
+    "hardware_all_contexts": {
+      "q_abs_log": 2.1344774207330315,
+      "lower_factor": 0.11830639869646407,
+      "upper_factor": 8.452628184259723,
+      "calibration_groups": 243,
+      "audit_groups": 243,
+      "audit_coverage": 0.934156378600823
+    }
+  },
+  "contexts": [
+    {
+      "conditions": {
+        "context": "CPU|3.0.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7785155851500258,
+        "lower_factor": 0.4590869812916602,
+        "upper_factor": 2.1782364579070803,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7785155851500258,
+        "lower_factor": 0.4590869812916602,
+        "upper_factor": 2.1782364579070803,
+        "calibration_groups": 27,
+        "audit_groups": 20,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.0.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8424434682164641,
+        "lower_factor": 0.4306569402091281,
+        "upper_factor": 2.3220338664794244,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8424434682164641,
+        "lower_factor": 0.4306569402091281,
+        "upper_factor": 2.3220338664794244,
+        "calibration_groups": 27,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.0.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8542845678747524,
+        "lower_factor": 0.42558756120460145,
+        "upper_factor": 2.3496927334284785,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.95
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8542845678747524,
+        "lower_factor": 0.42558756120460145,
+        "upper_factor": 2.3496927334284785,
+        "calibration_groups": 27,
+        "audit_groups": 20,
+        "audit_coverage": 0.95
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6682444670563721,
+        "lower_factor": 0.5126076880302965,
+        "upper_factor": 1.950809602256487,
+        "calibration_rows": 31,
+        "calibration_groups": 31,
+        "audit_rows": 32,
+        "audit_groups": 32,
+        "audit_coverage": 0.96875
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6682444670563721,
+        "lower_factor": 0.5126076880302965,
+        "upper_factor": 1.950809602256487,
+        "calibration_groups": 31,
+        "audit_groups": 32,
+        "audit_coverage": 0.96875
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.707699448256816,
+        "lower_factor": 0.49277655239760265,
+        "upper_factor": 2.0293173348742006,
+        "calibration_rows": 68,
+        "calibration_groups": 68,
+        "audit_rows": 59,
+        "audit_groups": 59,
+        "audit_coverage": 0.9830508474576272
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.707699448256816,
+        "lower_factor": 0.49277655239760265,
+        "upper_factor": 2.0293173348742006,
+        "calibration_groups": 68,
+        "audit_groups": 59,
+        "audit_coverage": 0.9830508474576272
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.849130231053477,
+        "lower_factor": 0.4277868458999727,
+        "upper_factor": 2.3376127844609442,
+        "calibration_rows": 31,
+        "calibration_groups": 31,
+        "audit_rows": 32,
+        "audit_groups": 32,
+        "audit_coverage": 0.96875
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.849130231053477,
+        "lower_factor": 0.4277868458999727,
+        "upper_factor": 2.3376127844609442,
+        "calibration_groups": 31,
+        "audit_groups": 32,
+        "audit_coverage": 0.96875
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.9782647139716674,
+        "lower_factor": 0.37596293635620326,
+        "upper_factor": 2.659836657549024,
+        "calibration_rows": 68,
+        "calibration_groups": 68,
+        "audit_rows": 59,
+        "audit_groups": 59,
+        "audit_coverage": 0.8983050847457628
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.9782647139716674,
+        "lower_factor": 0.37596293635620326,
+        "upper_factor": 2.659836657549024,
+        "calibration_groups": 68,
+        "audit_groups": 59,
+        "audit_coverage": 0.8983050847457628
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.8271455104958969,
+        "lower_factor": 0.43729576261298886,
+        "upper_factor": 2.2867818202140002,
+        "calibration_rows": 31,
+        "calibration_groups": 31,
+        "audit_rows": 32,
+        "audit_groups": 32,
+        "audit_coverage": 0.96875
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8271455104958969,
+        "lower_factor": 0.43729576261298886,
+        "upper_factor": 2.2867818202140002,
+        "calibration_groups": 31,
+        "audit_groups": 32,
+        "audit_coverage": 0.96875
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7043780841817457,
+        "lower_factor": 0.49441596376969943,
+        "upper_factor": 2.022588413965135,
+        "calibration_rows": 68,
+        "calibration_groups": 68,
+        "audit_rows": 59,
+        "audit_groups": 59,
+        "audit_coverage": 0.9830508474576272
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7043780841817457,
+        "lower_factor": 0.49441596376969943,
+        "upper_factor": 2.022588413965135,
+        "calibration_groups": 68,
+        "audit_groups": 59,
+        "audit_coverage": 0.9830508474576272
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7054005360168043,
+        "lower_factor": 0.4939107056053462,
+        "upper_factor": 2.024657470775778,
+        "calibration_rows": 26,
+        "calibration_groups": 26,
+        "audit_rows": 14,
+        "audit_groups": 14,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7054005360168043,
+        "lower_factor": 0.4939107056053462,
+        "upper_factor": 2.024657470775778,
+        "calibration_groups": 26,
+        "audit_groups": 14,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8522522294996415,
+        "lower_factor": 0.42645337865620947,
+        "upper_factor": 2.3449222120154944,
+        "calibration_rows": 26,
+        "calibration_groups": 26,
+        "audit_rows": 14,
+        "audit_groups": 14,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8522522294996415,
+        "lower_factor": 0.42645337865620947,
+        "upper_factor": 2.3449222120154944,
+        "calibration_groups": 26,
+        "audit_groups": 14,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8271113109494261,
+        "lower_factor": 0.43731071818547923,
+        "upper_factor": 2.2867036146501762,
+        "calibration_rows": 26,
+        "calibration_groups": 26,
+        "audit_rows": 14,
+        "audit_groups": 14,
+        "audit_coverage": 0.9285714285714286
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8271113109494261,
+        "lower_factor": 0.43731071818547923,
+        "upper_factor": 2.2867036146501762,
+        "calibration_groups": 26,
+        "audit_groups": 14,
+        "audit_coverage": 0.9285714285714286
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7359105744219891,
+        "lower_factor": 0.4790690322983868,
+        "upper_factor": 2.087381843911699,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 18,
+        "audit_groups": 18,
+        "audit_coverage": 0.9444444444444444
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7359105744219891,
+        "lower_factor": 0.4790690322983868,
+        "upper_factor": 2.087381843911699,
+        "calibration_groups": 27,
+        "audit_groups": 18,
+        "audit_coverage": 0.9444444444444444
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7304698690369469,
+        "lower_factor": 0.4816826091659911,
+        "upper_factor": 2.076055852901663,
+        "calibration_rows": 67,
+        "calibration_groups": 67,
+        "audit_rows": 49,
+        "audit_groups": 49,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7304698690369469,
+        "lower_factor": 0.4816826091659911,
+        "upper_factor": 2.076055852901663,
+        "calibration_groups": 67,
+        "audit_groups": 49,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7684421255396492,
+        "lower_factor": 0.46373494669711096,
+        "upper_factor": 2.156404228584375,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 17,
+        "audit_groups": 17,
+        "audit_coverage": 0.8823529411764706
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7684421255396492,
+        "lower_factor": 0.46373494669711096,
+        "upper_factor": 2.156404228584375,
+        "calibration_groups": 27,
+        "audit_groups": 17,
+        "audit_coverage": 0.8823529411764706
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 1.1442137686704401,
+        "lower_factor": 0.31847421378678464,
+        "upper_factor": 3.1399716420039274,
+        "calibration_rows": 67,
+        "calibration_groups": 67,
+        "audit_rows": 49,
+        "audit_groups": 49,
+        "audit_coverage": 0.9795918367346939
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 1.1442137686704401,
+        "lower_factor": 0.31847421378678464,
+        "upper_factor": 3.1399716420039274,
+        "calibration_groups": 67,
+        "audit_groups": 49,
+        "audit_coverage": 0.9795918367346939
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7044272014351955,
+        "lower_factor": 0.49439168001187794,
+        "upper_factor": 2.0226877603926803,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 17,
+        "audit_groups": 17,
+        "audit_coverage": 0.8823529411764706
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7044272014351955,
+        "lower_factor": 0.49439168001187794,
+        "upper_factor": 2.0226877603926803,
+        "calibration_groups": 27,
+        "audit_groups": 17,
+        "audit_coverage": 0.8823529411764706
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.2.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|a21efa53425a47134b2a4af43302cdb5a6a5241a86f62b7c4efb7583eb170391",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7192265195382879,
+        "lower_factor": 0.487128894962328,
+        "upper_factor": 2.052844761092102,
+        "calibration_rows": 67,
+        "calibration_groups": 67,
+        "audit_rows": 49,
+        "audit_groups": 49,
+        "audit_coverage": 0.9591836734693877
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7192265195382879,
+        "lower_factor": 0.487128894962328,
+        "upper_factor": 2.052844761092102,
+        "calibration_groups": 67,
+        "audit_groups": 49,
+        "audit_coverage": 0.9591836734693877
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6274738864784952,
+        "lower_factor": 0.533938889089231,
+        "upper_factor": 1.8728735075014955,
+        "calibration_rows": 34,
+        "calibration_groups": 34,
+        "audit_rows": 31,
+        "audit_groups": 31,
+        "audit_coverage": 0.9354838709677419
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6274738864784952,
+        "lower_factor": 0.533938889089231,
+        "upper_factor": 1.8728735075014955,
+        "calibration_groups": 34,
+        "audit_groups": 31,
+        "audit_coverage": 0.9354838709677419
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6748969823450497,
+        "lower_factor": 0.509208875409842,
+        "upper_factor": 1.9638306563198447,
+        "calibration_rows": 63,
+        "calibration_groups": 63,
+        "audit_rows": 53,
+        "audit_groups": 53,
+        "audit_coverage": 0.9245283018867925
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6748969823450497,
+        "lower_factor": 0.509208875409842,
+        "upper_factor": 1.9638306563198447,
+        "calibration_groups": 63,
+        "audit_groups": 53,
+        "audit_coverage": 0.9245283018867925
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7201745592122326,
+        "lower_factor": 0.48666729628508154,
+        "upper_factor": 2.054791862188777,
+        "calibration_rows": 34,
+        "calibration_groups": 34,
+        "audit_rows": 32,
+        "audit_groups": 32,
+        "audit_coverage": 0.9375
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7201745592122326,
+        "lower_factor": 0.48666729628508154,
+        "upper_factor": 2.054791862188777,
+        "calibration_groups": 34,
+        "audit_groups": 32,
+        "audit_coverage": 0.9375
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 1.031174922902414,
+        "lower_factor": 0.3565877512324033,
+        "upper_factor": 2.8043588052138606,
+        "calibration_rows": 63,
+        "calibration_groups": 63,
+        "audit_rows": 53,
+        "audit_groups": 53,
+        "audit_coverage": 0.9622641509433962
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 1.031174922902414,
+        "lower_factor": 0.3565877512324033,
+        "upper_factor": 2.8043588052138606,
+        "calibration_groups": 63,
+        "audit_groups": 53,
+        "audit_coverage": 0.9622641509433962
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6375584282821007,
+        "lower_factor": 0.5285814192594495,
+        "upper_factor": 1.891856133348416,
+        "calibration_rows": 34,
+        "calibration_groups": 34,
+        "audit_rows": 31,
+        "audit_groups": 31,
+        "audit_coverage": 0.967741935483871
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6375584282821007,
+        "lower_factor": 0.5285814192594495,
+        "upper_factor": 1.891856133348416,
+        "calibration_groups": 34,
+        "audit_groups": 31,
+        "audit_coverage": 0.967741935483871
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.627695674191088,
+        "lower_factor": 0.5338204811355556,
+        "upper_factor": 1.873288933899232,
+        "calibration_rows": 63,
+        "calibration_groups": 63,
+        "audit_rows": 53,
+        "audit_groups": 53,
+        "audit_coverage": 0.9245283018867925
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.627695674191088,
+        "lower_factor": 0.5338204811355556,
+        "upper_factor": 1.873288933899232,
+        "calibration_groups": 63,
+        "audit_groups": 53,
+        "audit_coverage": 0.9245283018867925
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6264376444588722,
+        "lower_factor": 0.5344924657721903,
+        "upper_factor": 1.8709337624718116,
+        "calibration_rows": 35,
+        "calibration_groups": 35,
+        "audit_rows": 24,
+        "audit_groups": 24,
+        "audit_coverage": 0.875
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6264376444588722,
+        "lower_factor": 0.5344924657721903,
+        "upper_factor": 1.8709337624718116,
+        "calibration_groups": 35,
+        "audit_groups": 24,
+        "audit_coverage": 0.875
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.596001398511719,
+        "lower_factor": 0.5510105083961486,
+        "upper_factor": 1.814847420806448,
+        "calibration_rows": 71,
+        "calibration_groups": 71,
+        "audit_rows": 66,
+        "audit_groups": 66,
+        "audit_coverage": 0.8939393939393939
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.596001398511719,
+        "lower_factor": 0.5510105083961486,
+        "upper_factor": 1.814847420806448,
+        "calibration_groups": 71,
+        "audit_groups": 66,
+        "audit_coverage": 0.8939393939393939
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.8112249580139044,
+        "lower_factor": 0.4443134673931204,
+        "upper_factor": 2.250663266785966,
+        "calibration_rows": 35,
+        "calibration_groups": 35,
+        "audit_rows": 24,
+        "audit_groups": 24,
+        "audit_coverage": 0.875
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8112249580139044,
+        "lower_factor": 0.4443134673931204,
+        "upper_factor": 2.250663266785966,
+        "calibration_groups": 35,
+        "audit_groups": 24,
+        "audit_coverage": 0.875
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.9278876758473604,
+        "lower_factor": 0.3953880165558677,
+        "upper_factor": 2.52916112306783,
+        "calibration_rows": 71,
+        "calibration_groups": 71,
+        "audit_rows": 66,
+        "audit_groups": 66,
+        "audit_coverage": 0.9545454545454546
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.9278876758473604,
+        "lower_factor": 0.3953880165558677,
+        "upper_factor": 2.52916112306783,
+        "calibration_groups": 71,
+        "audit_groups": 66,
+        "audit_coverage": 0.9545454545454546
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7408847386838104,
+        "lower_factor": 0.4766919810617806,
+        "upper_factor": 2.0977906902746852,
+        "calibration_rows": 35,
+        "calibration_groups": 35,
+        "audit_rows": 24,
+        "audit_groups": 24,
+        "audit_coverage": 0.9166666666666666
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7408847386838104,
+        "lower_factor": 0.4766919810617806,
+        "upper_factor": 2.0977906902746852,
+        "calibration_groups": 35,
+        "audit_groups": 24,
+        "audit_coverage": 0.9166666666666666
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5649184193805308,
+        "lower_factor": 0.5684065158217774,
+        "upper_factor": 1.7593042517365298,
+        "calibration_rows": 71,
+        "calibration_groups": 71,
+        "audit_rows": 66,
+        "audit_groups": 66,
+        "audit_coverage": 0.9090909090909091
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5649184193805308,
+        "lower_factor": 0.5684065158217774,
+        "upper_factor": 1.7593042517365298,
+        "calibration_groups": 71,
+        "audit_groups": 66,
+        "audit_coverage": 0.9090909090909091
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6090091633349606,
+        "lower_factor": 0.5438895078450137,
+        "upper_factor": 1.838608735002403,
+        "calibration_rows": 29,
+        "calibration_groups": 29,
+        "audit_rows": 26,
+        "audit_groups": 26,
+        "audit_coverage": 0.9230769230769231
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6090091633349606,
+        "lower_factor": 0.5438895078450137,
+        "upper_factor": 1.838608735002403,
+        "calibration_groups": 29,
+        "audit_groups": 26,
+        "audit_coverage": 0.9230769230769231
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6239726423258813,
+        "lower_factor": 0.535811616026526,
+        "upper_factor": 1.8663275862061446,
+        "calibration_rows": 68,
+        "calibration_groups": 68,
+        "audit_rows": 63,
+        "audit_groups": 63,
+        "audit_coverage": 0.8888888888888888
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6239726423258813,
+        "lower_factor": 0.535811616026526,
+        "upper_factor": 1.8663275862061446,
+        "calibration_groups": 68,
+        "audit_groups": 63,
+        "audit_coverage": 0.8888888888888888
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6348505261724879,
+        "lower_factor": 0.5300147057236587,
+        "upper_factor": 1.8867401021159291,
+        "calibration_rows": 29,
+        "calibration_groups": 29,
+        "audit_rows": 26,
+        "audit_groups": 26,
+        "audit_coverage": 0.8461538461538461
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6348505261724879,
+        "lower_factor": 0.5300147057236587,
+        "upper_factor": 1.8867401021159291,
+        "calibration_groups": 29,
+        "audit_groups": 26,
+        "audit_coverage": 0.8461538461538461
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 1.126514128005428,
+        "lower_factor": 0.32416127392420035,
+        "upper_factor": 3.0848842241218275,
+        "calibration_rows": 68,
+        "calibration_groups": 68,
+        "audit_rows": 63,
+        "audit_groups": 63,
+        "audit_coverage": 0.9682539682539683
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 1.126514128005428,
+        "lower_factor": 0.32416127392420035,
+        "upper_factor": 3.0848842241218275,
+        "calibration_groups": 68,
+        "audit_groups": 63,
+        "audit_coverage": 0.9682539682539683
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5852760599298423,
+        "lower_factor": 0.556952088433358,
+        "upper_factor": 1.795486579129068,
+        "calibration_rows": 29,
+        "calibration_groups": 29,
+        "audit_rows": 26,
+        "audit_groups": 26,
+        "audit_coverage": 0.9230769230769231
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5852760599298423,
+        "lower_factor": 0.556952088433358,
+        "upper_factor": 1.795486579129068,
+        "calibration_groups": 29,
+        "audit_groups": 26,
+        "audit_coverage": 0.9230769230769231
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5393530962246271,
+        "lower_factor": 0.5831253563803941,
+        "upper_factor": 1.714897129850864,
+        "calibration_rows": 68,
+        "calibration_groups": 68,
+        "audit_rows": 63,
+        "audit_groups": 63,
+        "audit_coverage": 0.9206349206349206
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5393530962246271,
+        "lower_factor": 0.5831253563803941,
+        "upper_factor": 1.714897129850864,
+        "calibration_groups": 68,
+        "audit_groups": 63,
+        "audit_coverage": 0.9206349206349206
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Darwin"
+      },
+      "row": {
+        "q_abs_log": 0.4219410421284575,
+        "lower_factor": 0.6557727012164005,
+        "upper_factor": 1.524918616077016,
+        "calibration_rows": 22,
+        "calibration_groups": 22,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.4219410421284575,
+        "lower_factor": 0.6557727012164005,
+        "upper_factor": 1.524918616077016,
+        "calibration_groups": 22,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.679413137482753,
+        "lower_factor": 0.506914394147453,
+        "upper_factor": 1.9727196772185496,
+        "calibration_rows": 46,
+        "calibration_groups": 46,
+        "audit_rows": 37,
+        "audit_groups": 37,
+        "audit_coverage": 0.918918918918919
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.679413137482753,
+        "lower_factor": 0.506914394147453,
+        "upper_factor": 1.9727196772185496,
+        "calibration_groups": 46,
+        "audit_groups": 37,
+        "audit_coverage": 0.918918918918919
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6015093692591476,
+        "lower_factor": 0.5479839015171513,
+        "upper_factor": 1.824871127110476,
+        "calibration_rows": 93,
+        "calibration_groups": 93,
+        "audit_rows": 82,
+        "audit_groups": 82,
+        "audit_coverage": 0.8414634146341463
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6015093692591476,
+        "lower_factor": 0.5479839015171513,
+        "upper_factor": 1.824871127110476,
+        "calibration_groups": 93,
+        "audit_groups": 82,
+        "audit_coverage": 0.8414634146341463
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Darwin"
+      },
+      "row": {
+        "q_abs_log": 0.8288864297049514,
+        "lower_factor": 0.4365351283133602,
+        "upper_factor": 2.290766390012409,
+        "calibration_rows": 22,
+        "calibration_groups": 22,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8288864297049514,
+        "lower_factor": 0.4365351283133602,
+        "upper_factor": 2.290766390012409,
+        "calibration_groups": 22,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7828119413967465,
+        "lower_factor": 0.4571188110794764,
+        "upper_factor": 2.1876150702232557,
+        "calibration_rows": 46,
+        "calibration_groups": 46,
+        "audit_rows": 37,
+        "audit_groups": 37,
+        "audit_coverage": 0.972972972972973
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7828119413967465,
+        "lower_factor": 0.4571188110794764,
+        "upper_factor": 2.1876150702232557,
+        "calibration_groups": 46,
+        "audit_groups": 37,
+        "audit_coverage": 0.972972972972973
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8423186511525078,
+        "lower_factor": 0.43071069689878366,
+        "upper_factor": 2.3217440551168815,
+        "calibration_rows": 93,
+        "calibration_groups": 93,
+        "audit_rows": 82,
+        "audit_groups": 82,
+        "audit_coverage": 0.9146341463414634
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8423186511525078,
+        "lower_factor": 0.43071069689878366,
+        "upper_factor": 2.3217440551168815,
+        "calibration_groups": 93,
+        "audit_groups": 82,
+        "audit_coverage": 0.9146341463414634
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Darwin"
+      },
+      "row": {
+        "q_abs_log": 0.34291935104053284,
+        "lower_factor": 0.709695445451465,
+        "upper_factor": 1.4090551185147608,
+        "calibration_rows": 22,
+        "calibration_groups": 22,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.75
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.34291935104053284,
+        "lower_factor": 0.709695445451465,
+        "upper_factor": 1.4090551185147608,
+        "calibration_groups": 22,
+        "audit_groups": 20,
+        "audit_coverage": 0.75
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7080956615174769,
+        "lower_factor": 0.49258134646714274,
+        "upper_factor": 2.0301215366195446,
+        "calibration_rows": 46,
+        "calibration_groups": 46,
+        "audit_rows": 38,
+        "audit_groups": 38,
+        "audit_coverage": 0.9473684210526315
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7080956615174769,
+        "lower_factor": 0.49258134646714274,
+        "upper_factor": 2.0301215366195446,
+        "calibration_groups": 46,
+        "audit_groups": 38,
+        "audit_coverage": 0.9473684210526315
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|3.6.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5532778404297365,
+        "lower_factor": 0.5750617570253774,
+        "upper_factor": 1.7389436661076214,
+        "calibration_rows": 93,
+        "calibration_groups": 93,
+        "audit_rows": 82,
+        "audit_groups": 82,
+        "audit_coverage": 0.8658536585365854
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5532778404297365,
+        "lower_factor": 0.5750617570253774,
+        "upper_factor": 1.7389436661076214,
+        "calibration_groups": 93,
+        "audit_groups": 82,
+        "audit_coverage": 0.8658536585365854
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Darwin"
+      },
+      "row": {
+        "q_abs_log": 0.6097030341387395,
+        "lower_factor": 0.5435122496943825,
+        "upper_factor": 1.839884934630822,
+        "calibration_rows": 23,
+        "calibration_groups": 23,
+        "audit_rows": 16,
+        "audit_groups": 16,
+        "audit_coverage": 0.9375
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6097030341387395,
+        "lower_factor": 0.5435122496943825,
+        "upper_factor": 1.839884934630822,
+        "calibration_groups": 23,
+        "audit_groups": 16,
+        "audit_coverage": 0.9375
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7294077524424858,
+        "lower_factor": 0.4821944840457315,
+        "upper_factor": 2.073852010105449,
+        "calibration_rows": 47,
+        "calibration_groups": 47,
+        "audit_rows": 41,
+        "audit_groups": 41,
+        "audit_coverage": 0.9024390243902439
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7294077524424858,
+        "lower_factor": 0.4821944840457315,
+        "upper_factor": 2.073852010105449,
+        "calibration_groups": 47,
+        "audit_groups": 41,
+        "audit_coverage": 0.9024390243902439
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6406470115942158,
+        "lower_factor": 0.5269513700759838,
+        "upper_factor": 1.8977083214639046,
+        "calibration_rows": 89,
+        "calibration_groups": 89,
+        "audit_rows": 84,
+        "audit_groups": 84,
+        "audit_coverage": 0.9285714285714286
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6406470115942158,
+        "lower_factor": 0.5269513700759838,
+        "upper_factor": 1.8977083214639046,
+        "calibration_groups": 89,
+        "audit_groups": 84,
+        "audit_coverage": 0.9285714285714286
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Darwin"
+      },
+      "row": {
+        "q_abs_log": 0.8665121628343742,
+        "lower_factor": 0.4204153352714358,
+        "upper_factor": 2.3786001986686873,
+        "calibration_rows": 23,
+        "calibration_groups": 23,
+        "audit_rows": 16,
+        "audit_groups": 16,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8665121628343742,
+        "lower_factor": 0.4204153352714358,
+        "upper_factor": 2.3786001986686873,
+        "calibration_groups": 23,
+        "audit_groups": 16,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.9291688376347582,
+        "lower_factor": 0.39488178488943765,
+        "upper_factor": 2.5324034641911592,
+        "calibration_rows": 47,
+        "calibration_groups": 47,
+        "audit_rows": 41,
+        "audit_groups": 41,
+        "audit_coverage": 0.926829268292683
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.9291688376347582,
+        "lower_factor": 0.39488178488943765,
+        "upper_factor": 2.5324034641911592,
+        "calibration_groups": 47,
+        "audit_groups": 41,
+        "audit_coverage": 0.926829268292683
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8645089521328253,
+        "lower_factor": 0.4212583598661806,
+        "upper_factor": 2.3738401305974457,
+        "calibration_rows": 89,
+        "calibration_groups": 89,
+        "audit_rows": 84,
+        "audit_groups": 84,
+        "audit_coverage": 0.9642857142857143
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8645089521328253,
+        "lower_factor": 0.4212583598661806,
+        "upper_factor": 2.3738401305974457,
+        "calibration_groups": 89,
+        "audit_groups": 84,
+        "audit_coverage": 0.9642857142857143
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Darwin"
+      },
+      "row": {
+        "q_abs_log": 0.46801539290103245,
+        "lower_factor": 0.6262438838732374,
+        "upper_factor": 1.5968219822206158,
+        "calibration_rows": 23,
+        "calibration_groups": 23,
+        "audit_rows": 16,
+        "audit_groups": 16,
+        "audit_coverage": 0.9375
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.46801539290103245,
+        "lower_factor": 0.6262438838732374,
+        "upper_factor": 1.5968219822206158,
+        "calibration_groups": 23,
+        "audit_groups": 16,
+        "audit_coverage": 0.9375
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6302439044324695,
+        "lower_factor": 0.5324619153464227,
+        "upper_factor": 1.8780685926605554,
+        "calibration_rows": 47,
+        "calibration_groups": 47,
+        "audit_rows": 41,
+        "audit_groups": 41,
+        "audit_coverage": 0.8536585365853658
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6302439044324695,
+        "lower_factor": 0.5324619153464227,
+        "upper_factor": 1.8780685926605554,
+        "calibration_groups": 47,
+        "audit_groups": 41,
+        "audit_coverage": 0.8536585365853658
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.0.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5808815335969912,
+        "lower_factor": 0.559405014829388,
+        "upper_factor": 1.7876135778028166,
+        "calibration_rows": 89,
+        "calibration_groups": 89,
+        "audit_rows": 84,
+        "audit_groups": 84,
+        "audit_coverage": 0.9285714285714286
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5808815335969912,
+        "lower_factor": 0.559405014829388,
+        "upper_factor": 1.7876135778028166,
+        "calibration_groups": 89,
+        "audit_groups": 84,
+        "audit_coverage": 0.9285714285714286
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7314693289193563,
+        "lower_factor": 0.48120142722315457,
+        "upper_factor": 2.0781318246927296,
+        "calibration_rows": 35,
+        "calibration_groups": 35,
+        "audit_rows": 31,
+        "audit_groups": 31,
+        "audit_coverage": 0.9032258064516129
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7314693289193563,
+        "lower_factor": 0.48120142722315457,
+        "upper_factor": 2.0781318246927296,
+        "calibration_groups": 35,
+        "audit_groups": 31,
+        "audit_coverage": 0.9032258064516129
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5627607186317594,
+        "lower_factor": 0.5696342910960436,
+        "upper_factor": 1.7555122920635309,
+        "calibration_rows": 65,
+        "calibration_groups": 65,
+        "audit_rows": 62,
+        "audit_groups": 62,
+        "audit_coverage": 0.9354838709677419
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5627607186317594,
+        "lower_factor": 0.5696342910960436,
+        "upper_factor": 1.7555122920635309,
+        "calibration_groups": 65,
+        "audit_groups": 62,
+        "audit_coverage": 0.9354838709677419
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.8648699317030148,
+        "lower_factor": 0.42110632164749373,
+        "upper_factor": 2.3746971930692022,
+        "calibration_rows": 35,
+        "calibration_groups": 35,
+        "audit_rows": 31,
+        "audit_groups": 31,
+        "audit_coverage": 0.967741935483871
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8648699317030148,
+        "lower_factor": 0.42110632164749373,
+        "upper_factor": 2.3746971930692022,
+        "calibration_groups": 35,
+        "audit_groups": 31,
+        "audit_coverage": 0.967741935483871
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.8671325171336135,
+        "lower_factor": 0.4201546096902131,
+        "upper_factor": 2.3800762313123647,
+        "calibration_rows": 65,
+        "calibration_groups": 65,
+        "audit_rows": 62,
+        "audit_groups": 62,
+        "audit_coverage": 0.9516129032258065
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.8671325171336135,
+        "lower_factor": 0.4201546096902131,
+        "upper_factor": 2.3800762313123647,
+        "calibration_groups": 65,
+        "audit_groups": 62,
+        "audit_coverage": 0.9516129032258065
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6505464472212967,
+        "lower_factor": 0.5217605842253463,
+        "upper_factor": 1.9165878570239105,
+        "calibration_rows": 35,
+        "calibration_groups": 35,
+        "audit_rows": 31,
+        "audit_groups": 31,
+        "audit_coverage": 0.9032258064516129
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6505464472212967,
+        "lower_factor": 0.5217605842253463,
+        "upper_factor": 1.9165878570239105,
+        "calibration_groups": 35,
+        "audit_groups": 31,
+        "audit_coverage": 0.9032258064516129
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5297697923969471,
+        "lower_factor": 0.5887404866154861,
+        "upper_factor": 1.6985412464984981,
+        "calibration_rows": 65,
+        "calibration_groups": 65,
+        "audit_rows": 62,
+        "audit_groups": 62,
+        "audit_coverage": 0.9354838709677419
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5297697923969471,
+        "lower_factor": 0.5887404866154861,
+        "upper_factor": 1.6985412464984981,
+        "calibration_groups": 65,
+        "audit_groups": 62,
+        "audit_coverage": 0.9354838709677419
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5412811486010938,
+        "lower_factor": 0.5820021433060169,
+        "upper_factor": 1.7182067308542535,
+        "calibration_rows": 38,
+        "calibration_groups": 38,
+        "audit_rows": 30,
+        "audit_groups": 30,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5412811486010938,
+        "lower_factor": 0.5820021433060169,
+        "upper_factor": 1.7182067308542535,
+        "calibration_groups": 38,
+        "audit_groups": 30,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5086898123717694,
+        "lower_factor": 0.6012828563184378,
+        "upper_factor": 1.6631107797133047,
+        "calibration_rows": 70,
+        "calibration_groups": 70,
+        "audit_rows": 62,
+        "audit_groups": 62,
+        "audit_coverage": 0.9193548387096774
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5086898123717694,
+        "lower_factor": 0.6012828563184378,
+        "upper_factor": 1.6631107797133047,
+        "calibration_groups": 70,
+        "audit_groups": 62,
+        "audit_coverage": 0.9193548387096774
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5382921415219108,
+        "lower_factor": 0.5837443542758197,
+        "upper_factor": 1.7130786665004714,
+        "calibration_rows": 30,
+        "calibration_groups": 30,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5382921415219108,
+        "lower_factor": 0.5837443542758197,
+        "upper_factor": 1.7130786665004714,
+        "calibration_groups": 30,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5032579885751618,
+        "lower_factor": 0.6045578052664973,
+        "upper_factor": 1.654101545441443,
+        "calibration_rows": 73,
+        "calibration_groups": 73,
+        "audit_rows": 63,
+        "audit_groups": 63,
+        "audit_coverage": 0.873015873015873
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5032579885751618,
+        "lower_factor": 0.6045578052664973,
+        "upper_factor": 1.654101545441443,
+        "calibration_groups": 73,
+        "audit_groups": 63,
+        "audit_coverage": 0.873015873015873
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6171058319926042,
+        "lower_factor": 0.539503594318153,
+        "upper_factor": 1.8535557696586644,
+        "calibration_rows": 38,
+        "calibration_groups": 38,
+        "audit_rows": 30,
+        "audit_groups": 30,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6171058319926042,
+        "lower_factor": 0.539503594318153,
+        "upper_factor": 1.8535557696586644,
+        "calibration_groups": 38,
+        "audit_groups": 30,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6491110240015545,
+        "lower_factor": 0.5225100692685174,
+        "upper_factor": 1.9138387158738197,
+        "calibration_rows": 70,
+        "calibration_groups": 70,
+        "audit_rows": 62,
+        "audit_groups": 62,
+        "audit_coverage": 0.9032258064516129
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6491110240015545,
+        "lower_factor": 0.5225100692685174,
+        "upper_factor": 1.9138387158738197,
+        "calibration_groups": 70,
+        "audit_groups": 62,
+        "audit_coverage": 0.9032258064516129
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5326587158165834,
+        "lower_factor": 0.5870421148497993,
+        "upper_factor": 1.7034552968245904,
+        "calibration_rows": 30,
+        "calibration_groups": 30,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.95
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5326587158165834,
+        "lower_factor": 0.5870421148497993,
+        "upper_factor": 1.7034552968245904,
+        "calibration_groups": 30,
+        "audit_groups": 20,
+        "audit_coverage": 0.95
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7015474211282369,
+        "lower_factor": 0.4958174714335728,
+        "upper_factor": 2.0168712431788016,
+        "calibration_rows": 73,
+        "calibration_groups": 73,
+        "audit_rows": 63,
+        "audit_groups": 63,
+        "audit_coverage": 0.9206349206349206
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7015474211282369,
+        "lower_factor": 0.4958174714335728,
+        "upper_factor": 2.0168712431788016,
+        "calibration_groups": 73,
+        "audit_groups": 63,
+        "audit_coverage": 0.9206349206349206
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6078207402995703,
+        "lower_factor": 0.544536262898025,
+        "upper_factor": 1.836424987893358,
+        "calibration_rows": 38,
+        "calibration_groups": 38,
+        "audit_rows": 30,
+        "audit_groups": 30,
+        "audit_coverage": 0.9333333333333333
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6078207402995703,
+        "lower_factor": 0.544536262898025,
+        "upper_factor": 1.836424987893358,
+        "calibration_groups": 38,
+        "audit_groups": 30,
+        "audit_coverage": 0.9333333333333333
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5065e38ce3c6af915a128c2a64c0362f5c2489dc9ffe69ab6306c938ea613cb5",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.4172621513497372,
+        "lower_factor": 0.6588481793635297,
+        "upper_factor": 1.5178003541969787,
+        "calibration_rows": 70,
+        "calibration_groups": 70,
+        "audit_rows": 62,
+        "audit_groups": 62,
+        "audit_coverage": 0.8064516129032258
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.4172621513497372,
+        "lower_factor": 0.6588481793635297,
+        "upper_factor": 1.5178003541969787,
+        "calibration_groups": 70,
+        "audit_groups": 62,
+        "audit_coverage": 0.8064516129032258
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5418669988085787,
+        "lower_factor": 0.5816612770876262,
+        "upper_factor": 1.7192136375434734,
+        "calibration_rows": 30,
+        "calibration_groups": 30,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5418669988085787,
+        "lower_factor": 0.5816612770876262,
+        "upper_factor": 1.7192136375434734,
+        "calibration_groups": 30,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.2.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.453603007135261,
+        "lower_factor": 0.6353349066117472,
+        "upper_factor": 1.5739730173697184,
+        "calibration_rows": 73,
+        "calibration_groups": 73,
+        "audit_rows": 64,
+        "audit_groups": 64,
+        "audit_coverage": 0.890625
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.453603007135261,
+        "lower_factor": 0.6353349066117472,
+        "upper_factor": 1.5739730173697184,
+        "calibration_groups": 73,
+        "audit_groups": 64,
+        "audit_coverage": 0.890625
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5117328408515718,
+        "lower_factor": 0.5994559165868525,
+        "upper_factor": 1.6681793812191266,
+        "calibration_rows": 45,
+        "calibration_groups": 45,
+        "audit_rows": 50,
+        "audit_groups": 50,
+        "audit_coverage": 0.92
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5117328408515718,
+        "lower_factor": 0.5994559165868525,
+        "upper_factor": 1.6681793812191266,
+        "calibration_groups": 45,
+        "audit_groups": 50,
+        "audit_coverage": 0.92
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.3.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.49176598324210596,
+        "lower_factor": 0.6115454609745071,
+        "upper_factor": 1.6352014098943433,
+        "calibration_rows": 82,
+        "calibration_groups": 82,
+        "audit_rows": 66,
+        "audit_groups": 66,
+        "audit_coverage": 0.8484848484848485
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.49176598324210596,
+        "lower_factor": 0.6115454609745071,
+        "upper_factor": 1.6352014098943433,
+        "calibration_groups": 82,
+        "audit_groups": 66,
+        "audit_coverage": 0.8484848484848485
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5321316052100884,
+        "lower_factor": 0.5873516325428588,
+        "upper_factor": 1.7025576240771416,
+        "calibration_rows": 45,
+        "calibration_groups": 45,
+        "audit_rows": 50,
+        "audit_groups": 50,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5321316052100884,
+        "lower_factor": 0.5873516325428588,
+        "upper_factor": 1.7025576240771416,
+        "calibration_groups": 45,
+        "audit_groups": 50,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.3.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6067356676600677,
+        "lower_factor": 0.5451274449778586,
+        "upper_factor": 1.8344334140810263,
+        "calibration_rows": 82,
+        "calibration_groups": 82,
+        "audit_rows": 66,
+        "audit_groups": 66,
+        "audit_coverage": 0.9090909090909091
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6067356676600677,
+        "lower_factor": 0.5451274449778586,
+        "upper_factor": 1.8344334140810263,
+        "calibration_groups": 82,
+        "audit_groups": 66,
+        "audit_coverage": 0.9090909090909091
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.561771656886151,
+        "lower_factor": 0.5701979732946515,
+        "upper_factor": 1.753776840387412,
+        "calibration_rows": 45,
+        "calibration_groups": 45,
+        "audit_rows": 50,
+        "audit_groups": 50,
+        "audit_coverage": 0.94
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.561771656886151,
+        "lower_factor": 0.5701979732946515,
+        "upper_factor": 1.753776840387412,
+        "calibration_groups": 45,
+        "audit_groups": 50,
+        "audit_coverage": 0.94
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.3.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.506268840430323,
+        "lower_factor": 0.6027403087563297,
+        "upper_factor": 1.6590893050829139,
+        "calibration_rows": 82,
+        "calibration_groups": 82,
+        "audit_rows": 66,
+        "audit_groups": 66,
+        "audit_coverage": 0.8939393939393939
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.506268840430323,
+        "lower_factor": 0.6027403087563297,
+        "upper_factor": 1.6590893050829139,
+        "calibration_groups": 82,
+        "audit_groups": 66,
+        "audit_coverage": 0.8939393939393939
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5795123660691193,
+        "lower_factor": 0.5601714585858403,
+        "upper_factor": 1.7851677101230976,
+        "calibration_rows": 52,
+        "calibration_groups": 52,
+        "audit_rows": 44,
+        "audit_groups": 44,
+        "audit_coverage": 0.9545454545454546
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5795123660691193,
+        "lower_factor": 0.5601714585858403,
+        "upper_factor": 1.7851677101230976,
+        "calibration_groups": 52,
+        "audit_groups": 44,
+        "audit_coverage": 0.9545454545454546
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.4.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6909278150460358,
+        "lower_factor": 0.501110915064254,
+        "upper_factor": 1.9955661909135964,
+        "calibration_rows": 81,
+        "calibration_groups": 81,
+        "audit_rows": 68,
+        "audit_groups": 68,
+        "audit_coverage": 0.9852941176470589
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6909278150460358,
+        "lower_factor": 0.501110915064254,
+        "upper_factor": 1.9955661909135964,
+        "calibration_groups": 81,
+        "audit_groups": 68,
+        "audit_coverage": 0.9852941176470589
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5863104472173752,
+        "lower_factor": 0.5563762821280194,
+        "upper_factor": 1.7973447684995045,
+        "calibration_rows": 52,
+        "calibration_groups": 52,
+        "audit_rows": 44,
+        "audit_groups": 44,
+        "audit_coverage": 0.9090909090909091
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5863104472173752,
+        "lower_factor": 0.5563762821280194,
+        "upper_factor": 1.7973447684995045,
+        "calibration_groups": 52,
+        "audit_groups": 44,
+        "audit_coverage": 0.9090909090909091
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.4.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.6391777763093041,
+        "lower_factor": 0.5277261546533775,
+        "upper_factor": 1.8949221886810266,
+        "calibration_rows": 81,
+        "calibration_groups": 81,
+        "audit_rows": 68,
+        "audit_groups": 68,
+        "audit_coverage": 0.9411764705882353
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6391777763093041,
+        "lower_factor": 0.5277261546533775,
+        "upper_factor": 1.8949221886810266,
+        "calibration_groups": 81,
+        "audit_groups": 68,
+        "audit_coverage": 0.9411764705882353
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5832306047062037,
+        "lower_factor": 0.5580924748990831,
+        "upper_factor": 1.791817745223719,
+        "calibration_rows": 52,
+        "calibration_groups": 52,
+        "audit_rows": 44,
+        "audit_groups": 44,
+        "audit_coverage": 0.9545454545454546
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5832306047062037,
+        "lower_factor": 0.5580924748990831,
+        "upper_factor": 1.791817745223719,
+        "calibration_groups": 52,
+        "audit_groups": 44,
+        "audit_coverage": 0.9545454545454546
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.4.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5457875788881892,
+        "lower_factor": 0.5793852919778737,
+        "upper_factor": 1.7259671825397136,
+        "calibration_rows": 81,
+        "calibration_groups": 81,
+        "audit_rows": 68,
+        "audit_groups": 68,
+        "audit_coverage": 0.9411764705882353
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5457875788881892,
+        "lower_factor": 0.5793852919778737,
+        "upper_factor": 1.7259671825397136,
+        "calibration_groups": 81,
+        "audit_groups": 68,
+        "audit_coverage": 0.9411764705882353
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5071118115857467,
+        "lower_factor": 0.6022324301554174,
+        "upper_factor": 1.6604884591517783,
+        "calibration_rows": 63,
+        "calibration_groups": 63,
+        "audit_rows": 59,
+        "audit_groups": 59,
+        "audit_coverage": 0.864406779661017
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5071118115857467,
+        "lower_factor": 0.6022324301554174,
+        "upper_factor": 1.6604884591517783,
+        "calibration_groups": 63,
+        "audit_groups": 59,
+        "audit_coverage": 0.864406779661017
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.5.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5577283885778741,
+        "lower_factor": 0.5725081037810389,
+        "upper_factor": 1.746700166156005,
+        "calibration_rows": 99,
+        "calibration_groups": 99,
+        "audit_rows": 88,
+        "audit_groups": 88,
+        "audit_coverage": 0.875
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5577283885778741,
+        "lower_factor": 0.5725081037810389,
+        "upper_factor": 1.746700166156005,
+        "calibration_groups": 99,
+        "audit_groups": 88,
+        "audit_coverage": 0.875
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5200265290504518,
+        "lower_factor": 0.5945047761137897,
+        "upper_factor": 1.6820722728871693,
+        "calibration_rows": 63,
+        "calibration_groups": 63,
+        "audit_rows": 59,
+        "audit_groups": 59,
+        "audit_coverage": 0.8305084745762712
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5200265290504518,
+        "lower_factor": 0.5945047761137897,
+        "upper_factor": 1.6820722728871693,
+        "calibration_groups": 63,
+        "audit_groups": 59,
+        "audit_coverage": 0.8305084745762712
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.5.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7749550394868074,
+        "lower_factor": 0.4607244949430406,
+        "upper_factor": 2.170494538441309,
+        "calibration_rows": 99,
+        "calibration_groups": 99,
+        "audit_rows": 88,
+        "audit_groups": 88,
+        "audit_coverage": 0.9431818181818182
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7749550394868074,
+        "lower_factor": 0.4607244949430406,
+        "upper_factor": 2.170494538441309,
+        "calibration_groups": 99,
+        "audit_groups": 88,
+        "audit_coverage": 0.9431818181818182
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.49797264134427266,
+        "lower_factor": 0.6077615622143836,
+        "upper_factor": 1.6453821073456716,
+        "calibration_rows": 63,
+        "calibration_groups": 63,
+        "audit_rows": 59,
+        "audit_groups": 59,
+        "audit_coverage": 0.9152542372881356
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.49797264134427266,
+        "lower_factor": 0.6077615622143836,
+        "upper_factor": 1.6453821073456716,
+        "calibration_groups": 63,
+        "audit_groups": 59,
+        "audit_coverage": 0.9152542372881356
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|4.5.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|5a706e14279da13b2bed2dbb9e0a47c2588b9ea4f37cf8f9c7d79c8b7c634c1f",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5263551119782286,
+        "lower_factor": 0.5907542835064982,
+        "upper_factor": 1.6927511622334266,
+        "calibration_rows": 99,
+        "calibration_groups": 99,
+        "audit_rows": 88,
+        "audit_groups": 88,
+        "audit_coverage": 0.8409090909090909
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5263551119782286,
+        "lower_factor": 0.5907542835064982,
+        "upper_factor": 1.6927511622334266,
+        "calibration_groups": 99,
+        "audit_groups": 88,
+        "audit_coverage": 0.8409090909090909
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.500453563810531,
+        "lower_factor": 0.6062556217337622,
+        "upper_factor": 1.6494692406153901,
+        "calibration_rows": 23,
+        "calibration_groups": 23,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.85
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.500453563810531,
+        "lower_factor": 0.6062556217337622,
+        "upper_factor": 1.6494692406153901,
+        "calibration_groups": 23,
+        "audit_groups": 20,
+        "audit_coverage": 0.85
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.0|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7724231583301773,
+        "lower_factor": 0.4618924725765299,
+        "upper_factor": 2.1650060552444104,
+        "calibration_rows": 34,
+        "calibration_groups": 34,
+        "audit_rows": 35,
+        "audit_groups": 35,
+        "audit_coverage": 0.9714285714285714
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7724231583301773,
+        "lower_factor": 0.4618924725765299,
+        "upper_factor": 2.1650060552444104,
+        "calibration_groups": 34,
+        "audit_groups": 35,
+        "audit_coverage": 0.9714285714285714
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.46392738104115017,
+        "lower_factor": 0.6288092162797231,
+        "upper_factor": 1.5903074797732517,
+        "calibration_rows": 23,
+        "calibration_groups": 23,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.46392738104115017,
+        "lower_factor": 0.6288092162797231,
+        "upper_factor": 1.5903074797732517,
+        "calibration_groups": 23,
+        "audit_groups": 20,
+        "audit_coverage": 0.9
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.0|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.7620376408837592,
+        "lower_factor": 0.46671446099009184,
+        "upper_factor": 2.1426377016015143,
+        "calibration_rows": 34,
+        "calibration_groups": 34,
+        "audit_rows": 35,
+        "audit_groups": 35,
+        "audit_coverage": 0.9428571428571428
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7620376408837592,
+        "lower_factor": 0.46671446099009184,
+        "upper_factor": 2.1426377016015143,
+        "calibration_groups": 34,
+        "audit_groups": 35,
+        "audit_coverage": 0.9428571428571428
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5378003863598213,
+        "lower_factor": 0.5840314841683927,
+        "upper_factor": 1.7122364583202365,
+        "calibration_rows": 23,
+        "calibration_groups": 23,
+        "audit_rows": 20,
+        "audit_groups": 20,
+        "audit_coverage": 0.95
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5378003863598213,
+        "lower_factor": 0.5840314841683927,
+        "upper_factor": 1.7122364583202365,
+        "calibration_groups": 23,
+        "audit_groups": 20,
+        "audit_coverage": 0.95
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.0|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.643224296576494,
+        "lower_factor": 0.5255950148312849,
+        "upper_factor": 1.9026055647065037,
+        "calibration_rows": 34,
+        "calibration_groups": 34,
+        "audit_rows": 35,
+        "audit_groups": 35,
+        "audit_coverage": 0.9142857142857143
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.643224296576494,
+        "lower_factor": 0.5255950148312849,
+        "upper_factor": 1.9026055647065037,
+        "calibration_groups": 34,
+        "audit_groups": 35,
+        "audit_coverage": 0.9142857142857143
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.6733491165711847,
+        "lower_factor": 0.5099976727185264,
+        "upper_factor": 1.9607932614075116,
+        "calibration_rows": 29,
+        "calibration_groups": 29,
+        "audit_rows": 41,
+        "audit_groups": 41,
+        "audit_coverage": 0.975609756097561
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6733491165711847,
+        "lower_factor": 0.5099976727185264,
+        "upper_factor": 1.9607932614075116,
+        "calibration_groups": 29,
+        "audit_groups": 41,
+        "audit_coverage": 0.975609756097561
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.1|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.4930781080224951,
+        "lower_factor": 0.6107435632308287,
+        "upper_factor": 1.6373484064408437,
+        "calibration_rows": 64,
+        "calibration_groups": 64,
+        "audit_rows": 61,
+        "audit_groups": 61,
+        "audit_coverage": 0.8524590163934426
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.4930781080224951,
+        "lower_factor": 0.6107435632308287,
+        "upper_factor": 1.6373484064408437,
+        "calibration_groups": 64,
+        "audit_groups": 61,
+        "audit_coverage": 0.8524590163934426
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 1.465581616671804,
+        "lower_factor": 0.2309436317417187,
+        "upper_factor": 4.330060943695446,
+        "calibration_rows": 29,
+        "calibration_groups": 29,
+        "audit_rows": 41,
+        "audit_groups": 41,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 1.465581616671804,
+        "lower_factor": 0.2309436317417187,
+        "upper_factor": 4.330060943695446,
+        "calibration_groups": 29,
+        "audit_groups": 41,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.1|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.49850381313953873,
+        "lower_factor": 0.6074388221370899,
+        "upper_factor": 1.646256320071546,
+        "calibration_rows": 64,
+        "calibration_groups": 64,
+        "audit_rows": 61,
+        "audit_groups": 61,
+        "audit_coverage": 0.8360655737704918
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.49850381313953873,
+        "lower_factor": 0.6074388221370899,
+        "upper_factor": 1.646256320071546,
+        "calibration_groups": 64,
+        "audit_groups": 61,
+        "audit_coverage": 0.8360655737704918
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.7457786554036767,
+        "lower_factor": 0.4743647893913159,
+        "upper_factor": 2.1080822657245624,
+        "calibration_rows": 29,
+        "calibration_groups": 29,
+        "audit_rows": 41,
+        "audit_groups": 41,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.7457786554036767,
+        "lower_factor": 0.4743647893913159,
+        "upper_factor": 2.1080822657245624,
+        "calibration_groups": 29,
+        "audit_groups": 41,
+        "audit_coverage": 1.0
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.1.1|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.49515765500777675,
+        "lower_factor": 0.6094748129652543,
+        "upper_factor": 1.6407568922081268,
+        "calibration_rows": 64,
+        "calibration_groups": 64,
+        "audit_rows": 61,
+        "audit_groups": 61,
+        "audit_coverage": 0.9016393442622951
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.49515765500777675,
+        "lower_factor": 0.6094748129652543,
+        "upper_factor": 1.6407568922081268,
+        "calibration_groups": 64,
+        "audit_groups": 61,
+        "audit_coverage": 0.9016393442622951
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.48318460680781206,
+        "lower_factor": 0.616815944439947,
+        "upper_factor": 1.6212291673296064,
+        "calibration_rows": 47,
+        "calibration_groups": 47,
+        "audit_rows": 33,
+        "audit_groups": 33,
+        "audit_coverage": 0.8181818181818182
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.48318460680781206,
+        "lower_factor": 0.616815944439947,
+        "upper_factor": 1.6212291673296064,
+        "calibration_groups": 47,
+        "audit_groups": 33,
+        "audit_coverage": 0.8181818181818182
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.2.0 LTS|classroom|936f0a528f03eba291c67ea87743a0ebde58938fb87471b262721b89b46b875d|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5338478610371045,
+        "lower_factor": 0.5863444514184604,
+        "upper_factor": 1.705482157426136,
+        "calibration_rows": 46,
+        "calibration_groups": 46,
+        "audit_rows": 61,
+        "audit_groups": 61,
+        "audit_coverage": 0.9016393442622951
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5338478610371045,
+        "lower_factor": 0.5863444514184604,
+        "upper_factor": 1.705482157426136,
+        "calibration_groups": 46,
+        "audit_groups": 61,
+        "audit_coverage": 0.9016393442622951
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5339674388250932,
+        "lower_factor": 0.5862743418378181,
+        "upper_factor": 1.705686107403676,
+        "calibration_rows": 47,
+        "calibration_groups": 47,
+        "audit_rows": 33,
+        "audit_groups": 33,
+        "audit_coverage": 0.8181818181818182
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5339674388250932,
+        "lower_factor": 0.5862743418378181,
+        "upper_factor": 1.705686107403676,
+        "calibration_groups": 47,
+        "audit_groups": 33,
+        "audit_coverage": 0.8181818181818182
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.2.0 LTS|junkshop|f5515a21a1337b908212d8d76733530df83014464a24c585ab7b96000da0cdce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.518667367556426,
+        "lower_factor": 0.5953133534826353,
+        "upper_factor": 1.6797876179828863,
+        "calibration_rows": 46,
+        "calibration_groups": 46,
+        "audit_rows": 61,
+        "audit_groups": 61,
+        "audit_coverage": 0.9180327868852459
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.518667367556426,
+        "lower_factor": 0.5953133534826353,
+        "upper_factor": 1.6797876179828863,
+        "calibration_groups": 46,
+        "audit_groups": 61,
+        "audit_coverage": 0.9180327868852459
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Linux"
+      },
+      "row": {
+        "q_abs_log": 0.5196644962437715,
+        "lower_factor": 0.5947200453113757,
+        "upper_factor": 1.6814634177605923,
+        "calibration_rows": 47,
+        "calibration_groups": 47,
+        "audit_rows": 33,
+        "audit_groups": 33,
+        "audit_coverage": 0.8484848484848485
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5196644962437715,
+        "lower_factor": 0.5947200453113757,
+        "upper_factor": 1.6814634177605923,
+        "calibration_groups": 47,
+        "audit_groups": 33,
+        "audit_coverage": 0.8484848484848485
+      }
+    },
+    {
+      "conditions": {
+        "context": "CPU|5.2.0 LTS|monster|8ff812a02f720433de1403dab447be9541eecca71cc919224a7790d017c1b2ce|2881a9f160a24ccd4282e43b861bd727e33562a4a230401343b590d10e890272",
+        "os": "Windows"
+      },
+      "row": {
+        "q_abs_log": 0.5124475542009517,
+        "lower_factor": 0.5990276305100226,
+        "upper_factor": 1.6693720774592358,
+        "calibration_rows": 46,
+        "calibration_groups": 46,
+        "audit_rows": 61,
+        "audit_groups": 61,
+        "audit_coverage": 0.9180327868852459
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.5124475542009517,
+        "lower_factor": 0.5990276305100226,
+        "upper_factor": 1.6693720774592358,
+        "calibration_groups": 46,
+        "audit_groups": 61,
+        "audit_coverage": 0.9180327868852459
+      }
+    }
+  ],
+  "limitations": [
+    "Historical Test results were previously inspected during project development; validate on a new untouched hardware release before claiming prospective coverage.",
+    "Coverage assumes future hardware is sufficiently exchangeable with Calibration hardware; architecture or market shifts can invalidate it.",
+    "The row interval is a practical per-context range. Repeated contexts per hardware are dependent; hardware_all_contexts is the conservative group-level range."
+  ]
+}

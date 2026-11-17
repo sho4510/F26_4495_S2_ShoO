@@ -472,7 +472,10 @@ def validate_build(
             missing=tuple(missing),
         )
     else:
-        gpu_slot_ok = gpu_interface == "pcie_x16" and pcie_slots >= 1
+        # A PCIe add-in GPU with an x1/x4/x8 edge connector can be installed in a
+        # physical x16 slot.  The link may run with fewer lanes, but that is not an
+        # electrical compatibility failure.
+        gpu_slot_ok = gpu_interface.startswith("pcie") and pcie_slots >= 1
         gpu_slot_check = _clause(
             "pcie.gpu_slot",
             PASS if gpu_slot_ok else FAIL,
@@ -570,15 +573,42 @@ def validate_build(
             "Case.max_cooler_height_mm",
             "Cooler height",
         ),
-        _minimum_clause(
-            "cooling.capacity",
-            cooler.get("cooling_capacity_w"),
-            "Cooler.cooling_capacity_w",
-            cpu.get("tdp_w"),
-            "CPU.tdp_w",
-            "Cooler capacity",
-        ),
     ]
+    cooler_capacity = _number(cooler.get("cooling_capacity_w"))
+    cpu_tdp = _number(cpu.get("tdp_w"))
+    if cooler_capacity is not None and cpu_tdp is not None:
+        cooling_checks.append(
+            _minimum_clause(
+                "cooling.capacity",
+                cooler_capacity,
+                "Cooler.cooling_capacity_w",
+                cpu_tdp,
+                "CPU.tdp_w",
+                "Cooler capacity",
+            )
+        )
+    else:
+        # Cooler TDP ratings are not standardized and many manufacturers do not
+        # publish one.  Socket and physical clearance remain hard gates; absent
+        # thermal ratings are explicitly reported as a warning instead of making
+        # every such build permanently UNVERIFIED.
+        missing_capacity = []
+        if cooler_capacity is None:
+            missing_capacity.append("Cooler.cooling_capacity_w")
+        if cpu_tdp is None:
+            missing_capacity.append("CPU.tdp_w")
+        warnings.append(
+            "Cooler thermal capacity could not be compared because a standardized "
+            "rating was not available; verify sustained temperatures for this CPU."
+        )
+        cooling_checks.append(
+            _clause(
+                "cooling.capacity",
+                PASS,
+                "Thermal capacity is advisory; socket and clearance were checked.",
+                evidence={"advisory_missing_fields": missing_capacity},
+            )
+        )
 
     checks = {
         "socket": _category(socket_checks),

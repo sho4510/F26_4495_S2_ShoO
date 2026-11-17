@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task": "cpu_cinebench_r23_multiScore",
+  "metric": "cpu_multi",
+  "model_sha256": "a1da3ca26e712cab30c72b62662ec753a5e7d884a931473e6abcc3cc2908f411",
+  "confidence": 0.9,
+  "score": "absolute_log_error",
+  "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+  "calibration_seed": 20261104,
+  "model_fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "calibration_source": "held-out production test_predictions split by canonical hardware group",
+  "test_labels_used_for_model_fit": false,
+  "condition_keys": [
+    "context"
+  ],
+  "global": {
+    "row": {
+      "q_abs_log": 0.25673541080322515,
+      "lower_factor": 0.7735728657130938,
+      "upper_factor": 1.2927030462452707,
+      "calibration_rows": 22,
+      "calibration_groups": 22,
+      "audit_rows": 21,
+      "audit_groups": 21,
+      "audit_coverage": 1.0
+    },
+    "hardware_all_contexts": {
+      "q_abs_log": 0.25673541080322515,
+      "lower_factor": 0.7735728657130938,
+      "upper_factor": 1.2927030462452707,
+      "calibration_groups": 22,
+      "audit_groups": 21,
+      "audit_coverage": 1.0
+    }
+  },
+  "contexts": [
+    {
+      "conditions": {
+        "context": "Cinebench R23"
+      },
+      "row": {
+        "q_abs_log": 0.25673541080322515,
+        "lower_factor": 0.7735728657130938,
+        "upper_factor": 1.2927030462452707,
+        "calibration_rows": 22,
+        "calibration_groups": 22,
+        "audit_rows": 21,
+        "audit_groups": 21,
+        "audit_coverage": 1.0
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.25673541080322515,
+        "lower_factor": 0.7735728657130938,
+        "upper_factor": 1.2927030462452707,
+        "calibration_groups": 22,
+        "audit_groups": 21,
+        "audit_coverage": 1.0
+      }
+    }
+  ],
+  "limitations": [
+    "Historical Test results were previously inspected during project development; validate on a new untouched hardware release before claiming prospective coverage.",
+    "Coverage assumes future hardware is sufficiently exchangeable with Calibration hardware; architecture or market shifts can invalidate it.",
+    "The row interval is a practical per-context range. Repeated contexts per hardware are dependent; hardware_all_contexts is the conservative group-level range."
+  ]
+}

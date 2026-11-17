@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "task": "gpu_geekbench_2022",
+  "metric": "gpu_compute",
+  "model_sha256": "d58a144eac080c467e1e2cabe708043831b84c8307a184ae4f993b032ccf8511",
+  "confidence": 0.9,
+  "score": "absolute_log_error",
+  "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+  "calibration_seed": 20261104,
+  "model_fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "calibration_source": "held-out production test_predictions split by canonical hardware group",
+  "test_labels_used_for_model_fit": false,
+  "condition_keys": [
+    "context"
+  ],
+  "global": {
+    "row": {
+      "q_abs_log": 0.3474550136981396,
+      "lower_factor": 0.7064837953079699,
+      "upper_factor": 1.4154606328430799,
+      "calibration_rows": 94,
+      "calibration_groups": 45,
+      "audit_rows": 104,
+      "audit_groups": 45,
+      "audit_coverage": 0.8365384615384616
+    },
+    "hardware_all_contexts": {
+      "q_abs_log": 0.7191395401146963,
+      "lower_factor": 0.4871712669955474,
+      "upper_factor": 2.052666213603151,
+      "calibration_groups": 45,
+      "audit_groups": 45,
+      "audit_coverage": 0.9777777777777777
+    }
+  },
+  "contexts": [
+    {
+      "conditions": {
+        "context": "OpenCL"
+      },
+      "row": {
+        "q_abs_log": 0.6544564220116333,
+        "lower_factor": 0.519724496614008,
+        "upper_factor": 1.9240963366456167,
+        "calibration_rows": 45,
+        "calibration_groups": 45,
+        "audit_rows": 44,
+        "audit_groups": 44,
+        "audit_coverage": 0.9545454545454546
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.6544564220116333,
+        "lower_factor": 0.519724496614008,
+        "upper_factor": 1.9240963366456167,
+        "calibration_groups": 45,
+        "audit_groups": 44,
+        "audit_coverage": 0.9545454545454546
+      }
+    },
+    {
+      "conditions": {
+        "context": "Vulkan"
+      },
+      "row": {
+        "q_abs_log": 0.27848528722810606,
+        "lower_factor": 0.7569294041976455,
+        "upper_factor": 1.3211271678103353,
+        "calibration_rows": 27,
+        "calibration_groups": 27,
+        "audit_rows": 26,
+        "audit_groups": 26,
+        "audit_coverage": 0.7692307692307693
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.27848528722810606,
+        "lower_factor": 0.7569294041976455,
+        "upper_factor": 1.3211271678103353,
+        "calibration_groups": 27,
+        "audit_groups": 26,
+        "audit_coverage": 0.7692307692307693
+      }
+    }
+  ],
+  "limitations": [
+    "Historical Test results were previously inspected during project development; validate on a new untouched hardware release before claiming prospective coverage.",
+    "Coverage assumes future hardware is sufficiently exchangeable with Calibration hardware; architecture or market shifts can invalidate it.",
+    "The row interval is a practical per-context range. Repeated contexts per hardware are dependent; hardware_all_contexts is the conservative group-level range."
+  ]
+}

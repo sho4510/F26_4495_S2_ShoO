@@ -1,0 +1,368 @@
+"""Persistent, evidence-backed compatibility specifications.
+
+Records are resolved only by explicit product identifiers.  Product titles are
+not accepted as compatibility evidence because visually similar variants can
+have different dimensions, connectors, sockets, or BIOS support.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+COMPONENTS = {
+    "CPU",
+    "GPU",
+    "Motherboard",
+    "RAM",
+    "SSD",
+    "PSU",
+    "Case",
+    "Cooler",
+}
+
+SOURCE_PRIORITY = {
+    "manual_verified": 100,
+    "manufacturer": 90,
+    "open_icecat": 70,
+    "serpapi_immersive_product": 50,
+    "retailer": 30,
+}
+
+
+def _text(value: object) -> str | None:
+    if not isinstance(value, (str, int)) or isinstance(value, bool):
+        return None
+    result = re.sub(r"\s+", " ", str(value)).strip()
+    return result[:500] if result else None
+
+
+def _key(value: object) -> str | None:
+    value = _text(value)
+    if value is None:
+        return None
+    result = re.sub(r"[^a-z0-9]+", "", value.casefold())
+    return result or None
+
+
+def _gtin(value: object) -> str | None:
+    value = _text(value)
+    if value is None:
+        return None
+    digits = re.sub(r"\D", "", value)
+    return digits if len(digits) in {8, 12, 13, 14} else None
+
+
+def normalize_identifiers(value: dict[str, object] | None) -> dict[str, str]:
+    value = value or {}
+    result = {}
+    for name in ("brand", "mpn", "model", "provider_product_id"):
+        item = _text(value.get(name))
+        if item:
+            result[name] = item
+    gtin = _gtin(value.get("gtin"))
+    if gtin:
+        result["gtin"] = gtin
+    return result
+
+
+def has_exact_identity(identifiers: dict[str, object] | None) -> bool:
+    identifiers = normalize_identifiers(identifiers)
+    return bool(
+        identifiers.get("gtin")
+        or identifiers.get("provider_product_id")
+        or identifiers.get("brand")
+        and (identifiers.get("mpn") or identifiers.get("model"))
+    )
+
+
+class SpecificationStore:
+    """Small SQLite catalog shared by collection jobs and API processes."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialize()
+
+    def _connect(self) -> sqlite3.Connection:
+        connection = sqlite3.connect(self.path, timeout=20)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute("PRAGMA busy_timeout = 20000")
+        return connection
+
+    def _initialize(self) -> None:
+        with self._connect() as connection:
+            connection.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS component_specifications (
+                    spec_id TEXT PRIMARY KEY,
+                    component TEXT NOT NULL,
+                    brand TEXT,
+                    brand_key TEXT,
+                    mpn TEXT,
+                    mpn_key TEXT,
+                    gtin TEXT,
+                    provider_product_id TEXT,
+                    model TEXT,
+                    model_key TEXT,
+                    features_json TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    source_type TEXT NOT NULL,
+                    source_url TEXT,
+                    status TEXT NOT NULL,
+                    retrieved_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS specs_gtin
+                    ON component_specifications(component, gtin)
+                    WHERE gtin IS NOT NULL;
+                CREATE UNIQUE INDEX IF NOT EXISTS specs_brand_mpn
+                    ON component_specifications(component, brand_key, mpn_key)
+                    WHERE brand_key IS NOT NULL AND mpn_key IS NOT NULL;
+                CREATE INDEX IF NOT EXISTS specs_brand_model
+                    ON component_specifications(component, brand_key, model_key);
+                """
+            )
+            columns = {
+                row["name"]
+                for row in connection.execute(
+                    "PRAGMA table_info(component_specifications)"
+                )
+            }
+            if "provider_product_id" not in columns:
+                connection.execute(
+                    "ALTER TABLE component_specifications ADD COLUMN provider_product_id TEXT"
+                )
+            connection.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS specs_provider_product
+                ON component_specifications(component, provider_product_id)
+                WHERE provider_product_id IS NOT NULL
+                """
+            )
+
+    @staticmethod
+    def _public(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "spec_id": row["spec_id"],
+            "component": row["component"],
+            "identifiers": {
+                name: row[name]
+                for name in (
+                    "brand",
+                    "mpn",
+                    "gtin",
+                    "model",
+                    "provider_product_id",
+                )
+                if row[name]
+            },
+            "features": json.loads(row["features_json"]),
+            "evidence": json.loads(row["evidence_json"]),
+            "source_type": row["source_type"],
+            "source_url": row["source_url"],
+            "status": row["status"],
+            "retrieved_at": row["retrieved_at"],
+            "updated_at": row["updated_at"],
+        }
+
+    def lookup(self, component: str, identifiers: dict[str, object] | None) -> dict | None:
+        if component not in COMPONENTS:
+            return None
+        identifiers = normalize_identifiers(identifiers)
+        clauses: list[tuple[str, tuple[object, ...]]] = []
+        if identifiers.get("gtin"):
+            clauses.append(("gtin = ?", (identifiers["gtin"],)))
+        if identifiers.get("provider_product_id"):
+            clauses.append(
+                (
+                    "provider_product_id = ?",
+                    (identifiers["provider_product_id"],),
+                )
+            )
+        brand_key = _key(identifiers.get("brand"))
+        mpn_key = _key(identifiers.get("mpn"))
+        model_key = _key(identifiers.get("model"))
+        if brand_key and mpn_key:
+            clauses.append(("brand_key = ? AND mpn_key = ?", (brand_key, mpn_key)))
+        if brand_key and model_key:
+            clauses.append(
+                ("brand_key = ? AND model_key = ?", (brand_key, model_key))
+            )
+        with self._connect() as connection:
+            for clause, parameters in clauses:
+                row = connection.execute(
+                    f"SELECT * FROM component_specifications WHERE component = ? AND {clause} LIMIT 1",
+                    (component, *parameters),
+                ).fetchone()
+                if row is not None:
+                    return self._public(row)
+        return None
+
+    @staticmethod
+    def _priority(source_type: object) -> int:
+        return SOURCE_PRIORITY.get(str(source_type or ""), 0)
+
+    def upsert(
+        self,
+        component: str,
+        identifiers: dict[str, object],
+        features: dict[str, object],
+        evidence: dict[str, object] | None = None,
+        *,
+        source_type: str,
+        source_url: str | None = None,
+        status: str = "PARTIAL_SPECIFICATIONS",
+        retrieved_at: str | None = None,
+    ) -> dict:
+        if component not in COMPONENTS:
+            raise ValueError(f"Unsupported component: {component}")
+        identifiers = normalize_identifiers(identifiers)
+        if not has_exact_identity(identifiers):
+            raise ValueError(
+                "A provider product ID, GTIN, or brand with MPN/model is required"
+            )
+        evidence = dict(evidence or {})
+        now = datetime.now(UTC).isoformat()
+        retrieved_at = retrieved_at or now
+        existing = self.lookup(component, identifiers)
+
+        merged_features = dict(existing["features"] if existing else {})
+        merged_evidence = dict(existing["evidence"] if existing else {})
+        incoming_priority = self._priority(source_type)
+        for name, value in features.items():
+            if value is None:
+                continue
+            old_source = (merged_evidence.get(name) or {}).get("source_type")
+            if name not in merged_features or incoming_priority >= self._priority(old_source):
+                merged_features[name] = value
+                field_evidence = dict(evidence.get(name) or {})
+                field_evidence.setdefault("source_type", source_type)
+                field_evidence.setdefault("source_url", source_url)
+                field_evidence.setdefault("retrieved_at", retrieved_at)
+                merged_evidence[name] = field_evidence
+
+        previous_identifiers = existing["identifiers"] if existing else {}
+        identifiers = {**previous_identifiers, **identifiers}
+        identity = (
+            identifiers.get("gtin")
+            or identifiers.get("provider_product_id")
+            or ":".join(
+                [
+                    identifiers.get("brand", ""),
+                    identifiers.get("mpn") or identifiers.get("model", ""),
+                ]
+            )
+        )
+        spec_id = existing["spec_id"] if existing else hashlib.sha256(
+            f"{component}:{identity}".encode()
+        ).hexdigest()[:24]
+        effective_source = (
+            source_type
+            if not existing
+            or incoming_priority >= self._priority(existing.get("source_type"))
+            else existing["source_type"]
+        )
+        effective_url = source_url or (existing.get("source_url") if existing else None)
+        effective_status = (
+            "SOURCE_CONFIRMED"
+            if status == "SOURCE_CONFIRMED" or existing and existing["status"] == "SOURCE_CONFIRMED"
+            else "PARTIAL_SPECIFICATIONS"
+        )
+        payload = (
+            spec_id,
+            component,
+            identifiers.get("brand"),
+            _key(identifiers.get("brand")),
+            identifiers.get("mpn"),
+            _key(identifiers.get("mpn")),
+            identifiers.get("gtin"),
+            identifiers.get("provider_product_id"),
+            identifiers.get("model"),
+            _key(identifiers.get("model")),
+            json.dumps(merged_features, sort_keys=True, ensure_ascii=False, allow_nan=False),
+            json.dumps(merged_evidence, sort_keys=True, ensure_ascii=False, allow_nan=False),
+            effective_source,
+            effective_url,
+            effective_status,
+            retrieved_at,
+            now,
+        )
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO component_specifications (
+                    spec_id, component, brand, brand_key, mpn, mpn_key, gtin,
+                    provider_product_id, model, model_key, features_json,
+                    evidence_json, source_type, source_url, status, retrieved_at,
+                    updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(spec_id) DO UPDATE SET
+                    brand=excluded.brand, brand_key=excluded.brand_key,
+                    mpn=excluded.mpn, mpn_key=excluded.mpn_key, gtin=excluded.gtin,
+                    provider_product_id=excluded.provider_product_id,
+                    model=excluded.model, model_key=excluded.model_key,
+                    features_json=excluded.features_json,
+                    evidence_json=excluded.evidence_json,
+                    source_type=excluded.source_type, source_url=excluded.source_url,
+                    status=excluded.status, retrieved_at=excluded.retrieved_at,
+                    updated_at=excluded.updated_at
+                """,
+                payload,
+            )
+        result = self.lookup(component, identifiers)
+        if result is None:  # Defensive: the just-written exact identity must resolve.
+            raise RuntimeError("Saved specification could not be resolved")
+        return result
+
+    def search(self, component: str | None = None, query: str = "", limit: int = 50) -> list[dict]:
+        if component is not None and component not in COMPONENTS:
+            return []
+        query_key = _key(query)
+        where, parameters = [], []
+        if component:
+            where.append("component = ?")
+            parameters.append(component)
+        if query_key:
+            where.append(
+                "(brand_key LIKE ? OR mpn_key LIKE ? OR model_key LIKE ? "
+                "OR gtin LIKE ? OR provider_product_id LIKE ?)"
+            )
+            pattern = f"%{query_key}%"
+            parameters.extend(
+                [
+                    pattern,
+                    pattern,
+                    pattern,
+                    f"%{re.sub(r'\D', '', query)}%",
+                    f"%{query}%",
+                ]
+            )
+        statement = "SELECT * FROM component_specifications"
+        if where:
+            statement += " WHERE " + " AND ".join(where)
+        statement += " ORDER BY component, brand_key, model_key LIMIT ?"
+        parameters.append(max(1, min(int(limit), 200)))
+        with self._connect() as connection:
+            return [self._public(row) for row in connection.execute(statement, parameters)]
+
+    def stats(self) -> dict:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT component, COUNT(*) AS count FROM component_specifications GROUP BY component"
+            ).fetchall()
+            total = connection.execute(
+                "SELECT COUNT(*) FROM component_specifications"
+            ).fetchone()[0]
+        return {
+            "database": self.path.name,
+            "records": total,
+            "by_component": {row["component"]: row["count"] for row in rows},
+        }

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task": "ram_readUncached",
+  "metric": "ram_read",
+  "model_sha256": "8261fc40e95d7d50af8a555bb29f72424dce8b48f7117faa80ecaaad20999584",
+  "confidence": 0.9,
+  "score": "absolute_log_error",
+  "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+  "calibration_seed": 20261104,
+  "model_fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "calibration_source": "held-out production test_predictions split by canonical hardware group",
+  "test_labels_used_for_model_fit": false,
+  "condition_keys": [
+    "context"
+  ],
+  "global": {
+    "row": {
+      "q_abs_log": 0.39868784590229644,
+      "lower_factor": 0.6712001865445237,
+      "upper_factor": 1.4898684774630429,
+      "calibration_rows": 1081,
+      "calibration_groups": 1080,
+      "audit_rows": 1079,
+      "audit_groups": 1079,
+      "audit_coverage": 0.8832252085264134
+    },
+    "hardware_all_contexts": {
+      "q_abs_log": 0.39868784590229644,
+      "lower_factor": 0.6712001865445237,
+      "upper_factor": 1.4898684774630429,
+      "calibration_groups": 1080,
+      "audit_groups": 1079,
+      "audit_coverage": 0.8832252085264134
+    }
+  },
+  "contexts": [
+    {
+      "conditions": {
+        "context": "2022 aggregate; host platform unavailable"
+      },
+      "row": {
+        "q_abs_log": 0.39868784590229644,
+        "lower_factor": 0.6712001865445237,
+        "upper_factor": 1.4898684774630429,
+        "calibration_rows": 1081,
+        "calibration_groups": 1080,
+        "audit_rows": 1079,
+        "audit_groups": 1079,
+        "audit_coverage": 0.8832252085264134
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 0.39868784590229644,
+        "lower_factor": 0.6712001865445237,
+        "upper_factor": 1.4898684774630429,
+        "calibration_groups": 1080,
+        "audit_groups": 1079,
+        "audit_coverage": 0.8832252085264134
+      }
+    }
+  ],
+  "limitations": [
+    "Historical Test results were previously inspected during project development; validate on a new untouched hardware release before claiming prospective coverage.",
+    "Coverage assumes future hardware is sufficiently exchangeable with Calibration hardware; architecture or market shifts can invalidate it.",
+    "The row interval is a practical per-context range. Repeated contexts per hardware are dependent; hardware_all_contexts is the conservative group-level range."
+  ]
+}

@@ -54,6 +54,7 @@ component score.
 | `GPU_compute` | 100% `gpu_compute` | Geekbench GPU compute only |
 | `GPU_render` | 100% `gpu_render` | GPU Blender Cycles rendering only |
 | `RAM` | 40% `ram_read` + 40% `ram_write` + 20% `ram_latency` | Balanced memory throughput with a smaller latency contribution |
+| `RAM_with_ramspeed_experimental` | 30% `ram_read` + 30% `ram_write` + 15% `ram_latency` + 25% `ram_ramspeed_experimental` | Future experimental RAM score; unavailable until a RAMspeed production model is deployed |
 | `SSD` | 100% `ssd_diskmark` | SSD Disk Mark only |
 | `HDD` | 100% `hdd_diskmark` | HDD Disk Mark only |
 
@@ -62,6 +63,11 @@ application traces. The CPU `30/70` split assumes a compute-oriented workload
 where multi-thread performance matters more. The RAM `40/40/20` split treats
 read and write throughput equally and gives latency a smaller contribution.
 Different real applications may require different ratios.
+
+The deployed RAM score is the extended proposal renormalized over the three
+currently deployed signals: `30:30:15` becomes `40:40:20` after excluding the
+unavailable RAMspeed 25%. This definition is fixed. The scorer does not silently
+renormalize weights when a request is missing an expected metric.
 
 ## Step 3: Total-score profiles
 
@@ -116,6 +122,17 @@ halving another required capability. This aggregation method does not make the
 prediction model generalize to unknown hardware; model generalization and score
 aggregation are separate issues.
 
+## Equal-weight sensitivity check
+
+Workload relevance defines the primary score. Model MAPE does not define the
+workload weights; prediction quality is represented by uncertainty intervals.
+For transparency, every successful evaluation also returns
+`equal_weight_sensitivity_score`, calculated over exactly the same required
+metrics with equal weights. A large difference between the primary and
+equal-weight results means the recommendation is sensitive to the selected
+profile. It does not replace the primary score, and missing metrics are never
+silently ignored.
+
 ## Component score versus total score
 
 `component_scores` reports all component scores that can be calculated from the
@@ -125,6 +142,26 @@ the current workload profile.
 For example, SSD performance can appear under `component_scores.SSD` while not
 affecting the `balanced_compute` total. This is intentional: that profile uses
 only CPU and GPU compute.
+
+## Experimental 90% intervals
+
+Each deployed CatBoost task can return a lower and upper plausible prediction
+from its model-matched `uncertainty.json`. The scorer converts both endpoints to
+relative metric scores. For latency it reverses the endpoints because lower raw
+latency is better. It then applies the same component ratios and weighted
+geometric mean to create:
+
+- `metric_score_intervals_90`;
+- `component_score_intervals_90`;
+- `total_performance_interval_90`; and
+- their wider `conservative_*` equivalents.
+
+These ranges are retrospective split-conformal diagnostics. They describe the
+error distribution in the stored hardware-group Calibration/Audit split and do
+not guarantee 90% coverage after a distribution shift or for a completely new
+architecture. For a risk-aware EA, keep point performance and uncertainty as
+separate objectives, or optimize the conservative lower bound after confirming
+that the chosen workload treats every metric as beneficial.
 
 ## When the total score is unavailable
 

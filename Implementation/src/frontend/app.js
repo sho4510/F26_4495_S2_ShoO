@@ -14,6 +14,8 @@ let buildRevision = 0;
 let candidatePoolPlan = null;
 let candidatePoolRequest = null;
 let poolPollTimer = null;
+let optimizationPollTimer = null;
+let currentCandidatePoolId = null;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -64,8 +66,9 @@ function renderPoolPlan(plan) {
   candidatePoolPlan = plan;
   const box = $("pool-plan"); box.replaceChildren(); box.hidden = false;
   box.append(
-    element("strong", "", `${plan.estimated_max_serpapi_calls} maximum SerpAPI search calls`),
+    element("strong", "", `${plan.estimated_max_serpapi_calls} maximum SerpAPI calls`),
     element("p", "", plan.call_explanation),
+    element("p", "", `${plan.open_icecat_calls || 0} maximum exact-ID Open Icecat lookups when configured. ${plan.specification_call_explanation || ""}`),
     element("p", "", `${plan.required_components.join(", ")} · ${plan.request.currency} · ${plan.request.profile} · ${plan.request.condition}`),
     element("small", "", plan.scope_note)
   );
@@ -86,13 +89,65 @@ function renderPoolStatus(data) {
   if (data.candidate_total !== undefined) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
+    box.append(element("p", "", `Product details: ${calls.product_detail_requests || 0} requests · ${calls.product_detail_calls || 0} new calls · ${calls.product_detail_cache_hits || 0} cache hits.`));
+    box.append(element("p", "", `Specification enrichment: ${calls.open_icecat_requests || 0} requests · ${calls.open_icecat_matches || 0} matched · ${calls.open_icecat_cache_hits || 0} cache hits · ${calls.open_icecat_failures || 0} errors.`));
   }
   if (data.next_step) box.append(element("small", "", data.next_step));
   if (data.errors?.length) {
     const list = element("ul", "pool-errors");
-    data.errors.forEach(error => list.append(element("li", "", `${error.component} band ${error.band}: ${error.code.replaceAll("_", " ").toLowerCase()}`)));
-    box.append(element("small", "error-text", `${data.errors.length} searches reported errors. Provider attempts can consume quota even when they fail.`), list);
+    data.errors.forEach(error => list.append(element("li", "", `${error.component} ${error.stage || `band ${error.band}`}: ${error.code.replaceAll("_", " ").toLowerCase()}`)));
+    box.append(element("small", "error-text", `${data.errors.length} provider operations reported errors. Attempts can consume quota even when they fail.`), list);
   }
+}
+function renderOptimizationResult(result) {
+  const box = $("optimization-results"); box.replaceChildren(); box.hidden = false;
+  box.append(
+    element("h3", "", result.status === "COMPLETED" ? "Pareto PC recommendations" : "No verified recommendation yet"),
+    element("p", "", `${result.evaluated_unique_builds || 0} unique builds evaluated · ${result.compatible_builds_found || 0} verified within budget · ${result.pareto_builds_found || 0} Pareto builds.`)
+  );
+  if (!result.recommendations?.length) {
+    const missing = result.diagnostics?.most_common_missing_fields || [];
+    const failures = result.diagnostics?.most_common_failures || [];
+    box.append(element("p", "error-text", result.status === "BLOCKED_MISSING_COMPONENT_CANDIDATES" ? `Missing priced candidates: ${(result.missing_components || []).join(", ")}.` : "No build passed every compatibility, capacity, budget, and performance requirement."));
+    if (missing.length) box.append(element("p", "", `Most common missing specifications: ${missing.slice(0, 6).map(x => `${x.field} (${x.count})`).join(" · ")}`));
+    if (failures.length) box.append(element("p", "", `Most common incompatibilities: ${failures.slice(0, 6).map(x => `${x.check} (${x.count})`).join(" · ")}`));
+    return;
+  }
+  const highlightLabels = Object.fromEntries(Object.entries(result.highlights || {}).map(([label, id]) => [id, label.replaceAll("_", " ")]));
+  const grid = element("div", "recommendation-grid");
+  result.recommendations.forEach((build, index) => {
+    const card = element("article", "recommendation-card");
+    card.append(
+      element("small", "", highlightLabels[build.build_id] || `Pareto option ${index + 1}`),
+      element("h4", "", `${money(build.total_price, build.currency)} · score ${formatNumber(build.performance_score)}`),
+      element("p", "", build.performance_interval_90 ? `Experimental 90% range: ${formatNumber(build.performance_interval_90.lower)}–${formatNumber(build.performance_interval_90.upper)}` : "Prediction range unavailable"),
+      element("p", "", `Equal-weight sensitivity: ${formatNumber(build.equal_weight_sensitivity_score)}`)
+    );
+    const parts = element("ul", "recommendation-parts");
+    Object.entries(build.parts).forEach(([component, part]) => parts.append(element("li", "", `${component}: ${part.name} · ${money(part.price, build.currency)}`)));
+    card.append(parts); grid.append(card);
+  });
+  box.append(grid, element("small", "", "NSGA-II recommendations use cached prices and predicted performance. Recheck merchant availability before purchase."));
+}
+async function pollOptimization(poolId) {
+  clearTimeout(optimizationPollTimer);
+  try {
+    const status = await api("pool_optimization_status", {pool_id: poolId});
+    const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
+    box.append(element("strong", "", status.status), element("p", "", status.status === "OPTIMIZING" ? "NSGA-II is generating and verifying PC builds…" : `${status.evaluated_unique_builds || 0} unique builds evaluated.`));
+    if (["QUEUED", "OPTIMIZING"].includes(status.status)) optimizationPollTimer = setTimeout(() => pollOptimization(poolId), 1500);
+    else {
+      const result = await api("pool_optimization_result", {pool_id: poolId});
+      renderOptimizationResult(result); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Run optimization again";
+    }
+  } catch (error) {notify(error.message, true); $("pool-optimize").disabled = false;}
+}
+async function startOptimization() {
+  if (!currentCandidatePoolId) return;
+  $("pool-optimize").disabled = true; $("pool-optimize").textContent = "Optimizing builds…";
+  $("optimization-results").hidden = true;
+  try {await api("pool_optimize", {pool_id: currentCandidatePoolId}, {}); pollOptimization(currentCandidatePoolId);}
+  catch (error) {notify(error.message, true); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Generate and optimize verified builds";}
 }
 async function pollCandidatePool(poolId) {
   clearTimeout(poolPollTimer);
@@ -103,6 +158,7 @@ async function pollCandidatePool(poolId) {
     else {
       $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
       $("pool-start").textContent = status.status === "PARTIAL" ? "Retry failed searches using cache" : "Collect again";
+      currentCandidatePoolId = poolId; $("pool-optimize").hidden = false;
     }
   } catch (error) {
     renderPoolStatus({status: "ERROR", progress: {}, api_calls: {}, errors: [{message: error.message}]});
@@ -121,6 +177,7 @@ async function startCandidatePool() {
   $("pool-start").disabled = true; $("pool-plan-button").disabled = true;
   try {
     const job = await api("pool_create", {}, candidatePoolRequest);
+    currentCandidatePoolId = job.pool_id; $("pool-optimize").hidden = true; $("optimization-results").hidden = true;
     renderPoolStatus(job); pollCandidatePool(job.pool_id);
   } catch (error) {
     notify(error.message, true); $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
@@ -314,7 +371,11 @@ function renderScoreCards(result = null) {
 function renderResult(result) {
   $("total-score").textContent = formatNumber(result.total_performance_score);
   const messages = {EXPERIMENTAL_SCORE: "Reference 100 · recommendation index, not measured whole-PC speed.", UNVERIFIED_CONSTRAINTS: "Score pending: verify compatibility and capacity below.", INFEASIBLE: "This build does not meet the specified requirements.", INSUFFICIENT_PERFORMANCE_DATA: "Score pending: provide the missing component specifications or benchmark conditions.", INCONSISTENT_REFERENCE_SET: "The predictions use different reference sets."};
-  $("total-status").textContent = messages[result.status] || result.status;
+  const totalInterval = result.total_performance_interval_90;
+  const intervalText = totalInterval && Number.isFinite(totalInterval.lower) && Number.isFinite(totalInterval.upper)
+    ? ` Experimental 90% plausible interval: ${formatNumber(totalInterval.lower)}–${formatNumber(totalInterval.upper)}.`
+    : "";
+  $("total-status").textContent = (messages[result.status] || result.status) + intervalText;
   $("result-release").textContent = `${result.model_release} · FIXED REFERENCE 100`;
   $("score-weights").replaceChildren();
   for (const [metric, weight] of Object.entries(result.weights)) $("score-weights").append(element("span", "weight-pill", `${METRICS[metric] || metric} ${Math.round(weight * 100)}%`));
@@ -323,7 +384,14 @@ function renderResult(result) {
   for (const [metric, prediction] of Object.entries(result.component_predictions)) {
     const row = element("tr");
     const status = prediction.status === "EXPERIMENTAL_PREDICTION" ? "Model estimate" : prediction.reason || prediction.status.replaceAll("_", " ").toLowerCase();
-    [METRICS[metric] || metric, formatNumber(prediction.value, 2), prediction.unit === "source_native_unverified" ? "Source unit unverified" : prediction.unit || "—", formatNumber(result.metric_scores[metric]), status].forEach(value => row.append(element("td", "", value)));
+    const uncertainty = prediction.uncertainty;
+    const predictedValue = uncertainty && Number.isFinite(uncertainty.lower) && Number.isFinite(uncertainty.upper)
+      ? `${formatNumber(prediction.value, 2)} (90%: ${formatNumber(uncertainty.lower, 2)}–${formatNumber(uncertainty.upper, 2)})`
+      : formatNumber(prediction.value, 2);
+    const uncertaintyStatus = uncertainty
+      ? `${status} · ${uncertainty.scope || "global"} calibration${Number.isFinite(uncertainty.audit_coverage) ? ` · audit coverage ${Math.round(uncertainty.audit_coverage * 100)}%` : ""}`
+      : status;
+    [METRICS[metric] || metric, predictedValue, prediction.unit === "source_native_unverified" ? "Source unit unverified" : prediction.unit || "—", formatNumber(result.metric_scores[metric]), uncertaintyStatus].forEach(value => row.append(element("td", "", value)));
     $("metric-rows").append(row);
   }
   if (!Object.keys(result.component_predictions).length) {const row = element("tr"); const cell = element("td", "", "No physical specifications have been supplied."); cell.colSpan = 5; row.append(cell); $("metric-rows").append(row);}
@@ -332,7 +400,9 @@ function renderResult(result) {
   if (result.unverified_constraints.length) notes.push(`Not yet verified: ${result.unverified_constraints.map(k => CHECKS[k] || k.replace("capacity:", "")).join(", ")}.`);
   if (result.failed_constraints.length) notes.push(`Requirements not met: ${result.failed_constraints.map(k => CHECKS[k] || k.replace("capacity:", "")).join(", ")}.`);
   if (result.missing_weighted_metrics.length) notes.push(`Missing performance inputs: ${result.missing_weighted_metrics.map(k => METRICS[k]).join(", ")}.`);
+  if (Number.isFinite(result.equal_weight_sensitivity_score)) notes.push(`Equal-weight sensitivity score: ${formatNumber(result.equal_weight_sensitivity_score)}. The primary score keeps the selected workload weights.`);
   if (Object.keys(result.component_predictions).some(k => k.startsWith("ram_"))) notes.push("RAM target units and host-platform effects remain unverified. SSD and Blender predictions also have high errors; review the evidence table.");
+  if (totalInterval) notes.push("The 90% range is an experimental retrospective conformal interval. It is not a guarantee for a new architecture or a changed data distribution.");
   for (const warning of result.warnings) {
     if (warning.includes("outside_training_range")) notes.push("Some specifications are outside the training range. Extrapolation accuracy is not established.");
     if (warning.includes("unseen_category")) notes.push("Some hardware categories were not present in training. Their accuracy is not established.");
@@ -365,10 +435,11 @@ function renderEvidence() {
 $("search-form").addEventListener("submit", event => {event.preventDefault(); search();});
 $("pool-form").addEventListener("submit", event => {event.preventDefault(); planCandidatePool();});
 $("pool-start").addEventListener("click", startCandidatePool);
+$("pool-optimize").addEventListener("click", startOptimization);
 for (const id of ["pool-budget", "pool-country", "pool-location", "pool-profile", "pool-condition", "pool-ram", "pool-vram", "pool-storage"]) {
   $(id).addEventListener("input", () => {
     if (id === "pool-country") $("pool-currency").textContent = COUNTRY_CURRENCY[$("pool-country").value || "ca"];
-    candidatePoolPlan = null; candidatePoolRequest = null; $("pool-start").hidden = true; $("pool-plan").hidden = true;
+    candidatePoolPlan = null; candidatePoolRequest = null; currentCandidatePoolId = null; $("pool-start").hidden = true; $("pool-optimize").hidden = true; $("pool-plan").hidden = true; $("optimization-results").hidden = true;
   });
 }
 $("local-search").addEventListener("click", () => search(true));
@@ -397,7 +468,7 @@ async function initialize(attempt = 0) {
     $("pool-profile").replaceChildren(new Option("Default · Balanced compute", ""), ...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
     $("profile").disabled = false; $("profile-description").textContent = PROFILE_TEXT[state.profile]; $("evaluate").disabled = false;
     $("status-dot").className = "status-dot online";
-    $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? " · live search enabled" : " · local specs available"}`;
+    $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? " · live search enabled" : " · local specs available"}${health.open_icecat_configured ? " · Open Icecat enabled" : ""}`;
     renderEditor(); renderEvidence();
   } catch (error) {
     if (attempt < 5) {$("service-status").textContent = "Waiting for the prediction models…"; setTimeout(() => initialize(attempt + 1), 1500);}

@@ -62,6 +62,16 @@ def safe_url(value: object) -> str | None:
     )
 
 
+def _scalar(item: dict, *names: str) -> str | None:
+    for name in names:
+        value = item.get(name)
+        if isinstance(value, (str, int)) and not isinstance(value, bool):
+            value = str(value).strip()
+            if value:
+                return value[:500]
+    return None
+
+
 class SerpAPIClient:
     def __init__(
         self,
@@ -279,6 +289,7 @@ class SerpAPIClient:
                 None,
             )
             identifier = hashlib.sha256(json.dumps(signature).encode()).hexdigest()[:20]
+
             results.append(
                 {
                     "id": identifier,
@@ -315,6 +326,12 @@ class SerpAPIClient:
                         or item.get("condition")
                         or "Not specified"
                     )[:100],
+                    # Explicit identifiers are retained for exact local-catalog
+                    # lookup. They are never inferred from the product title.
+                    "brand": _scalar(item, "brand", "manufacturer"),
+                    "mpn": _scalar(item, "mpn", "manufacturer_part_number"),
+                    "model_number": _scalar(item, "model_number", "model"),
+                    "gtin": _scalar(item, "gtin", "upc", "ean"),
                 }
             )
             if len(results) >= 40:
@@ -339,3 +356,112 @@ class SerpAPIClient:
             except OSError:
                 pass  # Cache availability must not prevent a successful search.
         return {**result, "results": result["results"][:limit]}
+
+    def product_details(self, page_token: str, country: str = "ca") -> dict:
+        """Fetch one structured immersive-product record and cache it locally."""
+
+        if (
+            country not in MARKETS
+            or not isinstance(page_token, str)
+            or not 20 <= len(page_token) <= 4096
+            or any(ord(character) < 32 for character in page_token)
+        ):
+            raise SearchError(
+                "INVALID_PRODUCT_TOKEN",
+                "A valid product-detail token and supported market are required.",
+                422,
+            )
+        identity = hashlib.sha256(
+            json.dumps(["product_details_v1", country, page_token]).encode()
+        ).hexdigest()
+        path = self.cache_dir / f"{identity}.json" if self.cache_dir else None
+        if path and path.is_file():
+            try:
+                cached = json.loads(path.read_text())
+                if time.time() - cached["cached_at"] < self.cache_seconds:
+                    return {**cached["result"], "cached": True}
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        if not self.configured:
+            raise SearchError(
+                "SEARCH_NOT_CONFIGURED",
+                "Live product-detail lookup requires a configured SerpAPI key.",
+            )
+        _, _currency = MARKETS[country]
+        params = {
+            "engine": "google_immersive_product",
+            "page_token": page_token,
+            "gl": country,
+            "hl": "ja" if country == "jp" else "en",
+            "api_key": self._api_key,
+        }
+        try:
+            with httpx.Client(
+                timeout=httpx.Timeout(60, connect=10),
+                transport=self.transport,
+                follow_redirects=False,
+            ) as client:
+                response = client.get("https://serpapi.com/search.json", params=params)
+            if response.status_code in (401, 403):
+                raise SearchError(
+                    "SEARCH_AUTHENTICATION_FAILED",
+                    "The search provider could not authenticate product-detail access.",
+                    provider_attempted=True,
+                )
+            if response.status_code == 429:
+                raise SearchError(
+                    "SEARCH_QUOTA_EXCEEDED",
+                    "The search provider's request limit has been reached.",
+                    429,
+                    provider_attempted=True,
+                )
+            if response.status_code >= 400:
+                raise SearchError(
+                    "SEARCH_PROVIDER_ERROR",
+                    "The search provider could not fetch product details.",
+                    502,
+                    provider_attempted=True,
+                )
+            if len(response.content) > 2_000_000:
+                raise TypeError("Product-detail response is too large")
+            data = response.json()
+            if not isinstance(data, dict):
+                raise TypeError("Invalid provider response")
+        except httpx.TimeoutException:
+            raise SearchError(
+                "SEARCH_TIMEOUT",
+                "The product-detail lookup timed out.",
+                504,
+                provider_attempted=True,
+            ) from None
+        except (httpx.HTTPError, TypeError, ValueError):
+            raise SearchError(
+                "SEARCH_CONNECTION_FAILED",
+                "The product-detail provider returned an invalid response.",
+                502,
+                provider_attempted=True,
+            ) from None
+        if data.get("error"):
+            raise SearchError(
+                "SEARCH_PROVIDER_ERROR",
+                "The search provider returned a product-detail error.",
+                502,
+                provider_attempted=True,
+            )
+        result = {
+            "source": "SerpAPI / Google Immersive Product",
+            "cached": False,
+            "fetched_at": datetime.now(UTC).isoformat(),
+            "details": data,
+        }
+        if path:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                temporary = path.with_suffix(f".{os.getpid()}.tmp")
+                temporary.write_text(
+                    json.dumps({"cached_at": time.time(), "result": result})
+                )
+                temporary.replace(path)
+            except OSError:
+                pass
+        return result

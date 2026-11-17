@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -10,7 +11,11 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor
 
-from Implementation.src.scorer.component_scoring import PROFILES, score_build
+from Implementation.src.scorer.component_scoring import (
+    PROFILES,
+    WEIGHT_POLICY,
+    score_build,
+)
 
 SELECTION = {
     "cpu_cinebench_r23_singleScore": (
@@ -77,7 +82,29 @@ def feature_frame(encoder: RuntimeEncoder, frame: pd.DataFrame) -> pd.DataFrame:
     return output
 
 
-def predict_rows(directory: Path, inputs: pd.DataFrame) -> pd.DataFrame:
+def load_uncertainty(directory: Path) -> dict | None:
+    path = directory / "uncertainty.json"
+    if not path.is_file():
+        return None
+    artifact = json.loads(path.read_text())
+    digest = hashlib.sha256((directory / "catboost.cbm").read_bytes()).hexdigest()
+    if artifact.get("model_sha256") != digest:
+        raise ValueError(f"Uncertainty artifact does not match model: {directory}")
+    return artifact
+
+
+def _interval_section(artifact: dict, row: pd.Series) -> tuple[dict, str]:
+    for context in artifact.get("contexts", []):
+        if all(str(row.get(key)) == value for key, value in context["conditions"].items()):
+            return context, "context"
+    return artifact["global"], "global"
+
+
+def predict_rows(
+    directory: Path,
+    inputs: pd.DataFrame,
+    uncertainty: dict | None = None,
+) -> pd.DataFrame:
     info = json.loads((directory / "model_info.json").read_text())
     encoder = RuntimeEncoder(json.loads((directory / "encoder.json").read_text()))
     references = json.loads((directory / "references.json").read_text())
@@ -149,6 +176,46 @@ def predict_rows(directory: Path, inputs: pd.DataFrame) -> pd.DataFrame:
         )
         for _, row in frame.iterrows()
     ]
+    uncertainty = uncertainty if uncertainty is not None else load_uncertainty(directory)
+    for column in (
+        "lower_90",
+        "upper_90",
+        "conservative_lower_90",
+        "conservative_upper_90",
+        "uncertainty_audit_coverage",
+        "conservative_audit_coverage",
+    ):
+        frame[column] = np.nan
+    frame["uncertainty_status"] = "UNAVAILABLE"
+    frame["uncertainty_scope"] = None
+    frame["uncertainty_confidence"] = np.nan
+    frame["uncertainty_calibration_groups"] = np.nan
+    if uncertainty is not None:
+        for index, row in frame.loc[valid].iterrows():
+            selected, scope = _interval_section(uncertainty, row)
+            practical = selected["row"]
+            conservative = selected["hardware_all_contexts"]
+            value = float(row["value"])
+            frame.at[index, "lower_90"] = value * practical["lower_factor"]
+            frame.at[index, "upper_90"] = value * practical["upper_factor"]
+            frame.at[index, "conservative_lower_90"] = (
+                value * conservative["lower_factor"]
+            )
+            frame.at[index, "conservative_upper_90"] = (
+                value * conservative["upper_factor"]
+            )
+            frame.at[index, "uncertainty_audit_coverage"] = practical[
+                "audit_coverage"
+            ]
+            frame.at[index, "conservative_audit_coverage"] = conservative[
+                "audit_coverage"
+            ]
+            frame.at[index, "uncertainty_status"] = uncertainty["status"]
+            frame.at[index, "uncertainty_scope"] = scope
+            frame.at[index, "uncertainty_confidence"] = uncertainty["confidence"]
+            frame.at[index, "uncertainty_calibration_groups"] = practical[
+                "calibration_groups"
+            ]
     return frame
 
 
@@ -235,12 +302,14 @@ class ComponentPredictor:
             seeds.add(info["seed"])
             encoder = json.loads((directory / "encoder.json").read_text())
             references = json.loads((directory / "references.json").read_text())
+            uncertainty = load_uncertainty(directory)
             self.models[metric] = {
                 "task": task,
                 "directory": directory,
                 "info": info,
                 "encoder": encoder,
                 "references": references,
+                "uncertainty": uncertainty,
                 "reason": reason,
             }
             component = METRIC_COMPONENT[metric]
@@ -279,9 +348,27 @@ class ComponentPredictor:
     def _predict(self, metric: str, encoded_input: str) -> str:
         model = self.models[metric]
         result = predict_rows(
-            model["directory"], pd.DataFrame([json.loads(encoded_input)])
+            model["directory"],
+            pd.DataFrame([json.loads(encoded_input)]),
+            model["uncertainty"],
         )
         item = json.loads(result.to_json(orient="records"))[0]
+        if item.get("lower_90") is not None:
+            item["uncertainty"] = {
+                "status": item["uncertainty_status"],
+                "confidence": item["uncertainty_confidence"],
+                "scope": item["uncertainty_scope"],
+                "lower": item["lower_90"],
+                "point": item["value"],
+                "upper": item["upper_90"],
+                "audit_coverage": item["uncertainty_audit_coverage"],
+                "calibration_groups": item["uncertainty_calibration_groups"],
+                "conservative_lower": item["conservative_lower_90"],
+                "conservative_upper": item["conservative_upper_90"],
+                "conservative_audit_coverage": item[
+                    "conservative_audit_coverage"
+                ],
+            }
         item["reference_id"] = (
             f"{self.bundle.name}/{model['task']}/{self.variant}"
         )
@@ -361,11 +448,26 @@ class ComponentPredictor:
                 {"id": key, "label": PROFILE_LABELS[key], "weights": weights}
                 for key, weights in PROFILES.items()
             ],
+            "weight_policy": WEIGHT_POLICY,
             "fields": {
                 part: list(fields.values()) for part, fields in self.schema.items()
             },
             "conditions": conditions,
             "quality_evidence": self.results,
+            "uncertainty": {
+                metric: {
+                    "status": model["uncertainty"]["status"],
+                    "confidence": model["uncertainty"]["confidence"],
+                    "calibration_groups": model["uncertainty"]["global"]["row"][
+                        "calibration_groups"
+                    ],
+                    "audit_coverage": model["uncertainty"]["global"]["row"][
+                        "audit_coverage"
+                    ],
+                }
+                for metric, model in self.models.items()
+                if model["uncertainty"] is not None
+            },
             "score_note": "100 is the fixed reference basket. This is a recommendation score, not measured whole-PC speed. Compatibility must be checked separately.",
         }
 

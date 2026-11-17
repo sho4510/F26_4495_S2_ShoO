@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task": "storage_ssd_diskmark",
+  "metric": "ssd_diskmark",
+  "model_sha256": "b4f00f77378c83eee5afeea49b4457cb8c2d0c90da8ecd8fcf5def446d82ffa3",
+  "confidence": 0.9,
+  "score": "absolute_log_error",
+  "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+  "calibration_seed": 20261104,
+  "model_fitted_partitions": [
+    "train",
+    "validation"
+  ],
+  "calibration_source": "held-out production test_predictions split by canonical hardware group",
+  "test_labels_used_for_model_fit": false,
+  "condition_keys": [
+    "context"
+  ],
+  "global": {
+    "row": {
+      "q_abs_log": 0.9874440060950569,
+      "lower_factor": 0.3725276535890514,
+      "upper_factor": 2.6843644770144657,
+      "calibration_rows": 607,
+      "calibration_groups": 564,
+      "audit_rows": 628,
+      "audit_groups": 564,
+      "audit_coverage": 0.9187898089171974
+    },
+    "hardware_all_contexts": {
+      "q_abs_log": 1.0156771459067695,
+      "lower_factor": 0.36215711357734864,
+      "upper_factor": 2.7612325217696503,
+      "calibration_groups": 564,
+      "audit_groups": 564,
+      "audit_coverage": 0.9148936170212766
+    }
+  },
+  "contexts": [
+    {
+      "conditions": {
+        "context": "Disk Mark 2022 snapshot; benchmark version unspecified"
+      },
+      "row": {
+        "q_abs_log": 0.9874440060950569,
+        "lower_factor": 0.3725276535890514,
+        "upper_factor": 2.6843644770144657,
+        "calibration_rows": 607,
+        "calibration_groups": 564,
+        "audit_rows": 628,
+        "audit_groups": 564,
+        "audit_coverage": 0.9187898089171974
+      },
+      "hardware_all_contexts": {
+        "q_abs_log": 1.0156771459067695,
+        "lower_factor": 0.36215711357734864,
+        "upper_factor": 2.7612325217696503,
+        "calibration_groups": 564,
+        "audit_groups": 564,
+        "audit_coverage": 0.9148936170212766
+      }
+    }
+  ],
+  "limitations": [
+    "Historical Test results were previously inspected during project development; validate on a new untouched hardware release before claiming prospective coverage.",
+    "Coverage assumes future hardware is sufficiently exchangeable with Calibration hardware; architecture or market shifts can invalidate it.",
+    "The row interval is a practical per-context range. Repeated contexts per hardware are dependent; hardware_all_contexts is the conservative group-level range."
+  ]
+}

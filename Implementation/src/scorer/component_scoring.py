@@ -7,7 +7,14 @@ import json
 import math
 from pathlib import Path
 
-SCORE_VERSION = "component_utility_v1"
+SCORE_VERSION = "component_utility_v2"
+WEIGHT_POLICY = {
+    "primary_basis": "workload_relevance",
+    "model_accuracy_role": "reported_as_uncertainty_not_used_as_workload_weight",
+    "missing_metric_policy": "never_renormalize_silently",
+    "aggregation": "weighted_geometric_mean_of_reference_normalized_scores",
+    "sensitivity_baseline": "equal_weight_over_the_same_required_metrics",
+}
 PROFILES = {
     "balanced_compute": {"cpu_single": 0.15, "cpu_multi": 0.35, "gpu_compute": 0.50},
     "cpu_compute": {"cpu_single": 0.30, "cpu_multi": 0.70},
@@ -29,6 +36,12 @@ PARTS = {
     "GPU_compute": {"gpu_compute": 1.0},
     "GPU_render": {"gpu_render": 1.0},
     "RAM": {"ram_read": 0.4, "ram_write": 0.4, "ram_latency": 0.2},
+    "RAM_with_ramspeed_experimental": {
+        "ram_read": 0.30,
+        "ram_write": 0.30,
+        "ram_latency": 0.15,
+        "ram_ramspeed_experimental": 0.25,
+    },
     "SSD": {"ssd_diskmark": 1.0},
     "HDD": {"hdd_diskmark": 1.0},
 }
@@ -98,11 +111,66 @@ def aggregate(scores: dict[str, float], weights: dict[str, float]) -> float | No
     )
 
 
+def equal_weight_baseline(weights: dict[str, float]) -> dict[str, float]:
+    """Give the same weight to exactly the metrics required by one profile."""
+
+    active = [metric for metric, weight in weights.items() if weight > 0]
+    if not active:
+        raise ValueError("At least one positive profile weight is required")
+    value = 1.0 / len(active)
+    return {metric: value for metric in active}
+
+
+def relative_interval(measurement: dict, prefix: str = "") -> dict | None:
+    lower_key = f"{prefix}lower_90"
+    upper_key = f"{prefix}upper_90"
+    if measurement.get(lower_key) is None or measurement.get(upper_key) is None:
+        return None
+    lower = positive(measurement[lower_key])
+    upper = positive(measurement[upper_key])
+    reference = positive(measurement["reference"])
+    if lower > upper:
+        raise ValueError("Prediction interval lower bound exceeds upper bound")
+    if measurement["higher_is_better"]:
+        score_lower, score_upper = 100 * lower / reference, 100 * upper / reference
+    else:
+        # A high latency value is the conservative low-performance endpoint.
+        score_lower, score_upper = 100 * reference / upper, 100 * reference / lower
+    return {
+        "lower": positive(score_lower),
+        "point": relative_score(measurement),
+        "upper": positive(score_upper),
+        "confidence": measurement.get("uncertainty_confidence"),
+        "status": measurement.get("uncertainty_status", "UNAVAILABLE"),
+    }
+
+
+def aggregate_intervals(intervals: dict[str, dict], weights: dict[str, float]):
+    active = {key: weight for key, weight in weights.items() if weight > 0}
+    if any(key not in intervals for key in active):
+        return None
+    return {
+        "lower": aggregate(
+            {key: intervals[key]["lower"] for key in active}, weights
+        ),
+        "point": aggregate(
+            {key: intervals[key]["point"] for key in active}, weights
+        ),
+        "upper": aggregate(
+            {key: intervals[key]["upper"] for key in active}, weights
+        ),
+        "confidence": min(
+            intervals[key].get("confidence") or 0 for key in active
+        ),
+        "status": "EXPERIMENTAL_RETROSPECTIVE_SPLIT_CONFORMAL",
+    }
+
+
 def score_build(
     build: dict, profile: str = "balanced_compute", weights: dict | None = None
 ) -> dict:
     weights = dict(PROFILES[profile] if weights is None else weights)
-    scores, errors, warnings = {}, {}, []
+    scores, intervals, conservative_intervals, errors, warnings = {}, {}, {}, {}, []
     for metric, measurement in build.get("metrics", {}).items():
         try:
             if (
@@ -111,6 +179,12 @@ def score_build(
             ):
                 raise ValueError(f"Incorrect score direction for {metric}")
             scores[metric] = relative_score(measurement)
+            interval = relative_interval(measurement)
+            if interval is not None:
+                intervals[metric] = interval
+            conservative = relative_interval(measurement, "conservative_")
+            if conservative is not None:
+                conservative_intervals[metric] = conservative
             if measurement.get("input_warnings"):
                 warnings.append(f"{metric}: {measurement['input_warnings']}")
             if measurement.get("status") == "DEMO":
@@ -120,6 +194,13 @@ def score_build(
         except (KeyError, TypeError, ValueError) as exc:
             errors[metric] = str(exc)
     utility = aggregate(scores, weights)
+    sensitivity_weights = equal_weight_baseline(weights)
+    sensitivity_utility = aggregate(scores, sensitivity_weights)
+    utility_interval = aggregate_intervals(intervals, weights)
+    sensitivity_interval = aggregate_intervals(intervals, sensitivity_weights)
+    conservative_utility_interval = aggregate_intervals(
+        conservative_intervals, weights
+    )
     failed, unknown = [], []
     for key in COMPATIBILITY:
         value = build.get("compatibility", {}).get(key)
@@ -161,11 +242,31 @@ def score_build(
         "score_version": SCORE_VERSION,
         "profile": profile,
         "weights": weights,
+        "weight_policy": WEIGHT_POLICY,
         "status": status,
         "total_performance_score": utility if status == "EXPERIMENTAL_SCORE" else None,
+        "total_performance_interval_90": utility_interval
+        if status == "EXPERIMENTAL_SCORE"
+        else None,
+        "conservative_total_performance_interval_90": conservative_utility_interval
+        if status == "EXPERIMENTAL_SCORE"
+        else None,
+        "equal_weight_sensitivity_score": sensitivity_utility
+        if status == "EXPERIMENTAL_SCORE"
+        else None,
+        "equal_weight_sensitivity_interval_90": sensitivity_interval
+        if status == "EXPERIMENTAL_SCORE"
+        else None,
+        "equal_weight_sensitivity_weights": sensitivity_weights,
         "metric_scores": scores,
+        "metric_score_intervals_90": intervals,
+        "conservative_metric_score_intervals_90": conservative_intervals,
         "component_scores": {
             name: aggregate(scores, part_weights)
+            for name, part_weights in PARTS.items()
+        },
+        "component_score_intervals_90": {
+            name: aggregate_intervals(intervals, part_weights)
             for name, part_weights in PARTS.items()
         },
         "failed_constraints": failed,
@@ -175,7 +276,7 @@ def score_build(
         ],
         "metric_errors": errors,
         "warnings": warnings,
-        "interpretation": "100 = fixed reference basket; recommendation utility, not measured whole-PC speed. Weights are explicit preferences, not learned workload fractions. No calibrated uncertainty interval.",
+        "interpretation": "100 = fixed reference basket; recommendation utility, not measured whole-PC speed. Weights are explicit preferences, not learned workload fractions. Intervals are experimental retrospective split-conformal diagnostics.",
     }
 
 

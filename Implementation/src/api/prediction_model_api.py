@@ -15,7 +15,14 @@ from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    field_validator,
+    model_validator,
+)
 
 from Implementation.src.api.serp_api import SearchError, SerpAPIClient
 from Implementation.src.candidates.candidate_pool import (
@@ -24,6 +31,10 @@ from Implementation.src.candidates.candidate_pool import (
     create_search_plan,
 )
 from Implementation.src.catalog.feature_catalog import FeatureCatalog
+from Implementation.src.catalog.icecat_client import IcecatClient
+from Implementation.src.catalog.specification_store import SpecificationStore
+from Implementation.src.compatibility.validator import REQUIRED_PARTS, validate_build
+from Implementation.src.optimizer.nsga2_optimizer import PoolOptimizationRunner
 from Implementation.src.runtime.model_inference import (
     DEFAULT_BUNDLE,
     DEFAULT_PREPARED,
@@ -33,6 +44,9 @@ from Implementation.src.runtime.model_inference import (
 from Implementation.src.scorer.component_scoring import PROFILES
 
 Component = Literal["CPU", "GPU", "RAM", "SSD", "HDD"]
+CatalogComponent = Literal[
+    "CPU", "GPU", "Motherboard", "RAM", "SSD", "PSU", "Case", "Cooler"
+]
 Country = Literal["ca", "us", "jp"]
 
 
@@ -141,11 +155,48 @@ class CandidatePoolRequest(BaseModel):
         return value
 
 
+class CompatibilityBuildRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    parts: dict[str, dict] = Field(default_factory=dict)
+    estimated_system_power_w: float | None = Field(default=None, gt=0, le=100_000)
+
+    @field_validator("parts")
+    @classmethod
+    def bounded_parts(cls, value):
+        unknown = set(value) - set(REQUIRED_PARTS)
+        if unknown:
+            raise ValueError(
+                f"Unsupported component names: {', '.join(sorted(unknown))}"
+            )
+        if len(value) > len(REQUIRED_PARTS) or any(
+            not isinstance(fields, dict) or len(fields) > 40
+            for fields in value.values()
+        ):
+            raise ValueError("Compatibility parts must contain bounded specification maps")
+        return value
+
+
+class OptimizationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    population_size: int = Field(default=96, ge=16, le=256)
+    generations: int = Field(default=60, ge=5, le=200)
+    seed: int = Field(default=20261105, ge=0, le=2**32 - 1)
+    max_results: int = Field(default=20, ge=1, le=50)
+
+    @model_validator(mode="after")
+    def bounded_work(self):
+        if self.population_size * self.generations > 25_000:
+            raise ValueError("population_size × generations must not exceed 25,000")
+        return self
+
+
 def create_app(
     predictor: ComponentPredictor | None = None,
     search: SerpAPIClient | None = None,
     catalog: FeatureCatalog | None = None,
     pool_root: Path | None = None,
+    specification_db: Path | None = None,
+    icecat: IcecatClient | None = None,
 ) -> FastAPI:
     load_dotenv(IMPLEMENTATION.parent / ".env", override=False)
 
@@ -174,8 +225,19 @@ def create_app(
     application.state.search = search or SerpAPIClient(
         cache_dir=IMPLEMENTATION / "data/cache/shopping"
     )
+    application.state.icecat = icecat or IcecatClient(
+        cache_dir=IMPLEMENTATION / "data/cache/icecat"
+    )
     application.state.pool_store = CandidatePoolStore(
         pool_root or IMPLEMENTATION / "data/candidate_pools"
+    )
+    application.state.specification_store = SpecificationStore(
+        specification_db
+        or (
+            pool_root.parent / "catalog/component_specs.sqlite3"
+            if pool_root is not None
+            else IMPLEMENTATION / "data/catalog/component_specs.sqlite3"
+        )
     )
 
     @application.exception_handler(RequestValidationError)
@@ -216,9 +278,13 @@ def create_app(
             "status": "ok" if application.state.predictor else "degraded",
             "model_ready": application.state.predictor is not None,
             "search_configured": application.state.search.configured,
+            "open_icecat_configured": application.state.icecat.configured,
             "model_release": application.state.predictor.bundle.name
             if application.state.predictor
             else None,
+            "local_specifications": application.state.specification_store.stats()[
+                "records"
+            ],
         }
 
     @application.get("/api/model")
@@ -243,6 +309,23 @@ def create_app(
             "component": component,
             "source": "local_reference_candidates",
             "results": application.state.catalog.search(component, q, limit),
+        }
+
+    @application.get("/api/specifications/stats")
+    def specification_stats():
+        return application.state.specification_store.stats()
+
+    @application.get("/api/specifications")
+    def specification_search(
+        component: CatalogComponent | None = None,
+        q: str = Query(default="", max_length=160),
+        limit: int = Query(default=30, ge=1, le=200),
+    ):
+        return {
+            "source": "local_evidence_backed_sqlite_catalog",
+            "results": application.state.specification_store.search(
+                component, q, limit
+            ),
         }
 
     @application.get("/api/search")
@@ -280,15 +363,23 @@ def create_app(
             application.state.catalog,
             application.state.predictor,
             application.state.pool_store,
+            specification_store=application.state.specification_store,
+            icecat=application.state.icecat,
         )
         background_tasks.add_task(builder.build, status["pool_id"], plan)
         return {
             **status,
             "plan": {
                 "request": plan["request"],
+                "listing_search_calls": plan["listing_search_calls"],
+                "fallback_search_calls": plan["fallback_search_calls"],
                 "estimated_max_serpapi_calls": plan["estimated_max_serpapi_calls"],
                 "product_detail_calls": plan["product_detail_calls"],
+                "open_icecat_calls": plan["open_icecat_calls"],
                 "call_explanation": plan["call_explanation"],
+                "specification_call_explanation": plan[
+                    "specification_call_explanation"
+                ],
                 "scope_note": plan["scope_note"],
             },
         }
@@ -299,6 +390,58 @@ def create_app(
             return application.state.pool_store.read_status(pool_id)
         except (FileNotFoundError, ValueError):
             raise HTTPException(404, "Candidate pool was not found.") from None
+
+    @application.post(
+        "/api/candidate-pools/{pool_id}/optimization", status_code=202
+    )
+    def start_candidate_pool_optimization(
+        pool_id: str,
+        payload: OptimizationRequest,
+        background_tasks: BackgroundTasks,
+    ):
+        try:
+            try:
+                existing = application.state.pool_store.read_optimization_status(
+                    pool_id
+                )
+            except FileNotFoundError:
+                existing = None
+            if existing and existing.get("status") in ("QUEUED", "OPTIMIZING"):
+                raise HTTPException(409, "This candidate pool is already optimizing.")
+            settings = payload.model_dump()
+            status = application.state.pool_store.create_optimization(
+                pool_id, settings
+            )
+        except ValueError:
+            raise HTTPException(404, "Candidate pool was not found.") from None
+        except FileNotFoundError:
+            raise HTTPException(
+                409, "Candidate collection must finish before optimization."
+            ) from None
+        background_tasks.add_task(
+            PoolOptimizationRunner(application.state.pool_store).run,
+            pool_id,
+            settings,
+        )
+        return status
+
+    @application.get("/api/candidate-pools/{pool_id}/optimization/status")
+    def candidate_pool_optimization_status(pool_id: str):
+        try:
+            return application.state.pool_store.read_optimization_status(pool_id)
+        except (FileNotFoundError, ValueError):
+            raise HTTPException(404, "Optimization job was not found.") from None
+
+    @application.get("/api/candidate-pools/{pool_id}/optimization")
+    def candidate_pool_optimization_result(pool_id: str):
+        try:
+            return application.state.pool_store.read_optimization(pool_id)
+        except (FileNotFoundError, ValueError):
+            raise HTTPException(404, "Optimization result was not found.") from None
+
+    @application.post("/api/compatibility/validate")
+    def compatibility_validate(payload: CompatibilityBuildRequest):
+        return validate_build(payload.model_dump(exclude_none=True))
 
     @application.post("/api/predict")
     def predict(payload: PredictionRequest):

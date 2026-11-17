@@ -74,6 +74,29 @@ result = validate_build(
 )
 ```
 
-The next pipeline stage must populate these fields from a reviewed component
-catalog before calling the validator. SerpAPI titles and prices alone are not
-enough to mark a build compatible.
+## Specification enrichment
+
+`catalog/specification_enrichment.py` converts structured product-detail
+label/value pairs into the fields consumed by the validator. The candidate-pool
+collector first applies any reviewed local catalog match, then requests a
+limited number of SerpAPI product-detail records for still-incomplete offers.
+
+Every parsed field retains evidence: the source type and URL, original
+specification label/value, retrieval time, and parser version. Local reviewed
+values take precedence over web values. Missing or ambiguous values remain
+unknown. An explicit capacity or interface token in an exact offer title may be
+used for RAM/SSD capacity discovery, but a title is never proof of socket,
+physical clearance, CPU support, or power connectors. Product-family capacity
+lists are rejected as ambiguous.
+
+PCIe GPUs using fewer electrical lanes (for example, PCIe 4.0 x4) can pass the
+physical x16-slot check. A newer link generation may produce a warning instead
+of a false incompatibility. Cooler thermal-capacity ratings are advisory because
+vendors do not publish a standardized value; socket support and case clearance
+remain hard requirements.
+
+The API exposes `POST /api/compatibility/validate` for one structured build.
+The NSGA-II pipeline in `optimizer/nsga2_optimizer.py` now generates complete
+candidate combinations and submits every evaluated chromosome to this same
+validator. Only `COMPATIBLE` builds that also satisfy budget, minimum capacity,
+and performance-data constraints can enter the Pareto recommendations.

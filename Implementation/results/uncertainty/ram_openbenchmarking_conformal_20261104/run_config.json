@@ -1,0 +1,21 @@
+{
+  "confidence": 0.9,
+  "seeds": [
+    20261104,
+    20261105,
+    20261106,
+    20261107,
+    20261108
+  ],
+  "partition_ratio": {
+    "train": 0.64,
+    "calibration": 0.16,
+    "test": 0.2
+  },
+  "partition_unit": "canonical hardware group",
+  "model_selection": "Fixed predeclared experimental hyperparameters and tree count; no calibration or test labels used for fitting.",
+  "interpretation": {
+    "row": "Exploratory interval for one context; rows can be dependent within hardware.",
+    "hardware_all_contexts": "Conservative group-max interval covering every retained context of a hardware model."
+  }
+}

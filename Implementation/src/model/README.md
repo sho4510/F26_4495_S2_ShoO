@@ -4,78 +4,25 @@ This directory contains model architectures and versioned trained weights only.
 HTTP endpoints live in `src/api`, inference orchestration in `src/runtime`, scoring
 in `src/scorer`, and product-specification lookup in `src/catalog`.
 
-## What I implemented
+## What was implemented
 
-For the component-performance part of this project, I:
+The component-performance and recommendation pipeline now:
 
-- prepared separate CPU, GPU, RAM, SSD, and HDD benchmark prediction tasks;
-- compared CatBoost and Transformer models with hardware-model holdouts instead
-  of randomly mixing rows from the same hardware across Train and Test;
-- selected ten CatBoost targets for the current web application while retaining
-  Transformer weights as research comparisons;
-- kept different benchmark units separate, normalized predictions against fixed
-  references, and combined normalized indices only in the workload scorer;
-- added the official STREAM complete-system table as an external memory-bandwidth
-  reference;
-- extracted OpenBenchmarking RAMspeed and STREAM Dynamic as separate memory
-  evaluation targets instead of merging them with PassMark RAM values;
-- trained and evaluated an exploratory RAMspeed CatBoost model; and
-- evaluated 90% plausible prediction ranges using five seeded,
-  hardware-disjoint Train/Calibration/Test splits.
+- prepares separate CPU, GPU, RAM, SSD, and HDD benchmark targets;
+- evaluates CatBoost and Transformer with hardware-model holdouts instead of
+  randomly splitting repeated rows from the same hardware;
+- deploys ten CatBoost targets while retaining Transformer comparison weights;
+- normalizes source-specific benchmark predictions against fixed references
+  before combining them with explicit workload weights;
+- returns experimental 90% plausible intervals calibrated on hardware-disjoint
+  Train, Calibration, and Test partitions;
+- validates physical compatibility before accepting a complete PC build; and
+- passes compatible candidate builds to NSGA-II to optimize price, predicted
+  performance, and prediction uncertainty.
 
-The additional RAMspeed model and prediction intervals are research results.
-They have not replaced the ten deployed CatBoost models and are not yet returned
-by the production API.
-
-## Datasets used
-
-The project uses benchmark-result tables as prediction targets and separate
-specification catalogs as input features. A specification catalog does not
-become a performance label, and a research-only dataset is not silently included
-in the ten production models.
-
-### Production target datasets
-
-| Model output | Source dataset and external URL | Repository path | Role |
-|---|---|---|---|
-| CPU Blender samples/min | [Blender Open Data](https://opendata.blender.org/) | [raw archive](../../data/raw/blender/opendata-latest.zip), [processed CPU tables](../../data/processed/components_20261027/) | CPU rendering target |
-| GPU Blender samples/min | [Blender Open Data](https://opendata.blender.org/) | [raw archive](../../data/raw/blender/opendata-latest.zip), [processed GPU tables](../../data/processed/components_20261027/) | Single-GPU rendering target |
-| CPU Cinebench R23 single and multi | [CPU Benchmarks Compilation](https://www.kaggle.com/datasets/alanjo/cpu-benchmarks) | [CPU_r23_v2.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__cpu-benchmarks/extracted/CPU_r23_v2.csv) | CPU single- and multi-thread targets |
-| GPU Geekbench 2022 | [GPU CUDA, Metal, OpenCL and Vulkan Scores](https://www.kaggle.com/datasets/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan) | [GPU_scores_graphicsAPIs.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-scores-with-cuda-metal-opencl-vulkan/extracted/GPU_scores_graphicsAPIs.csv) | GPU compute target, conditioned on API backend |
-| RAM latency, uncached read and write | [DDR2/DDR3/DDR4/DDR5 RAM Benchmarks](https://www.kaggle.com/datasets/alanjo/ddr2ddr3ddr4ddr5-ram-benchmarks) | [RAM_Benchmarks_megalist.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ddr2ddr3ddr4ddr5-ram-benchmarks/extracted/RAM_Benchmarks_megalist.csv) | Three separate RAM targets |
-| SSD and HDD Disk Mark | [SSD and HDD Benchmarks](https://www.kaggle.com/datasets/alanjo/ssd-and-hdd-benchmarks) | [SSD_HDD_benchmarks_v9.csv](../../data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ssd-and-hdd-benchmarks/extracted/SSD_HDD_benchmarks_v9.csv) | Separate SSD and HDD targets |
-
-The Blender archive declares CC0 in its included license. The Kaggle download
-audit records the uploader-declared license as CC0 for the listed benchmark
-tables, but the original upstream source rights were not independently
-verified. Exact versions, hashes, download times, and table audits are stored in
-[`download_audit.json`](../../data/raw/component_refresh/20261027T052243769228Z/download_audit.json).
-
-### Specification feature catalogs
-
-| Component | Source and external URL | Repository path | Fields used |
-|---|---|---|---|
-| CPU | [Intel and AMD processors](https://www.kaggle.com/datasets/fiftin/intel-and-amd-processors) | [extracted tables](../../data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/extracted/) | Cores, threads, frequencies, caches, TDP and process node where an unambiguous model match exists |
-| GPU | [GPUs Specs From 1986 to 2026](https://www.kaggle.com/datasets/ellimaaac/gpus-specs-from-1986-to-2026) | [gpu_1986-2026.csv](../../data/raw/kaggle_additional/20261026T223403/ellimaaac__gpus-specs-from-1986-to-2026/extracted/gpu_1986-2026.csv) | FP32 throughput, bandwidth, VRAM, shader/RT/Tensor counts, clock, TDP and architecture |
-| GPU curated supplement | Project-maintained reference rows | [gpu_reference_specs_v3.csv](../../data/raw/gpu_reference_specs_v3.csv) | Missing GPU physical specifications and architecture labels |
-
-Hardware names are used for unambiguous joins and holdout grouping, not as model
-input features. Missing or conflicting specification matches remain missing
-instead of being guessed from another performance score.
-
-### Research and external-reference datasets
-
-| Dataset | External URL | Repository path | Status |
-|---|---|---|---|
-| OpenBenchmarking 2021 snapshot | [Zenodo record 5535465](https://doi.org/10.5281/zenodo.5535465) | [merge.csv](../../data/raw/openbenchmarking_zenodo_5535465/merge.csv) | RAMspeed follow-up and exploratory suite models; not a production target |
-| Official STREAM results | [STREAM site](https://www.cs.virginia.edu/stream/), [raw result table](https://www.cs.virginia.edu/stream/FTP/Tables/stream.csv) | External reference; not included in this minimal GitHub data bundle | Complete-system memory-bandwidth reference, not a retail DIMM target |
-
-The Zenodo OpenBenchmarking snapshot does not declare an explicit license value
-in its Rights field, so this project treats it as internal research evidence
-until reuse rights are clarified. SPEC, MLPerf, marketplace data, and other
-investigated sources are not training inputs for the ten selected production
-models. Their access decisions and limitations are recorded in
-[`BENCHMARK_DOWNLOAD_AUDIT.md`](../../data/raw/BENCHMARK_DOWNLOAD_AUDIT.md).
+The point predictions and intervals are model estimates, not measured universal
+whole-PC benchmark results. Blender GPU and SSD errors remain large enough that
+their intervals and ranking metrics must be considered with the point value.
 
 ## Files
 
@@ -144,8 +91,8 @@ a conservative engineering baseline for these reasons:
 
 1. CatBoost has lower unknown-hardware test MAPE on 14 of the original 19-task
    comparison and on 8 of the 10 targets selected for the application. The two
-   additional memory targets are separate follow-up experiments and do not
-   change that historical comparison.
+   newly prepared OpenBenchmarking memory targets are separate follow-up
+   experiments and do not change that historical comparison.
 2. The inputs are heterogeneous tabular specifications with missing values and
    categorical fields. CatBoost produced strong results on these small-to-medium
    tabular datasets without requiring a neural inference path in the web API.
@@ -168,16 +115,9 @@ must be made using validation data or nested cross-validation and then evaluated
 once on untouched hardware. Selecting winners directly from the final test graph
 would leak test information and overstate expected production accuracy.
 
-## Held-out hardware evaluation
+## Held-out hardware accuracy
 
-This section reports two different experiments. The first compares model
-architectures. The second calibrates CatBoost prediction ranges. Their values
-must not be treated as one identical test run because they use different seeds
-and different partition roles.
-
-### Three-seed architecture comparison
-
-This table uses the same unknown-hardware splits and three seeds from
+The table uses the same unknown-hardware splits and three seeds from
 `results/model_performance.csv`. MAPE is lower-is-better. Spearman is
 higher-is-better and measures ranking, not absolute-score accuracy.
 
@@ -199,114 +139,262 @@ evidence, not a claim that one architecture wins every workload. The deployed
 CatBoost release uses seed 20261026; its release-specific results are documented
 in `results/README.md`.
 
-### Five-seed CatBoost interval validation
+### How to interpret the accuracy table
 
-This follow-up retrains CatBoost with five new deterministic seeds. Each seed
-uses hardware-disjoint Train, Calibration, and Test partitions. The plausible
-range columns are medians across seeds; coverage is the mean percentage of
-unknown-hardware Test rows inside the calibrated range.
+- **MAPE** is the mean absolute percentage difference between prediction and
+  measurement. A CatBoost MAPE of `10.28%` for Cinebench R23 multi means that
+  the absolute error averaged about 10.28% across that held-out test, not that
+  every CPU prediction is within 10.28%.
+- **Spearman** measures rank agreement. A high value can be useful to an EA that
+  must rank candidates even when absolute values remain imperfect.
+- Hardware identity groups, not randomly selected rows, are held out. Repeated
+  Blender scenes or benchmark contexts for one CPU/GPU therefore cannot be split
+  across Train and Test.
+- Metrics from different rows must not be compared as if they shared one test
+  population. For example, `5.96%` Cinebench CPU MAPE and `44.76%` SSD MAPE use
+  different hardware, features, targets and sample sizes.
+- The table is the frozen three-seed research comparison in
+  `results/model_performance.csv`. Adding a separate dataset does not change
+  these values until the affected task is rebuilt, both architectures are
+  retrained, and the same untouched hardware Test groups are evaluated again.
+- Blender CPU/GPU, SSD and some RAM targets have large absolute errors. The API
+  therefore returns experimental 90% plausible intervals, and NSGA-II treats
+  uncertainty as a separate objective rather than hiding it inside the workload
+  weights.
 
-| Component | Predicted performance | 90% plausible range | Mean Test coverage |
-|---|---|---:|---:|
-| CPU | Blender CPU samples/min | prediction × 0.542–1.844 | 90.5% |
-| CPU | Cinebench R23 multi | prediction × 0.740–1.351 | 92.6% |
-| CPU | Cinebench R23 single | prediction × 0.866–1.155 | 89.7% |
-| GPU | Blender GPU samples/min | prediction × 0.508–1.969 | 88.8% |
-| GPU | Geekbench GPU 2022 | prediction × 0.638–1.568 | 93.0% |
-| RAM | Latency* | prediction × 0.616–1.624 | 89.8% |
-| RAM | Uncached read* | prediction × 0.675–1.483 | 89.5% |
-| RAM | Write* | prediction × 0.648–1.544 | 89.9% |
-| SSD | Disk Mark | prediction × 0.375–2.669 | 90.0% |
-| HDD | Disk Mark | prediction × 0.624–1.602 | 89.6% |
+### Exact deployed CatBoost release accuracy
 
-This table answers a different question from the architecture table: it asks
-how wide a CatBoost range must be to contain approximately 90% of unseen Test
-outputs. It does not compare CatBoost with Transformer.
+The API loads one production CatBoost bundle, not the mean of three research
+seeds. The following values come from
+`results/production_catboost_performance.csv` for that deployed release. Test
+MAPE and p95 APE are lower-is-better; Spearman is higher-is-better.
 
-### Additional RAMspeed follow-up
+| Component | Deployed target | Test MAPE | Test p95 APE | Spearman |
+|---|---|---:|---:|---:|
+| CPU | Blender CPU samples/min | 46.34% | 73.38% | 0.923 |
+| CPU | Cinebench R23 multi | 9.52% | 27.47% | 0.930 |
+| CPU | Cinebench R23 single | 5.79% | 13.51% | 0.896 |
+| GPU | Blender GPU samples/min | 60.85% | 201.32% | 0.934 |
+| GPU | Geekbench GPU 2022 | 20.36% | 48.45% | 0.977 |
+| RAM | Latency* | 21.77% | 55.04% | 0.613 |
+| RAM | Uncached read* | 20.37% | 66.55% | 0.848 |
+| RAM | Write* | 22.84% | 68.76% | 0.865 |
+| SSD | Disk Mark | 46.83% | 148.36% | 0.746 |
+| HDD | Disk Mark | 22.99% | 59.53% | 0.839 |
 
-OpenBenchmarking RAMspeed is kept separate because it has a different benchmark
-definition and source-native unit.
+The large Blender GPU and SSD p95 errors mean that some held-out devices are far
+outside the average error. Use the returned interval and ranking evidence; do
+not treat a point prediction as a measured benchmark result. The research table
+above remains useful for architecture comparison, while this deployed table is
+the more relevant statement about the running API.
 
-| Model | Test MAPE | Median plausible range | Mean row coverage | Calibration limitation |
-|---|---:|---:|---:|---|
-| Experimental RAMspeed CatBoost | 15.74% | prediction × 0.674–1.483 | 88.54% | As few as 10 groups; seed coverage 69.23–100% |
+## Dataset lineage and original sources
 
-The RAMspeed error is promising, but the Calibration sample is too small for a
-stable 90% range. It is not included in the deployed RAM score.
+“Dataset source” and “benchmark owner” are not always the same. Most component
+tables were retained from CC0 Kaggle packages that republished aggregate
+benchmark results. Blender was downloaded directly from Blender Open Data. The
+table below identifies both layers so that a Kaggle snapshot is not mistaken for
+an official benchmark-owner export.
 
-## How multiple datasets are combined
+| Deployed target | Dataset package actually used | Upstream benchmark/result source | Local retained data |
+|---|---|---|---|
+| Blender CPU/GPU samples per minute | [Blender Open Data](https://opendata.blender.org/) direct download | [Blender Benchmark and score definition](https://opendata.blender.org/about/) | `data/raw/blender/opendata-latest.zip`; processed `data/processed/components_20261027/blender_*_samples_per_minute.csv.gz` |
+| Cinebench R23 single/multi | [Kaggle CPU Benchmarks Compilation](https://www.kaggle.com/datasets/alanjo/cpu-benchmarks), `CPU_r23_v2.csv` | [Maxon Cinebench](https://www.maxon.net/en/cinebench); the retained target is specifically R23 | `data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__cpu-benchmarks/` |
+| Geekbench 5 GPU compute by CUDA/Metal/OpenCL/Vulkan | [Kaggle GPU CUDA/Metal/OpenCL/Vulkan Scores](https://www.kaggle.com/datasets/alanjo/gpu-scores-with-cuda-metal-opencl-vulkan), `GPU_scores_graphicsAPIs.csv` | [Geekbench 5 Compute Browser](https://browser.geekbench.com/v5/compute) and [Geekbench 5 compute workload specification](https://www.geekbench.com/doc/geekbench5-compute-workloads.pdf) | `data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__gpu-scores-with-cuda-metal-opencl-vulkan/` |
+| PassMark RAM latency/read/write | [Kaggle DDR2/DDR3/DDR4/DDR5 RAM Benchmarks](https://www.kaggle.com/datasets/alanjo/ddr2ddr3ddr4ddr5-ram-benchmarks), `RAM_Benchmarks_megalist.csv` | [PassMark PerformanceTest memory suite](https://www.passmark.com/products/performancetest/) | `data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ddr2ddr3ddr4ddr5-ram-benchmarks/` |
+| PassMark SSD/HDD Disk Mark | [Kaggle SSD and HDD Benchmarks](https://www.kaggle.com/datasets/alanjo/ssd-and-hdd-benchmarks), `SSD_HDD_benchmarks_v9.csv` | [PassMark PerformanceTest disk suite](https://www.passmark.com/products/performancetest/) | `data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ssd-and-hdd-benchmarks/` |
+| CPU physical features | [Kaggle Intel and AMD Processors](https://www.kaggle.com/datasets/fiftin/intel-and-amd-processors) | Dataset claims Intel/AMD official-site collection; values remain reference candidates rather than manufacturer verification | `data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/` |
+| GPU physical features | [Kaggle GPUs Specs From 1986 to 2026](https://www.kaggle.com/datasets/ellimaaac/gpus-specs-from-1986-to-2026) plus the retained v3 seed catalog | Specification join only; not a benchmark target | `data/raw/kaggle_additional/20261026T223403/ellimaaac__gpus-specs-from-1986-to-2026/` and `data/raw/gpu_reference_specs_v3.csv` |
+| Experimental RAMspeed | [Zenodo OpenBenchmarking/Phoronix snapshot, DOI 10.5281/zenodo.5535465](https://zenodo.org/records/5535465) | [OpenBenchmarking RAMspeed profile](https://openbenchmarking.org/test/pts/ramspeed) | `data/raw/openbenchmarking_zenodo_5535465/merge.csv`; processed `data/processed/additional_memory_20261104/ram_openbenchmarking_ramspeed_2021.csv.gz` |
+| External STREAM reference | [University of Virginia STREAM public table](https://www.cs.virginia.edu/stream/) | [STREAM reference and byte-counting definition](https://www.cs.virginia.edu/stream/ref.html) | `data/raw/stream_official/stream.csv`; not used to fit a deployed model |
 
-Each benchmark dataset has its own prediction target. For example, the
-Cinebench model predicts Cinebench points, the Blender model predicts Blender
-samples/minute, and the RAMspeed experiment predicts its source-native value.
-Their raw outputs are not directly averaged because they use different units,
-versions, settings, and hardware populations.
+The source package metadata and licenses are retained beside each Kaggle ZIP as
+`metadata.json` and `manifest.json`. The reproducible task construction and
+source audit are implemented in `src/process/catboost_datasets.py`. Dataset
+descriptions are evidence about provenance, not independent verification that
+every republished score or physical specification is correct.
+
+## How each benchmark is measured
+
+Use the exact benchmark version, test context and device selection recorded by
+the target. Scores from different major versions or APIs are different targets.
+For a new collection, record software version, OS, driver, backend/API, power
+limits, cooling state and at least three repeated runs; the project convention
+is to store the median while retaining the individual measurements.
+
+| Benchmark target | What it measures | Reproduction procedure and required context |
+|---|---|---|
+| Blender CPU/GPU samples/min | Cycles path-tracing samples completed per minute; higher is better | Use the official Blender Benchmark launcher, select exactly one CPU or GPU device, and run the official scenes. Keep Blender version, scene and script checksums, backend and OS fixed. The official site also documents an offline command. This project predicts per-scene samples/min and groups/medians measurements by hardware, context and OS. |
+| Blender legacy render seconds | Time to complete a recorded Blender scene; lower is better | Use the exact Blender build, scene, script checksum, backend and device recorded by the row. This remains a research target and is not mixed numerically with samples/min. |
+| Cinebench R23 single | R23 CPU render score using one core/thread path; higher is better | Run the **R23** CPU Single Core test and record its points. Record the exact R23 build and test duration. Do not substitute Cinebench 2024/2026 or compare their scores: Maxon explicitly changes workloads and score ranges between releases. |
+| Cinebench R23 multi | R23 CPU render score using the configured CPU threads; higher is better | Run the **R23** CPU Multi Core test with the default comparable configuration, record points and thread count, and keep power/cooling settings stable. The retained table is an aggregate snapshot, so a new measurement is a new versioned observation rather than proof of exact historical reproduction. |
+| Geekbench 5 GPU compute | Compute-workload score for one API; higher is better | Run the Geekbench 5 Compute Benchmark, select one API (`CUDA`, `Metal`, `OpenCL` or `Vulkan`) and record the API-specific score. Never compare or average different APIs without retaining the API as context. The retained Kaggle package says each GPU/API value averages at least five uploaded Geekbench 5 results. |
+| PassMark RAM read/write/latency | Memory-subsystem uncached read, write and latency behavior | Run the standard memory suite in the exact PerformanceTest release and record the individual uncached-read, write and latency results. The retained 2022 table omits exact benchmark version and host CPU/channel/timing details, so this project labels its native units unverified and does **not** claim that a current run is strictly comparable. |
+| PassMark Disk Mark | Aggregate storage performance from sequential and random/IOPS tests; higher is better | Run the standard Disk suite against the selected drive and record Disk Mark plus the individual sequential/read-write and random/IOPS results. Record PerformanceTest version, drive firmware, capacity, interface, cache policy and free-space state. The retained snapshot omits benchmark version, so current measurements must be stored as a new context. |
+| OpenBenchmarking RAMspeed | System-memory throughput under a selected RAMspeed configuration; higher is better | Install Phoronix Test Suite and run `phoronix-test-suite benchmark ramspeed`. Record the exact profile version (the retained profile line is `pts/ramspeed`), compiler flags, operation/data type, module population, CPU and motherboard. This target is research-only because the 2021 snapshot lacks enough host detail. |
+| STREAM | Sustainable memory bandwidth for Copy, Scale, Add and Triad kernels | Build and run the official STREAM source with arrays much larger than cache. STREAM reports Copy/Scale/Add/Triad bandwidth and normally retains the best of repeated trials. Record compiler/options, array size, threads, sockets and memory topology. It is currently external validation only, not a DIMM-model training target. |
+
+PassMark’s current documentation describes CPU, memory and disk as suites of
+multiple subtests. That explains the benchmark meaning but does not recover the
+missing version/configuration of the retained 2022 aggregate tables. The README
+therefore distinguishes “how to make a new controlled measurement” from “how
+the historical aggregate was produced.”
+
+## Multiple datasets and score integration
+
+Different benchmark datasets are modeled as separate targets. A model trained
+on Cinebench predicts Cinebench points, a Blender model predicts Blender
+samples/minute, and a RAMspeed model predicts its own source-native value. Raw
+values from different benchmarks are never averaged because their units,
+versions, settings, and hardware populations differ.
 
 ```text
 Hardware specifications
   -> one model per benchmark target
   -> native benchmark predictions
   -> normalize each prediction against a matching fixed reference (100)
-  -> combine normalized indices with workload-specific weights
+  -> combine normalized indices with workload weights
 ```
 
-The final aggregation is performed by `src/scorer/component_scoring.py`. It uses
-a weighted geometric mean of positive normalized indices. This keeps every
-model independently auditable and avoids treating unrelated raw benchmark
-numbers as though they were on the same scale.
+The final combination is handled by `src/scorer/component_scoring.py`, not by
+the model files in this directory. It uses a weighted geometric mean of positive
+normalized indices. Therefore, "multiple datasets" means multiple independently
+auditable predictions followed by reference normalization; it does not mean
+concatenating unrelated target columns or taking a simple arithmetic average.
 
-### Additional memory evidence
+For a higher-is-better benchmark:
+
+```text
+normalized score = 100 × prediction / matching reference
+```
+
+For latency or render time, where lower is better:
+
+```text
+normalized score = 100 × matching reference / prediction
+```
+
+The workload total is:
+
+```text
+total = 100 × product((normalized score / 100) ^ workload weight)
+```
+
+Current primary workload weights are fixed before EA optimization:
+
+| Profile | Metrics and weights |
+|---|---|
+| `balanced_compute` | 15% CPU single + 35% CPU multi + 50% GPU compute |
+| `cpu_compute` | 30% CPU single + 70% CPU multi |
+| `cpu_render` | 100% Blender CPU samples/min |
+| `gpu_render` | 100% Blender GPU samples/min |
+| `full_components_experimental` | 6% CPU single + 14% CPU multi + 50% GPU compute + 6% RAM read + 6% RAM write + 3% inverse RAM latency + 15% SSD Disk Mark |
+
+The deployed RAM component is 40% read, 40% write and 20% inverse latency. The
+future `RAM_with_ramspeed_experimental` definition is 30% read, 30% write, 15%
+inverse latency and 25% RAMspeed, but it remains unavailable until a production
+RAMspeed model exists. The deployed `40:40:20` is exactly `30:30:15`
+renormalized over the three currently available signals.
+
+Model MAPE does not determine workload importance. Accuracy is represented by
+the prediction interval and by a separate NSGA-II uncertainty objective. The API
+also returns `equal_weight_sensitivity_score`, which recomputes the same required
+metrics with equal weights. A large difference from the primary score indicates
+weight sensitivity; it does not replace the selected workload score. If a
+required metric is missing, the scorer returns no total instead of silently
+redistributing its weight.
+
+The newly added memory sources are:
 
 | Source/target | Evidence | Current use |
 |---|---:|---|
-| Official STREAM complete-system results | 1,018 rows | External memory-bandwidth reference only |
+| Official STREAM complete-system table | 1,018 rows | External memory-bandwidth reference only |
 | OpenBenchmarking RAMspeed 2021 | 99 rows, 80 configuration groups | Separate experimental CatBoost evaluation |
 | OpenBenchmarking STREAM Dynamic 2021 | 11 rows, 10 configuration groups | Too small for reliable three-way calibration |
 
-Official STREAM does not provide enough retail DIMM identity, timings,
-motherboard, channel topology, and host information for the deployed DIMM-level
-predictor. It is therefore not mixed into the PassMark RAM targets.
+Official STREAM results do not provide enough retail DIMM identity, timings,
+motherboard, channel topology, and host details for the deployed DIMM predictor.
+They are intentionally not mixed into the PassMark RAM targets. Source and hash
+metadata are stored under `data/raw/stream_official/`; normalized follow-up
+tables are under `data/processed/additional_memory_20261104/`.
 
-The RAMspeed follow-up produced `15.74%` mean unknown-configuration Test MAPE
-across five seeds. However, a Calibration partition contained as few as ten
-independent groups, and hardware-level interval coverage varied from `60%` to
-`100%`. I therefore kept it as research evidence instead of adding it to the
-production RAM score.
+The OpenBenchmarking RAMspeed experiment produced `15.74%` mean unknown-
+configuration Test MAPE across five seeds. Its Calibration partition contained
+as few as ten independent groups, however, and hardware-level coverage ranged
+from `60%` to `100%`. It is therefore not registered in the production runtime
+or included in the RAM component score. The experiment stores evaluation
+predictions rather than a deployable production weight bundle.
 
-## How the five-seed 90% ranges were calculated
+## Experimental 90% prediction intervals
 
-For every seed, canonical hardware groups were assigned to three disjoint
-partitions:
+The new interval experiment uses three disjoint partitions for every seed:
 
 ```text
-64% Train       -> model fitting only
-16% Calibration -> finite-sample 90th-percentile error only
-20% Test        -> final coverage measurement only
+64% Train       -> fit the model only
+16% Calibration -> calculate the finite-sample 90th-percentile error
+20% Test        -> evaluate coverage once
 ```
 
-The Calibration score is absolute log error. This creates a multiplicative
-range that remains positive:
+Canonical hardware groups, rather than individual rows, are assigned to
+partitions. Five deterministic random seeds (`20261104` through `20261108`) were
+used. The calibration score is absolute log error, producing a multiplicative
+interval:
 
 ```text
 error = abs(log(measured) - log(predicted))
-range = [prediction / exp(q90), prediction * exp(q90)]
+interval = [prediction / exp(q90), prediction * exp(q90)]
 ```
 
-The reported factors in the held-out evaluation table are medians across seeds
-`20261104` through `20261108`. They are plausible ranges, not a guarantee that
-every seed or every new hardware generation achieves exactly 90% coverage. CPU
-single-thread and GPU
-Blender have substantial split variation. SSD reaches approximately 90%
-average coverage only with a very wide interval. Conservative intervals that
-cover every Blender context for one hardware model are even wider and are not
-yet useful for EA ranking.
+The factors below are the medians across seeds for one retained benchmark
+context. Coverage is the mean unknown-hardware Test coverage across the five
+seeds.
 
-The production weight bundles do not currently include `uncertainty.json`.
-Before exposing ranges through the API, the interval policy should be frozen and
-evaluated on a new untouched hardware release. The recommendation system must
-also decide whether the EA optimizes the point prediction, the conservative
-lower bound, or both as separate objectives.
+| Metric | Plausible interval | Mean Test coverage |
+|---|---:|---:|
+| CPU Blender render | prediction × 0.542–1.844 | 90.5% |
+| GPU Blender render | prediction × 0.508–1.969 | 88.8% |
+| CPU Cinebench multi | prediction × 0.740–1.351 | 92.6% |
+| CPU Cinebench single | prediction × 0.866–1.155 | 89.7% |
+| GPU Geekbench compute | prediction × 0.638–1.568 | 93.0% |
+| RAM latency | prediction × 0.616–1.624 | 89.8% |
+| RAM read | prediction × 0.675–1.483 | 89.5% |
+| RAM write | prediction × 0.648–1.544 | 89.9% |
+| SSD Disk Mark | prediction × 0.375–2.669 | 90.0% |
+| HDD Disk Mark | prediction × 0.624–1.602 | 89.6% |
+
+These are plausible ranges, not a claim that every random split has exactly 90%
+coverage. CPU single-thread and GPU Blender have substantial seed variation.
+SSD reaches approximately 90% average coverage only with a very wide interval.
+When every Blender context for one hardware model must be covered, the intervals
+become much wider, so those conservative intervals are not yet useful for EA
+ranking.
+
+The complete results are in
+[`results/uncertainty/catboost_conformal_20261104`](../../results/uncertainty/catboost_conformal_20261104/README.md),
+and the RAMspeed follow-up is in
+[`results/uncertainty/ram_openbenchmarking_conformal_20261104`](../../results/uncertainty/ram_openbenchmarking_conformal_20261104/README.md).
+The reproducible training/calibration entry point is
+`src/train/catboost_conformal.py`.
+
+The production API now returns experimental model-matched intervals from an
+`uncertainty.json` file in every deployed CatBoost task bundle. The runtime
+verifies that the model SHA-256 recorded by the interval artifact matches the
+loaded `catboost.cbm`. It returns a practical row-level interval and a wider
+hardware-level conservative interval. The scorer propagates both through the
+same reference normalization and weighted geometric mean used by the point score.
+
+These deployed intervals are **retrospective split-conformal diagnostics**. The
+current production model was originally fit on its Train and Validation rows, so
+the saved production Test predictions were divided by hardware group into a new
+Calibration subset and an Audit subset. This avoids calibrating and auditing on
+the same rows, but the historical Test release was already inspected during model
+development. Therefore the API labels these ranges experimental rather than
+claiming a prospective 90% guarantee. A new untouched hardware release is still
+required for that stronger claim.
+
+The reproducible deployment calibration entry point is
+`src/train/calibrate_production_uncertainty.py`; its task summary is stored in
+`model/weights/catboost_components/uncertainty_summary.csv`.
 
 ## Runtime flow
 

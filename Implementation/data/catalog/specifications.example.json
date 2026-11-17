@@ -1,0 +1,44 @@
+{
+  "records": [
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "brand": "Example Board Vendor",
+        "mpn": "EX-B650-ATX"
+      },
+      "features": {
+        "socket": "AM5",
+        "supported_cpu_models": ["AMD Ryzen 7 7800X3D"],
+        "memory_types": ["DDR5"],
+        "max_memory_gb": 128,
+        "memory_slots": 4,
+        "form_factor": "ATX",
+        "pcie_x16_slots": 1,
+        "storage_interfaces": ["M.2 NVMe", "SATA"],
+        "required_power_connectors": {"EPS 8-pin": 1}
+      },
+      "source_type": "manual_verified",
+      "source_url": "https://manufacturer.example/product/specifications",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "GPU",
+      "identifiers": {
+        "brand": "Example GPU Vendor",
+        "mpn": "EX-RTX4070-12G"
+      },
+      "features": {
+        "interface": "PCIe x16",
+        "pcie_generation": 4,
+        "length_mm": 300,
+        "slots": 3,
+        "board_power_w": 220,
+        "recommended_psu_w": 650,
+        "required_power_connectors": {"PCIe 8-pin": 1}
+      },
+      "source_type": "manual_verified",
+      "source_url": "https://manufacturer.example/product/specifications",
+      "status": "SOURCE_CONFIRMED"
+    }
+  ]
+}
