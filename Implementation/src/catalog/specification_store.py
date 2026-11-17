@@ -29,7 +29,6 @@ COMPONENTS = {
 SOURCE_PRIORITY = {
     "manual_verified": 100,
     "manufacturer": 90,
-    "open_icecat": 70,
     "serpapi_immersive_product": 50,
     "retailer": 30,
 }

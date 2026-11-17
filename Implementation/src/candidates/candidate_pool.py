@@ -11,7 +11,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from Implementation.src.api.serp_api import SearchError, safe_url
-from Implementation.src.catalog.icecat_client import IcecatClient, IcecatError
 from Implementation.src.catalog.specification_enrichment import (
     SpecificationEnricher,
     extract_identifiers,
@@ -34,7 +33,6 @@ REQUIRED_COMPONENTS = (
 )
 PERFORMANCE_COMPONENTS = {"CPU", "GPU", "RAM", "SSD", "HDD"}
 DETAIL_LIMIT_PER_COMPONENT = 3
-ICECAT_LIMIT_PER_COMPONENT = 3
 SEARCH_QUERIES = {
     "CPU": "desktop performance",
     "GPU": "desktop performance",
@@ -155,7 +153,6 @@ def create_search_plan(request: dict) -> dict:
         "listing_search_calls": len(searches),
         "fallback_search_calls": len(REQUIRED_COMPONENTS),
         "product_detail_calls": len(REQUIRED_COMPONENTS) * DETAIL_LIMIT_PER_COMPONENT,
-        "open_icecat_calls": len(REQUIRED_COMPONENTS) * ICECAT_LIMIT_PER_COMPONENT,
         "estimated_max_serpapi_calls": len(searches)
         + len(REQUIRED_COMPONENTS)
         + len(REQUIRED_COMPONENTS) * DETAIL_LIMIT_PER_COMPONENT,
@@ -164,11 +161,6 @@ def create_search_plan(request: dict) -> dict:
             "each category that returned zero retained candidates, plus at most 3 "
             "deduplicated product-detail lookups per category. Valid cache hits use "
             "no new call."
-        ),
-        "specification_call_explanation": (
-            "With Open Icecat credentials, at most 3 exact GTIN or brand-plus-MPN "
-            "datasheet lookups are attempted per component. This cache and call "
-            "budget are separate from SerpAPI."
         ),
         "scope_note": (
             "This stage collects offers and enriches explicit structured compatibility "
@@ -235,12 +227,6 @@ class CandidatePoolStore:
                 "fallback_search_failures": 0,
                 "local_specification_hits": 0,
                 "local_specification_writes": 0,
-                "open_icecat_requests": 0,
-                "open_icecat_calls": 0,
-                "open_icecat_cache_hits": 0,
-                "open_icecat_matches": 0,
-                "open_icecat_not_found": 0,
-                "open_icecat_failures": 0,
             },
             "candidate_counts": {},
             "errors": [],
@@ -308,7 +294,6 @@ class CandidatePoolBuilder:
         store: CandidatePoolStore,
         enricher: SpecificationEnricher | None = None,
         specification_store: SpecificationStore | None = None,
-        icecat: IcecatClient | None = None,
     ):
         self.search = search
         self.catalog = catalog
@@ -316,7 +301,6 @@ class CandidatePoolBuilder:
         self.store = store
         self.enricher = enricher or SpecificationEnricher()
         self.specification_store = specification_store
-        self.icecat = icecat
 
     def _conditions(self) -> dict:
         if self.predictor is None:
@@ -618,7 +602,6 @@ class CandidatePoolBuilder:
                 self.store.write_status(pool_id, status)
 
         detail_counts = {component: 0 for component in REQUIRED_COMPONENTS}
-        icecat_counts = {component: 0 for component in REQUIRED_COMPONENTS}
         retained_candidates = []
         for candidate in candidates.values():
             candidate["offers"].sort(
@@ -772,91 +755,6 @@ class CandidatePoolBuilder:
                 )
                 candidate["local_specification_id"] = saved["spec_id"]
                 status["api_calls"]["local_specification_writes"] += 1
-            if (
-                self.icecat is not None
-                and self.icecat.configured
-                and self.specification_store is not None
-                and candidate["missing_compatibility_fields"]
-                and self.icecat.can_lookup(candidate.get("identifiers"))
-                and icecat_counts[component] < ICECAT_LIMIT_PER_COMPONENT
-            ):
-                icecat_counts[component] += 1
-                status["api_calls"]["open_icecat_requests"] += 1
-                try:
-                    lookup = self.icecat.lookup(candidate["identifiers"])
-                    if lookup.get("cached"):
-                        status["api_calls"]["open_icecat_cache_hits"] += 1
-                    else:
-                        status["api_calls"]["open_icecat_calls"] += 1
-                    if lookup.get("found"):
-                        candidate["identifiers"] = {
-                            **candidate.get("identifiers", {}),
-                            **{
-                                key: value
-                                for key, value in lookup.get(
-                                    "identifiers", {}
-                                ).items()
-                                if value
-                            },
-                        }
-                        icecat_enrichment = self.enricher.enrich(
-                            component,
-                            {},
-                            lookup["details"],
-                            source_url=lookup.get("source_url"),
-                            source_type="open_icecat",
-                        )
-                        if icecat_enrichment["evidence"]:
-                            saved = self.specification_store.upsert(
-                                component,
-                                candidate["identifiers"],
-                                icecat_enrichment["features"],
-                                icecat_enrichment["evidence"],
-                                source_type="open_icecat",
-                                source_url=lookup.get("source_url"),
-                                status=icecat_enrichment["status"],
-                            )
-                            candidate["local_specification_id"] = saved["spec_id"]
-                            candidate["features"] = self._model_features(
-                                component,
-                                {**candidate["features"], **saved["features"]},
-                                candidate["identifiers"],
-                            )
-                            rechecked = self.enricher.enrich(
-                                component, candidate["features"], None
-                            )
-                            candidate["specification_status"] = rechecked["status"]
-                            candidate["missing_compatibility_fields"] = rechecked[
-                                "missing_fields"
-                            ]
-                            candidate["compatibility_evidence"] = {
-                                **candidate["compatibility_evidence"],
-                                **saved["evidence"],
-                            }
-                            candidate["minimum_requirement_status"] = (
-                                self._minimum_status(
-                                    component,
-                                    candidate["features"],
-                                    plan["request"]["minimums"],
-                                )
-                            )
-                            status["api_calls"]["local_specification_writes"] += 1
-                            status["api_calls"]["open_icecat_matches"] += 1
-                        else:
-                            status["api_calls"]["open_icecat_not_found"] += 1
-                    else:
-                        status["api_calls"]["open_icecat_not_found"] += 1
-                except IcecatError as exc:
-                    status["api_calls"]["open_icecat_failures"] += 1
-                    errors.append(
-                        {
-                            "component": component,
-                            "stage": "open_icecat",
-                            "code": "SPECIFICATION_PROVIDER_ERROR",
-                            "message": str(exc),
-                        }
-                    )
-                status["errors"] = errors
             if candidate["minimum_requirement_status"] == "BELOW_MINIMUM":
                 continue
             if candidate["features"]:

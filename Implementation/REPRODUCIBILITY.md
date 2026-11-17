@@ -60,12 +60,9 @@ before redistributing the repository publicly.
 
 ## Environment
 
-From the repository root:
-
-```bash
-python -m venv .venv
-.venv/bin/pip install -r Implementation/requirements.txt
-```
+The release does not include a dependency lock or requirements file. Use a
+Python environment that already provides the packages imported by the training,
+inference, API, and optimization modules.
 
 ## Rebuild the selected CatBoost models
 

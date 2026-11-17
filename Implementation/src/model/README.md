@@ -205,8 +205,6 @@ an official benchmark-owner export.
 | PassMark SSD/HDD Disk Mark | [Kaggle SSD and HDD Benchmarks](https://www.kaggle.com/datasets/alanjo/ssd-and-hdd-benchmarks), `SSD_HDD_benchmarks_v9.csv` | [PassMark PerformanceTest disk suite](https://www.passmark.com/products/performancetest/) | `data/raw/component_refresh/20261027T052243769228Z/kaggle/alanjo__ssd-and-hdd-benchmarks/` |
 | CPU physical features | [Kaggle Intel and AMD Processors](https://www.kaggle.com/datasets/fiftin/intel-and-amd-processors) | Dataset claims Intel/AMD official-site collection; values remain reference candidates rather than manufacturer verification | `data/raw/kaggle_additional/20261026T223403/fiftin__intel-and-amd-processors/` |
 | GPU physical features | [Kaggle GPUs Specs From 1986 to 2026](https://www.kaggle.com/datasets/ellimaaac/gpus-specs-from-1986-to-2026) plus the retained v3 seed catalog | Specification join only; not a benchmark target | `data/raw/kaggle_additional/20261026T223403/ellimaaac__gpus-specs-from-1986-to-2026/` and `data/raw/gpu_reference_specs_v3.csv` |
-| Experimental RAMspeed | [Zenodo OpenBenchmarking/Phoronix snapshot, DOI 10.5281/zenodo.5535465](https://zenodo.org/records/5535465) | [OpenBenchmarking RAMspeed profile](https://openbenchmarking.org/test/pts/ramspeed) | `data/raw/openbenchmarking_zenodo_5535465/merge.csv`; processed `data/processed/additional_memory_20261104/ram_openbenchmarking_ramspeed_2021.csv.gz` |
-| External STREAM reference | [University of Virginia STREAM public table](https://www.cs.virginia.edu/stream/) | [STREAM reference and byte-counting definition](https://www.cs.virginia.edu/stream/ref.html) | `data/raw/stream_official/stream.csv`; not used to fit a deployed model |
 
 The source package metadata and licenses are retained beside each Kaggle ZIP as
 `metadata.json` and `manifest.json`. The reproducible task construction and
@@ -231,8 +229,6 @@ is to store the median while retaining the individual measurements.
 | Geekbench 5 GPU compute | Compute-workload score for one API; higher is better | Run the Geekbench 5 Compute Benchmark, select one API (`CUDA`, `Metal`, `OpenCL` or `Vulkan`) and record the API-specific score. Never compare or average different APIs without retaining the API as context. The retained Kaggle package says each GPU/API value averages at least five uploaded Geekbench 5 results. |
 | PassMark RAM read/write/latency | Memory-subsystem uncached read, write and latency behavior | Run the standard memory suite in the exact PerformanceTest release and record the individual uncached-read, write and latency results. The retained 2022 table omits exact benchmark version and host CPU/channel/timing details, so this project labels its native units unverified and does **not** claim that a current run is strictly comparable. |
 | PassMark Disk Mark | Aggregate storage performance from sequential and random/IOPS tests; higher is better | Run the standard Disk suite against the selected drive and record Disk Mark plus the individual sequential/read-write and random/IOPS results. Record PerformanceTest version, drive firmware, capacity, interface, cache policy and free-space state. The retained snapshot omits benchmark version, so current measurements must be stored as a new context. |
-| OpenBenchmarking RAMspeed | System-memory throughput under a selected RAMspeed configuration; higher is better | Install Phoronix Test Suite and run `phoronix-test-suite benchmark ramspeed`. Record the exact profile version (the retained profile line is `pts/ramspeed`), compiler flags, operation/data type, module population, CPU and motherboard. This target is research-only because the 2021 snapshot lacks enough host detail. |
-| STREAM | Sustainable memory bandwidth for Copy, Scale, Add and Triad kernels | Build and run the official STREAM source with arrays much larger than cache. STREAM reports Copy/Scale/Add/Triad bandwidth and normally retains the best of repeated trials. Record compiler/options, array size, threads, sockets and memory topology. It is currently external validation only, not a DIMM-model training target. |
 
 PassMark’s current documentation describes CPU, memory and disk as suites of
 multiple subtests. That explains the benchmark meaning but does not recover the
@@ -290,11 +286,7 @@ Current primary workload weights are fixed before EA optimization:
 | `gpu_render` | 100% Blender GPU samples/min |
 | `full_components_experimental` | 6% CPU single + 14% CPU multi + 50% GPU compute + 6% RAM read + 6% RAM write + 3% inverse RAM latency + 15% SSD Disk Mark |
 
-The deployed RAM component is 40% read, 40% write and 20% inverse latency. The
-future `RAM_with_ramspeed_experimental` definition is 30% read, 30% write, 15%
-inverse latency and 25% RAMspeed, but it remains unavailable until a production
-RAMspeed model exists. The deployed `40:40:20` is exactly `30:30:15`
-renormalized over the three currently available signals.
+The deployed RAM component is 40% read, 40% write and 20% inverse latency.
 
 Model MAPE does not determine workload importance. Accuracy is represented by
 the prediction interval and by a separate NSGA-II uncertainty objective. The API
@@ -303,27 +295,6 @@ metrics with equal weights. A large difference from the primary score indicates
 weight sensitivity; it does not replace the selected workload score. If a
 required metric is missing, the scorer returns no total instead of silently
 redistributing its weight.
-
-The newly added memory sources are:
-
-| Source/target | Evidence | Current use |
-|---|---:|---|
-| Official STREAM complete-system table | 1,018 rows | External memory-bandwidth reference only |
-| OpenBenchmarking RAMspeed 2021 | 99 rows, 80 configuration groups | Separate experimental CatBoost evaluation |
-| OpenBenchmarking STREAM Dynamic 2021 | 11 rows, 10 configuration groups | Too small for reliable three-way calibration |
-
-Official STREAM results do not provide enough retail DIMM identity, timings,
-motherboard, channel topology, and host details for the deployed DIMM predictor.
-They are intentionally not mixed into the PassMark RAM targets. Source and hash
-metadata are stored under `data/raw/stream_official/`; normalized follow-up
-tables are under `data/processed/additional_memory_20261104/`.
-
-The OpenBenchmarking RAMspeed experiment produced `15.74%` mean unknown-
-configuration Test MAPE across five seeds. Its Calibration partition contained
-as few as ten independent groups, however, and hardware-level coverage ranged
-from `60%` to `100%`. It is therefore not registered in the production runtime
-or included in the RAM component score. The experiment stores evaluation
-predictions rather than a deployable production weight bundle.
 
 ## Experimental 90% prediction intervals
 
@@ -369,12 +340,9 @@ When every Blender context for one hardware model must be covered, the intervals
 become much wider, so those conservative intervals are not yet useful for EA
 ranking.
 
-The complete results are in
-[`results/uncertainty/catboost_conformal_20261104`](../../results/uncertainty/catboost_conformal_20261104/README.md),
-and the RAMspeed follow-up is in
-[`results/uncertainty/ram_openbenchmarking_conformal_20261104`](../../results/uncertainty/ram_openbenchmarking_conformal_20261104/README.md).
 The reproducible training/calibration entry point is
-`src/train/catboost_conformal.py`.
+`src/train/catboost_conformal.py`. Generated experiment outputs are not stored
+in this release repository.
 
 The production API now returns experimental model-matched intervals from an
 `uncertainty.json` file in every deployed CatBoost task bundle. The runtime

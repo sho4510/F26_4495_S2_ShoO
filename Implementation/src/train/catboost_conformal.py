@@ -41,10 +41,6 @@ DEFAULT_PREPARED = Path(
     "component_validation_20261026/prepared_tasks"
 )
 DEFAULT_CONFIGS = Path("Implementation/src/model/weights/catboost_components")
-EXPERIMENTAL_METRICS = {
-    "ram_openbenchmarking_ramspeed_2021": "ram_ramspeed_experimental",
-    "ram_openbenchmarking_stream_2021": "ram_stream_experimental",
-}
 
 
 def finite_sample_quantile(scores: np.ndarray, confidence: float) -> float:
@@ -155,9 +151,7 @@ def calibrate_one(
 
     result = {
         "task": task.name,
-        "metric": SELECTION.get(
-            task.name, (EXPERIMENTAL_METRICS.get(task.name, task.name), "")
-        )[0],
+        "metric": SELECTION.get(task.name, (task.name, ""))[0],
         "component": task.component,
         "seed": seed,
         "confidence": confidence,
@@ -222,7 +216,7 @@ def main() -> int:
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     descriptors = json.loads((args.prepared / "task_descriptors.json").read_text())
-    eligible = set(SELECTION) | set(EXPERIMENTAL_METRICS)
+    eligible = set(SELECTION)
     selected = [
         descriptor
         for descriptor in descriptors

@@ -68,7 +68,6 @@ function renderPoolPlan(plan) {
   box.append(
     element("strong", "", `${plan.estimated_max_serpapi_calls} maximum SerpAPI calls`),
     element("p", "", plan.call_explanation),
-    element("p", "", `${plan.open_icecat_calls || 0} maximum exact-ID Open Icecat lookups when configured. ${plan.specification_call_explanation || ""}`),
     element("p", "", `${plan.required_components.join(", ")} · ${plan.request.currency} · ${plan.request.profile} · ${plan.request.condition}`),
     element("small", "", plan.scope_note)
   );
@@ -90,7 +89,6 @@ function renderPoolStatus(data) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
     box.append(element("p", "", `Product details: ${calls.product_detail_requests || 0} requests · ${calls.product_detail_calls || 0} new calls · ${calls.product_detail_cache_hits || 0} cache hits.`));
-    box.append(element("p", "", `Specification enrichment: ${calls.open_icecat_requests || 0} requests · ${calls.open_icecat_matches || 0} matched · ${calls.open_icecat_cache_hits || 0} cache hits · ${calls.open_icecat_failures || 0} errors.`));
   }
   if (data.next_step) box.append(element("small", "", data.next_step));
   if (data.errors?.length) {
@@ -468,7 +466,7 @@ async function initialize(attempt = 0) {
     $("pool-profile").replaceChildren(new Option("Default · Balanced compute", ""), ...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
     $("profile").disabled = false; $("profile-description").textContent = PROFILE_TEXT[state.profile]; $("evaluate").disabled = false;
     $("status-dot").className = "status-dot online";
-    $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? " · live search enabled" : " · local specs available"}${health.open_icecat_configured ? " · Open Icecat enabled" : ""}`;
+    $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? " · live search enabled" : " · local specs available"}`;
     renderEditor(); renderEvidence();
   } catch (error) {
     if (attempt < 5) {$("service-status").textContent = "Waiting for the prediction models…"; setTimeout(() => initialize(attempt + 1), 1500);}

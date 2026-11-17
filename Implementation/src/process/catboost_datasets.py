@@ -20,8 +20,6 @@ DATA = ROOT / "data"
 REFRESH = DATA / "raw/component_refresh/20261027T052243769228Z/kaggle"
 ADDITIONAL = DATA / "raw/kaggle_additional/20261026T223403"
 PREPARED = DATA / "processed/components_20261027"
-OPENBENCHMARKING = DATA / "raw/openbenchmarking_zenodo_5535465/merge.csv"
-STREAM_OFFICIAL = DATA / "raw/stream_official/stream.csv"
 
 
 def canonical(value: object) -> str:
@@ -590,7 +588,7 @@ def supplementary_tasks(cpus: dict) -> list[Task]:
             ],
         ).clean()
     )
-    f = pd.read_csv(OPENBENCHMARKING)
+    f = pd.read_csv(DATA / "raw/openbenchmarking_zenodo_5535465/merge.csv")
     x = enrich(f.descproc, cpus, CPU_NUM)
     x["group"] = f.descproc.map(canonical)
     x["vendor"] = f.descproc.map(vendor)
@@ -615,109 +613,6 @@ def supplementary_tasks(cpus: dict) -> list[Task]:
             ],
         ).clean()
     )
-    return tasks
-
-
-def openbenchmarking_memory_tasks() -> list[Task]:
-    """Build separate RAM-configuration targets from OpenBenchmarking.
-
-    These are intentionally not merged with the PassMark RAM targets: the
-    benchmark units, host platforms and workload definitions differ.  The
-    records describe memory configurations rather than retail DIMM models, so
-    they remain exploratory and are not selected for the production scorer.
-    """
-
-    source = pd.read_csv(OPENBENCHMARKING, low_memory=False)
-    source = source[source.suite.isin(["pts-ramspeed", "pts-stream-dynamic"])].copy()
-    description = source.descproc.fillna("").astype(str)
-    modules = pd.to_numeric(
-        description.str.extract(r"^\s*(\d+)\s*x", expand=False), errors="coerce"
-    )
-    module_size = pd.to_numeric(
-        description.str.extract(
-            r"^\s*\d+\s*x\s*(\d+(?:\.\d+)?)\s*(?:GB|MB)\b",
-            flags=re.IGNORECASE,
-            expand=False,
-        ),
-        errors="coerce",
-    )
-    size_unit = description.str.extract(
-        r"^\s*\d+\s*x\s*\d+(?:\.\d+)?\s*(GB|MB)\b",
-        flags=re.IGNORECASE,
-        expand=False,
-    ).str.upper()
-    module_gb = module_size.where(size_unit.eq("GB"), module_size / 1024)
-    generation = description.str.extract(
-        r"\b(DDR[2345])\b", flags=re.IGNORECASE, expand=False
-    ).str.upper()
-    rate = pd.to_numeric(
-        description.str.extract(
-            r"(?:DDR[2345][- ]?)?(\d{3,5})(?=\s*(?:MT|MHz)\b)",
-            flags=re.IGNORECASE,
-            expand=False,
-        ),
-        errors="coerce",
-    )
-    target = pd.to_numeric(
-        source.perf.astype(str).str.extract(
-            r"^\s*([-+]?\d+(?:\.\d+)?)", expand=False
-        ),
-        errors="coerce",
-    )
-    frame = pd.DataFrame(
-        {
-            "module_count": modules,
-            "module_capacity_gb": module_gb,
-            "total_capacity_gb": modules * module_gb,
-            "rate_mt_s": rate,
-            "generation": generation.fillna("unknown"),
-            "context": source.suite,
-            "target": target,
-        }
-    )
-    # Keep equivalent configurations in the same holdout even when the source
-    # description also contains a DIMM vendor or model string.
-    frame["group"] = frame[
-        ["generation", "module_count", "module_capacity_gb", "rate_mt_s"]
-    ].apply(lambda row: "|".join(map(str, row.tolist())), axis=1)
-    valid = (
-        frame.module_count.notna()
-        & frame.module_capacity_gb.notna()
-        & frame.rate_mt_s.notna()
-        & frame.generation.ne("unknown")
-    )
-    frame = frame[valid].copy()
-    tasks = []
-    for suite, name, benchmark in (
-        ("pts-ramspeed", "ram_openbenchmarking_ramspeed_2021", "RAMspeed"),
-        (
-            "pts-stream-dynamic",
-            "ram_openbenchmarking_stream_2021",
-            "STREAM Dynamic",
-        ),
-    ):
-        part = frame[frame.context.eq(suite)].copy()
-        tasks.append(
-            Task(
-                name,
-                "RAM",
-                f"OpenBenchmarking {benchmark} 2021 snapshot",
-                "source_native_unverified",
-                True,
-                part,
-                [
-                    "module_count",
-                    "module_capacity_gb",
-                    "total_capacity_gb",
-                    "rate_mt_s",
-                ],
-                ["generation", "context"],
-                [
-                    "Exploratory configuration-level target. CPU, motherboard, channels, timings and exact test-profile version are unavailable.",
-                    "Kept separate from PassMark RAM targets; raw scores are never averaged across benchmarks.",
-                ],
-            ).clean()
-        )
     return tasks
 
 
@@ -789,11 +684,6 @@ def audit_sources() -> list[dict]:
             "eligible_exploratory",
             "Conditional suite model, only CPUs with physical specs. Unknown version/settings/units restrict interpretation.",
         ),
-        (
-            "raw/stream_official/stream.csv",
-            "external_validation_only",
-            "Official STREAM system-level results. CPU count and clock are available, but retail RAM identity, timings and host details are insufficient for a DIMM predictor.",
-        ),
     ):
         records.append(
             {
@@ -816,6 +706,5 @@ def load_tasks() -> tuple[list[Task], list[dict]]:
         *storage_tasks(),
         *blender_tasks(cpus, gpus),
         *supplementary_tasks(cpus),
-        *openbenchmarking_memory_tasks(),
     ]
     return tasks, audit_sources()

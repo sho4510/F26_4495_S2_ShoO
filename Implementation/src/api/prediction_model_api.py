@@ -31,7 +31,6 @@ from Implementation.src.candidates.candidate_pool import (
     create_search_plan,
 )
 from Implementation.src.catalog.feature_catalog import FeatureCatalog
-from Implementation.src.catalog.icecat_client import IcecatClient
 from Implementation.src.catalog.specification_store import SpecificationStore
 from Implementation.src.compatibility.validator import REQUIRED_PARTS, validate_build
 from Implementation.src.optimizer.nsga2_optimizer import PoolOptimizationRunner
@@ -196,7 +195,6 @@ def create_app(
     catalog: FeatureCatalog | None = None,
     pool_root: Path | None = None,
     specification_db: Path | None = None,
-    icecat: IcecatClient | None = None,
 ) -> FastAPI:
     load_dotenv(IMPLEMENTATION.parent / ".env", override=False)
 
@@ -224,9 +222,6 @@ def create_app(
     application.state.model_error = None
     application.state.search = search or SerpAPIClient(
         cache_dir=IMPLEMENTATION / "data/cache/shopping"
-    )
-    application.state.icecat = icecat or IcecatClient(
-        cache_dir=IMPLEMENTATION / "data/cache/icecat"
     )
     application.state.pool_store = CandidatePoolStore(
         pool_root or IMPLEMENTATION / "data/candidate_pools"
@@ -278,7 +273,6 @@ def create_app(
             "status": "ok" if application.state.predictor else "degraded",
             "model_ready": application.state.predictor is not None,
             "search_configured": application.state.search.configured,
-            "open_icecat_configured": application.state.icecat.configured,
             "model_release": application.state.predictor.bundle.name
             if application.state.predictor
             else None,
@@ -364,7 +358,6 @@ def create_app(
             application.state.predictor,
             application.state.pool_store,
             specification_store=application.state.specification_store,
-            icecat=application.state.icecat,
         )
         background_tasks.add_task(builder.build, status["pool_id"], plan)
         return {
@@ -375,11 +368,7 @@ def create_app(
                 "fallback_search_calls": plan["fallback_search_calls"],
                 "estimated_max_serpapi_calls": plan["estimated_max_serpapi_calls"],
                 "product_detail_calls": plan["product_detail_calls"],
-                "open_icecat_calls": plan["open_icecat_calls"],
                 "call_explanation": plan["call_explanation"],
-                "specification_call_explanation": plan[
-                    "specification_call_explanation"
-                ],
                 "scope_note": plan["scope_note"],
             },
         }

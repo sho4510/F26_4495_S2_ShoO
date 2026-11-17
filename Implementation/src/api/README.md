@@ -89,7 +89,6 @@ fresh collection has this fixed upper bound:
 Up to 1 broader fallback × 8 categories = 8 fallback calls
 Up to 3 structured product-detail requests × 8 categories = 24 detail calls
 Maximum = 48 SerpAPI calls
-Optional: up to 3 Open Icecat lookups × 8 categories = 24 exact-ID lookups
 ```
 
 A valid local search-cache hit consumes no new application request, so a
@@ -98,11 +97,6 @@ repeated identical collection can use zero new calls. The job status reports
 and `cache_hits` separately. Failed or timed-out attempts can still consume
 provider quota, so the provider account dashboard remains authoritative for
 billing.
-
-Open Icecat calls use a separate cache and counter. They run only when Open
-Icecat is configured, required fields are still missing, and a candidate has a
-GTIN or an exact brand-plus-MPN identity. Provider product IDs and titles are
-not sent as substitutes for an MPN.
 
 ```text
 POST /api/candidate-pools/plan
@@ -143,20 +137,6 @@ The read-only `/api/specifications` and `/api/specifications/stats` endpoints
 show catalog contents and coverage; reviewed imports use
 `python -m Implementation.src.catalog.specification_import`.
 
-For automatic Open Icecat enrichment, register an Open Icecat channel-partner
-account and add one of these settings to the project `.env`:
-
-```text
-ICECAT_USERNAME=your_open_icecat_username
-# Or use the token issued in MyIcecat:
-# ICECAT_API_TOKEN=your_api_token
-# ICECAT_CONTENT_TOKEN=your_optional_content_token
-```
-
-The API reports `open_icecat_requests`, `open_icecat_calls`,
-`open_icecat_cache_hits`, `open_icecat_matches`, `open_icecat_not_found`, and
-`open_icecat_failures` for every collection job.
-
 Candidate collection itself reports `ready_for_ea: false` because raw shopping
 offers have not yet passed combination-level checks. The optimization endpoint
 encodes one candidate index for each of the eight components, calls the shared
@@ -185,8 +165,6 @@ than returning an unverified recommendation.
   metadata.
 - `../catalog/feature_catalog.py`: Matches product names against local
   specification candidates.
-- `../catalog/icecat_client.py`: Exact GTIN/brand-plus-MPN Open Icecat JSON
-  lookup, identity verification, normalization, and long-term caching.
 - `../candidates/candidate_pool.py`: Creates the fixed search plan, collects
   offers in the background, records API usage, and stores versioned snapshots.
 - `../optimizer/nsga2_optimizer.py`: Generates categorical whole-PC
