@@ -1,0 +1,21 @@
+component,score,evaluation_scope,hardware_groups_mean,MAPE,p95_APE,Spearman,directly_comparable_to_composite
+CPU,equal_weight_geometric_composite,common held-out hardware with all five CPU benchmarks,24,5.313896,15.211480,0.942717,yes
+CPU,blender_cpu_samples_per_minute,same common held-out hardware subset,24,10.389273,28.997305,0.944408,yes
+CPU,cpu_cinebench_r23_multiScore,same common held-out hardware subset,24,8.222261,21.389896,0.960867,yes
+CPU,cpu_cinebench_r23_singleScore,same common held-out hardware subset,24,5.440013,12.543447,0.883056,yes
+CPU,cpu_passmark_cpuMark,same common held-out hardware subset,24,11.212703,33.750699,0.823083,yes
+CPU,cpu_passmark_threadMark,same common held-out hardware subset,24,6.315157,20.811717,0.639859,yes
+GPU,equal_weight_geometric_composite,common held-out hardware with all four GPU benchmarks,29,15.237593,38.857570,0.976000,yes
+GPU,blender_gpu_samples_per_minute,same common held-out hardware subset,29,47.192343,90.387567,0.967747,yes
+GPU,gpu_geekbench_2022,same common held-out hardware subset,29,15.671281,39.231177,0.976804,yes
+GPU,gpu_passmark_G2Dmark,same common held-out hardware subset,29,28.672713,50.444947,0.799884,yes
+GPU,gpu_passmark_G3Dmark,same common held-out hardware subset,29,17.375535,41.807990,0.965973,yes
+CPU,blender_cpu_samples_per_minute,current three-seed full per-task unknown-hardware test,,47.875208,87.237737,0.915332,no
+CPU,cpu_cinebench_r23_multiScore,current three-seed full per-task unknown-hardware test,,10.277269,21.552930,0.949914,no
+CPU,cpu_cinebench_r23_singleScore,current three-seed full per-task unknown-hardware test,,5.958378,13.256693,0.875754,no
+CPU,cpu_passmark_cpuMark,current three-seed full per-task unknown-hardware test,,27.458540,88.229652,0.950619,no
+CPU,cpu_passmark_threadMark,current three-seed full per-task unknown-hardware test,,22.718507,78.834647,0.900974,no
+GPU,blender_gpu_samples_per_minute,current three-seed full per-task unknown-hardware test,,36.771946,74.462704,0.963488,no
+GPU,gpu_geekbench_2022,current three-seed full per-task unknown-hardware test,,23.727340,57.748720,0.975542,no
+GPU,gpu_passmark_G2Dmark,current three-seed full per-task unknown-hardware test,,45.610842,155.797517,0.742553,no
+GPU,gpu_passmark_G3Dmark,current three-seed full per-task unknown-hardware test,,43.080251,121.628043,0.955876,no

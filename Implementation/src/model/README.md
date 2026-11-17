@@ -244,6 +244,12 @@ samples/minute, and a RAMspeed model predicts its own source-native value. Raw
 values from different benchmarks are never averaged because their units,
 versions, settings, and hardware populations differ.
 
+An experimental late-fusion evaluation also keeps the benchmark models
+independent, reference-normalizes their outputs, and combines them with an
+equal-weight geometric mean. Its reproducible three-seed results and limitations
+are in `results/experiments/multibenchmark_late_fusion/README.md`. The experiment
+is not loaded by the runtime API and does not replace the production scores.
+
 ```text
 Hardware specifications
   -> one model per benchmark target
