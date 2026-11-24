@@ -33,6 +33,8 @@ REQUIRED_COMPONENTS = (
 )
 PERFORMANCE_COMPONENTS = {"CPU", "GPU", "RAM", "SSD", "HDD"}
 DETAIL_LIMIT_PER_COMPONENT = 3
+MAX_DEPENDENCY_CPU_TARGETS = 2
+DEPENDENCY_COMPONENTS = ("Motherboard", "Cooler")
 SEARCH_QUERIES = {
     "CPU": "desktop performance",
     "GPU": "desktop performance",
@@ -146,21 +148,26 @@ def create_search_plan(request: dict) -> dict:
                     "limit": 20,
                 }
             )
+    dependency_search_calls = (
+        MAX_DEPENDENCY_CPU_TARGETS * len(DEPENDENCY_COMPONENTS)
+    )
     return {
         "request": normalized,
         "required_components": list(REQUIRED_COMPONENTS),
         "searches": searches,
         "listing_search_calls": len(searches),
         "fallback_search_calls": len(REQUIRED_COMPONENTS),
+        "dependency_search_calls": dependency_search_calls,
         "product_detail_calls": len(REQUIRED_COMPONENTS) * DETAIL_LIMIT_PER_COMPONENT,
         "estimated_max_serpapi_calls": len(searches)
         + len(REQUIRED_COMPONENTS)
+        + dependency_search_calls
         + len(REQUIRED_COMPONENTS) * DETAIL_LIMIT_PER_COMPONENT,
         "call_explanation": (
             "8 categories × 2 listing searches, at most one broader fallback for "
-            "each category that returned zero retained candidates, plus at most 3 "
-            "deduplicated product-detail lookups per category. Valid cache hits use "
-            "no new call."
+            "each category that returned zero retained candidates, up to 4 CPU-aware "
+            "motherboard/cooler searches, plus at most 3 deduplicated product-detail "
+            "lookups per category. Valid cache hits use no new call."
         ),
         "scope_note": (
             "This stage collects offers and enriches explicit structured compatibility "
@@ -225,6 +232,9 @@ class CandidatePoolStore:
                 "fallback_search_requests": 0,
                 "fallback_search_cache_hits": 0,
                 "fallback_search_failures": 0,
+                "dependency_search_requests": 0,
+                "dependency_search_cache_hits": 0,
+                "dependency_search_failures": 0,
                 "local_specification_hits": 0,
                 "local_specification_writes": 0,
             },
@@ -409,6 +419,56 @@ class CandidatePoolBuilder:
             return "UNVERIFIED"
         return "MINIMUM_MET" if value >= minimum else "BELOW_MINIMUM"
 
+    @staticmethod
+    def _dependency_targets(candidates: dict) -> list[dict]:
+        """Choose CPUs whose model/socket can guide compatible-part discovery."""
+
+        rows = []
+        for candidate in candidates.values():
+            if candidate.get("component") != "CPU":
+                continue
+            features = candidate.get("features") or {}
+            model = str(features.get("model") or candidate.get("name") or "").strip()
+            socket = str(features.get("socket") or "").strip()
+            if not model or not socket:
+                continue
+            completeness = sum(
+                features.get(field) is not None for field in ("model", "socket", "tdp_w")
+            )
+            price = min(
+                (
+                    float(offer["price"])
+                    for offer in candidate.get("offers", [])
+                    if isinstance(offer.get("price"), (int, float))
+                ),
+                default=float("inf"),
+            )
+            rows.append(
+                {
+                    "model": model,
+                    "socket": socket,
+                    "completeness": completeness,
+                    "price": price,
+                }
+            )
+        rows.sort(
+            key=lambda row: (
+                -row["completeness"],
+                row["price"],
+                row["model"].casefold(),
+            )
+        )
+        selected, seen = [], set()
+        for row in rows:
+            identity = (row["model"].casefold(), row["socket"].casefold())
+            if identity in seen:
+                continue
+            seen.add(identity)
+            selected.append({"model": row["model"], "socket": row["socket"]})
+            if len(selected) >= MAX_DEPENDENCY_CPU_TARGETS:
+                break
+        return selected
+
     def build(self, pool_id: str, plan: dict) -> None:
         status = self.store.read_status(pool_id)
         status["status"] = "COLLECTING"
@@ -489,9 +549,13 @@ class CandidatePoolBuilder:
                     "missing_compatibility_fields": [],
                     "minimum_requirement_status": minimum_status,
                     "predictions": {},
+                    "dependency_targets": [],
                     "offers": [],
                 },
             )
+            dependency_target = item_plan.get("dependency_target")
+            if dependency_target and dependency_target not in record["dependency_targets"]:
+                record["dependency_targets"].append(dependency_target)
             offer_key = (
                 listing.get("product_id"),
                 listing.get("merchant"),
@@ -601,9 +665,97 @@ class CandidatePoolBuilder:
                 status["errors"] = errors
                 self.store.write_status(pool_id, status)
 
+        # Motherboards and coolers are not independent of the CPU.  Once an
+        # evidence-backed CPU model/socket is known, issue a small number of
+        # targeted searches so the pool has a realistic chance of containing a
+        # compatible chain.  Search text is only discovery input; compatibility
+        # still requires structured/local evidence later in this method.
+        dependency_targets = self._dependency_targets(candidates)
+        dependency_plans = []
+        for target in dependency_targets:
+            for component in DEPENDENCY_COMPONENTS:
+                component_plans = [
+                    row for row in plan["searches"] if row["component"] == component
+                ]
+                subject = (
+                    f"{target['model']} {target['socket']} compatible"
+                    if component == "Motherboard"
+                    else f"{target['socket']} compatible"
+                )
+                if requested_condition != "any":
+                    subject = f"{subject} {requested_condition}"
+                dependency_plans.append(
+                    {
+                        "component": component,
+                        "band": "cpu_dependency",
+                        "query": subject,
+                        "min_price": min(row["min_price"] for row in component_plans),
+                        "max_price": max(row["max_price"] for row in component_plans),
+                        "limit": 20,
+                        "dependency_target": target,
+                    }
+                )
+        if dependency_plans:
+            base_completed = status["progress"]["completed_searches"]
+            status["progress"]["total_searches"] = base_completed + len(
+                dependency_plans
+            )
+            self.store.write_status(pool_id, status)
+        for dependency_index, dependency_plan in enumerate(dependency_plans, start=1):
+            status["api_calls"]["dependency_search_requests"] += 1
+            try:
+                response = self.search.search(
+                    dependency_plan["query"],
+                    dependency_plan["component"],
+                    plan["request"]["country"],
+                    dependency_plan["limit"],
+                    location=plan["request"]["location"],
+                    min_price=dependency_plan["min_price"],
+                    max_price=dependency_plan["max_price"],
+                    sort_by=None,
+                )
+                if response["cached"]:
+                    status["api_calls"]["cache_hits"] += 1
+                    status["api_calls"]["dependency_search_cache_hits"] += 1
+                else:
+                    status["api_calls"]["provider_request_attempts"] += 1
+                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["successful_new_calls"] += 1
+                for listing in response["results"]:
+                    retain_listing(dependency_plan, listing)
+            except SearchError as exc:
+                status["api_calls"]["dependency_search_failures"] += 1
+                if exc.provider_attempted:
+                    status["api_calls"]["provider_request_attempts"] += 1
+                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["failed_provider_calls"] += 1
+                errors.append(
+                    {
+                        "component": dependency_plan["component"],
+                        "stage": "cpu_dependency_search",
+                        "target": dependency_plan["dependency_target"],
+                        "code": exc.code,
+                        "message": str(exc),
+                    }
+                )
+            status["progress"]["completed_searches"] = base_completed + dependency_index
+            status["api_calls"]["completed_search_requests"] += 1
+            status["errors"] = errors
+            self.store.write_status(pool_id, status)
+
         detail_counts = {component: 0 for component in REQUIRED_COMPONENTS}
         retained_candidates = []
-        for candidate in candidates.values():
+        # Spend the limited detail lookups on dependency-targeted boards/coolers
+        # first. Broad discovery candidates remain available afterwards.
+        ordered_candidates = sorted(
+            candidates.values(),
+            key=lambda row: (
+                0 if row.get("dependency_targets") else 1,
+                row.get("component", ""),
+                row.get("name", ""),
+            ),
+        )
+        for candidate in ordered_candidates:
             candidate["offers"].sort(
                 key=lambda offer: (
                     offer.get("price") is None,

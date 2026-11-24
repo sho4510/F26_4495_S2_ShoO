@@ -366,6 +366,7 @@ def create_app(
                 "request": plan["request"],
                 "listing_search_calls": plan["listing_search_calls"],
                 "fallback_search_calls": plan["fallback_search_calls"],
+                "dependency_search_calls": plan["dependency_search_calls"],
                 "estimated_max_serpapi_calls": plan["estimated_max_serpapi_calls"],
                 "product_detail_calls": plan["product_detail_calls"],
                 "call_explanation": plan["call_explanation"],

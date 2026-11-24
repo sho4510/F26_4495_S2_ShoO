@@ -52,6 +52,13 @@ header('X-Content-Type-Options: nosniff');
     <div id="pool-plan" class="pool-plan" hidden></div>
     <button type="button" class="button primary" id="pool-start" hidden>Start candidate collection</button>
     <button type="button" class="button primary" id="pool-optimize" hidden>Generate and optimize verified builds</button>
+    <ol class="pipeline-flow" aria-label="Recommendation pipeline">
+      <li id="pipeline-plan" class="active"><span>1</span>Plan searches</li>
+      <li id="pipeline-collect"><span>2</span>Collect &amp; enrich</li>
+      <li id="pipeline-verify"><span>3</span>Verify &amp; predict</li>
+      <li id="pipeline-optimize"><span>4</span>NSGA-II optimize</li>
+      <li id="pipeline-recommend"><span>5</span>Recommendations</li>
+    </ol>
     <div id="pool-status" class="pool-status" role="status" hidden></div>
     <div id="optimization-results" class="optimization-results" hidden></div>
   </section>

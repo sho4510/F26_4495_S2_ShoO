@@ -146,6 +146,40 @@ def _unit_number(value: str, unit: str) -> float | None:
     return number
 
 
+def _power_watts(value: str) -> float | None:
+    """Return one explicit watt rating, excluding thermal conductivity.
+
+    Product pages sometimes label thermal-paste conductivity (for example,
+    ``14 W/mK``) as "cooling capacity".  It is not a cooler TDP rating and
+    must never be compared with CPU package power.
+    """
+
+    if re.search(r"w\s*/\s*m(?:k|\b)", value, re.IGNORECASE):
+        return None
+    matches = {
+        float(number.replace(",", "."))
+        for number in re.findall(
+            r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*w(?:att)?s?\b",
+            value,
+            re.IGNORECASE,
+        )
+    }
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
+def _gpu_slot_width(value: str) -> float | None:
+    """Parse physical GPU thickness without confusing PCIe link width."""
+
+    if re.search(r"pci(?:e| express)", value, re.IGNORECASE):
+        return None
+    match = re.search(
+        r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*(?:[- ]?slot|slots?)\b",
+        value,
+        re.IGNORECASE,
+    )
+    return float(match.group(1).replace(",", ".")) if match else None
+
+
 def _capacity_gb(value: str, *, require_unit: bool = False) -> float | None:
     """Parse one unambiguous advertised capacity."""
 
@@ -429,13 +463,17 @@ class SpecificationEnricher:
 
         elif component == "GPU":
             item = pair(r"bus interface", r"interface")
+            interface_match = re.search(
+                r"pci(?:e| express)(?:\s*(?:gen)?\s*\d(?:\.\d)?)?"
+                r"(?:\s*x\s*(1|4|8|16))?",
+                value(item),
+                re.IGNORECASE,
+            )
             interface = (
-                "PCIe x16"
-                if re.search(
-                    r"pci(?:e| express).*(?:x16|16x)",
-                    value(item),
-                    re.IGNORECASE,
-                )
+                f"PCIe x{interface_match.group(1)}"
+                if interface_match and interface_match.group(1)
+                else "PCIe"
+                if interface_match
                 else None
             )
             _put(extracted, evidence, "interface", interface, item, source_url)
@@ -443,8 +481,19 @@ class SpecificationEnricher:
             _put(extracted, evidence, "pcie_generation", _number(value(item)), item, source_url)
             item = pair(r"(?:card|product|gpu) length", r"^length$", r"^depth$")
             _put(extracted, evidence, "length_mm", _unit_number(value(item), "mm"), item, source_url)
-            item = pair(r"slot(?:s| width| thickness)")
-            _put(extracted, evidence, "slots", _number(value(item)), item, source_url)
+            item = pair(
+                r"^(?:gpu |card )?slot(?: width| thickness)$",
+                r"^slots? occupied$",
+                r"^width in slots$",
+            )
+            _put(
+                extracted,
+                evidence,
+                "slots",
+                _gpu_slot_width(value(item)),
+                item,
+                source_url,
+            )
             item = pair(r"board power", r"graphics card power", r"^tdp$")
             _put(extracted, evidence, "board_power_w", _number(value(item)), item, source_url)
             item = pair(r"recommended (?:system )?(?:power|psu)")
@@ -504,7 +553,14 @@ class SpecificationEnricher:
             item = pair(r"(?:cooler )?height")
             _put(extracted, evidence, "height_mm", _unit_number(value(item), "mm"), item, source_url)
             item = pair(r"cooling capacity", r"tdp support", r"thermal capacity")
-            _put(extracted, evidence, "cooling_capacity_w", _number(value(item)), item, source_url)
+            _put(
+                extracted,
+                evidence,
+                "cooling_capacity_w",
+                _power_watts(value(item)),
+                item,
+                source_url,
+            )
 
         # Never overwrite a local field with a lower-priority web field.
         merged = {**extracted, **fields}

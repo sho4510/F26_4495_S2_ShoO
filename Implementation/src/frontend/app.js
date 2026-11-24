@@ -16,6 +16,7 @@ let candidatePoolRequest = null;
 let poolPollTimer = null;
 let optimizationPollTimer = null;
 let currentCandidatePoolId = null;
+const PIPELINE_STAGES = ["plan", "collect", "verify", "optimize", "recommend"];
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -50,6 +51,13 @@ function notify(message, error = false) {
   $("notice").classList.toggle("error", error);
   $("notice").hidden = !message;
 }
+function setPipelineStage(stage, stateName = "active") {
+  const activeIndex = PIPELINE_STAGES.indexOf(stage);
+  PIPELINE_STAGES.forEach((name, index) => {
+    const node = $(`pipeline-${name}`);
+    node.className = index < activeIndex ? "done" : index === activeIndex ? stateName : "";
+  });
+}
 function candidatePoolPayload() {
   const value = id => $(id).value.trim();
   const request = {budget: Number(value("pool-budget")), minimums: {}};
@@ -73,6 +81,7 @@ function renderPoolPlan(plan) {
   );
   $("pool-currency").textContent = plan.request.currency;
   $("pool-start").hidden = false;
+  setPipelineStage("collect");
 }
 function renderPoolStatus(data) {
   const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
@@ -89,11 +98,17 @@ function renderPoolStatus(data) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
     box.append(element("p", "", `Product details: ${calls.product_detail_requests || 0} requests · ${calls.product_detail_calls || 0} new calls · ${calls.product_detail_cache_hits || 0} cache hits.`));
+    box.append(element("p", "", `CPU-aware compatibility searches: ${calls.dependency_search_requests || 0} requests · ${calls.dependency_search_cache_hits || 0} cache hits · ${calls.dependency_search_failures || 0} failed.`));
   }
   if (data.next_step) box.append(element("small", "", data.next_step));
   if (data.errors?.length) {
     const list = element("ul", "pool-errors");
-    data.errors.forEach(error => list.append(element("li", "", `${error.component} ${error.stage || `band ${error.band}`}: ${error.code.replaceAll("_", " ").toLowerCase()}`)));
+    data.errors.forEach(error => {
+      const component = error.component || "Pipeline";
+      const stage = error.stage || (error.band !== undefined ? `band ${error.band}` : "request");
+      const message = error.code ? error.code.replaceAll("_", " ").toLowerCase() : error.message || "unknown error";
+      list.append(element("li", "", `${component} ${stage}: ${message}`));
+    });
     box.append(element("small", "error-text", `${data.errors.length} provider operations reported errors. Attempts can consume quota even when they fail.`), list);
   }
 }
@@ -104,13 +119,32 @@ function renderOptimizationResult(result) {
     element("p", "", `${result.evaluated_unique_builds || 0} unique builds evaluated · ${result.compatible_builds_found || 0} verified within budget · ${result.pareto_builds_found || 0} Pareto builds.`)
   );
   if (!result.recommendations?.length) {
+    setPipelineStage("recommend", "error");
     const missing = result.diagnostics?.most_common_missing_fields || [];
     const failures = result.diagnostics?.most_common_failures || [];
-    box.append(element("p", "error-text", result.status === "BLOCKED_MISSING_COMPONENT_CANDIDATES" ? `Missing priced candidates: ${(result.missing_components || []).join(", ")}.` : "No build passed every compatibility, capacity, budget, and performance requirement."));
+    const failureNames = new Set(failures.map(row => row.check));
+    let reason = "No build passed every compatibility, capacity, budget, and performance requirement.";
+    if (result.status === "BLOCKED_MISSING_COMPONENT_CANDIDATES") {
+      reason = `Missing priced candidates: ${(result.missing_components || []).join(", ")}.`;
+    } else if (failureNames.has("socket.cpu_motherboard")) {
+      reason = "No compatible build: the available CPU and motherboard sockets do not match.";
+    } else if (failureNames.has("socket.cpu_support")) {
+      reason = "No compatible build: motherboard CPU/BIOS support could not be confirmed.";
+    } else if (failureNames.has("cooling.socket")) {
+      reason = "No compatible build: the available CPU cooler does not support the selected CPU socket.";
+    }
+    box.append(element("p", "error-text", reason));
     if (missing.length) box.append(element("p", "", `Most common missing specifications: ${missing.slice(0, 6).map(x => `${x.field} (${x.count})`).join(" · ")}`));
     if (failures.length) box.append(element("p", "", `Most common incompatibilities: ${failures.slice(0, 6).map(x => `${x.check} (${x.count})`).join(" · ")}`));
+    const socketExample = (result.diagnostics?.failure_examples || []).find(row => row.check === "socket.cpu_motherboard");
+    if (socketExample?.evidence) {
+      const cpuSocket = socketExample.evidence["CPU.socket"] || "unknown";
+      const boardSocket = socketExample.evidence["Motherboard.socket"] || "unknown";
+      box.append(element("p", "", `Example: CPU socket ${cpuSocket}; motherboard socket ${boardSocket}.`));
+    }
     return;
   }
+  setPipelineStage("recommend", "done");
   const highlightLabels = Object.fromEntries(Object.entries(result.highlights || {}).map(([label, id]) => [id, label.replaceAll("_", " ")]));
   const grid = element("div", "recommendation-grid");
   result.recommendations.forEach((build, index) => {
@@ -133,19 +167,25 @@ async function pollOptimization(poolId) {
     const status = await api("pool_optimization_status", {pool_id: poolId});
     const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
     box.append(element("strong", "", status.status), element("p", "", status.status === "OPTIMIZING" ? "NSGA-II is generating and verifying PC builds…" : `${status.evaluated_unique_builds || 0} unique builds evaluated.`));
-    if (["QUEUED", "OPTIMIZING"].includes(status.status)) optimizationPollTimer = setTimeout(() => pollOptimization(poolId), 1500);
-    else {
+    if (["QUEUED", "OPTIMIZING"].includes(status.status)) {
+      setPipelineStage("optimize");
+      optimizationPollTimer = setTimeout(() => pollOptimization(poolId), 1500);
+    } else if (status.result_available) {
       const result = await api("pool_optimization_result", {pool_id: poolId});
       renderOptimizationResult(result); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Run optimization again";
+    } else {
+      setPipelineStage("optimize", "error");
+      throw new Error(status.message || "The optimizer did not produce a result.");
     }
-  } catch (error) {notify(error.message, true); $("pool-optimize").disabled = false;}
+  } catch (error) {notify(error.message, true); setPipelineStage("optimize", "error"); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Try optimization again";}
 }
 async function startOptimization() {
   if (!currentCandidatePoolId) return;
   $("pool-optimize").disabled = true; $("pool-optimize").textContent = "Optimizing builds…";
   $("optimization-results").hidden = true;
+  setPipelineStage("optimize");
   try {await api("pool_optimize", {pool_id: currentCandidatePoolId}, {}); pollOptimization(currentCandidatePoolId);}
-  catch (error) {notify(error.message, true); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Generate and optimize verified builds";}
+  catch (error) {notify(error.message, true); setPipelineStage("optimize", "error"); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Generate and optimize verified builds";}
 }
 async function pollCandidatePool(poolId) {
   clearTimeout(poolPollTimer);
@@ -153,32 +193,37 @@ async function pollCandidatePool(poolId) {
     const status = await api("pool_status", {pool_id: poolId});
     renderPoolStatus(status);
     if (["QUEUED", "COLLECTING"].includes(status.status)) poolPollTimer = setTimeout(() => pollCandidatePool(poolId), 1500);
-    else {
+    else if (["COLLECTED", "PARTIAL"].includes(status.status)) {
       $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
       $("pool-start").textContent = status.status === "PARTIAL" ? "Retry failed searches using cache" : "Collect again";
       currentCandidatePoolId = poolId; $("pool-optimize").hidden = false;
+      setPipelineStage("verify");
+    } else {
+      throw new Error(status.message || `Candidate collection stopped with status ${status.status}.`);
     }
   } catch (error) {
-    renderPoolStatus({status: "ERROR", progress: {}, api_calls: {}, errors: [{message: error.message}]});
+    renderPoolStatus({status: "ERROR", progress: {}, api_calls: {}, errors: [{component: "Pipeline", stage: "status", message: error.message}]});
+    setPipelineStage("collect", "error");
     $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
   }
 }
 async function planCandidatePool() {
   $("pool-plan-button").disabled = true; $("pool-start").hidden = true;
   try {candidatePoolRequest = candidatePoolPayload(); renderPoolPlan(await api("pool_plan", {}, candidatePoolRequest));}
-  catch (error) {notify(error.message, true); candidatePoolPlan = null; candidatePoolRequest = null;}
+  catch (error) {notify(error.message, true); setPipelineStage("plan", "error"); candidatePoolPlan = null; candidatePoolRequest = null;}
   finally {$("pool-plan-button").disabled = false;}
 }
 async function startCandidatePool() {
   if (!candidatePoolPlan || !candidatePoolRequest) return;
   $("pool-start").textContent = "Collecting candidates…";
   $("pool-start").disabled = true; $("pool-plan-button").disabled = true;
+  setPipelineStage("collect");
   try {
     const job = await api("pool_create", {}, candidatePoolRequest);
     currentCandidatePoolId = job.pool_id; $("pool-optimize").hidden = true; $("optimization-results").hidden = true;
     renderPoolStatus(job); pollCandidatePool(job.pool_id);
   } catch (error) {
-    notify(error.message, true); $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
+    notify(error.message, true); setPipelineStage("collect", "error"); $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
   }
 }
 function markChanged(resetChecks = true) {
@@ -438,6 +483,7 @@ for (const id of ["pool-budget", "pool-country", "pool-location", "pool-profile"
   $(id).addEventListener("input", () => {
     if (id === "pool-country") $("pool-currency").textContent = COUNTRY_CURRENCY[$("pool-country").value || "ca"];
     candidatePoolPlan = null; candidatePoolRequest = null; currentCandidatePoolId = null; $("pool-start").hidden = true; $("pool-optimize").hidden = true; $("pool-plan").hidden = true; $("optimization-results").hidden = true;
+    setPipelineStage("plan");
   });
 }
 $("local-search").addEventListener("click", () => search(true));

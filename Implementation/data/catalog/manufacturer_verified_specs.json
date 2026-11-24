@@ -1,0 +1,188 @@
+{
+  "records": [
+    {
+      "component": "GPU",
+      "identifiers": {
+        "brand": "PNY",
+        "provider_product_id": "7153864321657392517",
+        "mpn": "VCG50608DFXPB1-O",
+        "gtin": "751492797076",
+        "model": "GeForce RTX 5060 8GB Overclocked Dual Fan"
+      },
+      "features": {
+        "interface": "PCIe x8",
+        "pcie_generation": 5,
+        "length_mm": 200,
+        "slots": 2,
+        "board_power_w": 145,
+        "recommended_psu_w": 550,
+        "required_power_connectors": {
+          "PCIe 8-pin": 1
+        },
+        "vram_gb": 8
+      },
+      "evidence": {
+        "interface": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "Bus Type", "source_value": "PCI-Express 5.0 x8"},
+        "pcie_generation": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "Bus Type", "source_value": "PCI-Express 5.0 x8"},
+        "length_mm": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "Card Dimensions", "source_value": "200 x 120 x 39.8 mm"},
+        "slots": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "Card Dimensions", "source_value": "2 Slot"},
+        "board_power_w": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "TDP", "source_value": "145 W"},
+        "recommended_psu_w": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "System Requirements", "source_value": "550 W or greater"},
+        "required_power_connectors": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "Power Input", "source_value": "One 8-pin"},
+        "vram_gb": {"source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf", "source_label": "Memory Size", "source_value": "8GB GDDR7"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.pny.com/file%20library/company/support/product%20brochures/geforce%20graphics/english/rtx-5060-8gb-dual-fan-oc-brochure.pdf",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "brand": "GIGABYTE",
+        "provider_product_id": "9699331705195982893",
+        "model": "A520M DS3H V2"
+      },
+      "features": {
+        "socket": "AM4",
+        "supported_cpu_models": ["amd ryzen 5 5500"],
+        "memory_types": ["DDR4"],
+        "max_memory_gb": 128,
+        "memory_slots": 4,
+        "form_factor": "Micro-ATX",
+        "pcie_x16_slots": 1,
+        "pcie_generation": 3,
+        "storage_interfaces": ["M.2 NVMe", "SATA"],
+        "required_power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 1
+        }
+      },
+      "evidence": {
+        "socket": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "CPU", "source_value": "AMD Socket AM4"},
+        "supported_cpu_models": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "CPU", "source_value": "AMD Ryzen 5000 Series processors"},
+        "memory_types": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Memory", "source_value": "DDR4"},
+        "max_memory_gb": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Memory", "source_value": "up to 128 GB"},
+        "memory_slots": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Memory", "source_value": "4 x DDR4 DIMM"},
+        "form_factor": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Form Factor", "source_value": "Micro ATX"},
+        "pcie_x16_slots": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Expansion Slots", "source_value": "1 x PCI Express x16"},
+        "pcie_generation": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Expansion Slots", "source_value": "PCIe 3.0 x16"},
+        "storage_interfaces": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Storage Interface", "source_value": "M.2 PCIe and SATA"},
+        "required_power_connectors": {"source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp", "source_label": "Internal I/O Connectors", "source_value": "1 x 24-pin ATX and 1 x 8-pin ATX 12V"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.gigabyte.com/Motherboard/A520M-DS3H-V2-rev-11/sp",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "PSU",
+      "identifiers": {
+        "brand": "Apevia",
+        "provider_product_id": "6662668930164263001",
+        "mpn": "ATX-PM850W PCIE5.0",
+        "model": "ATX-PM850W"
+      },
+      "features": {
+        "wattage": 850,
+        "form_factor": "ATX",
+        "power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 2,
+          "PCIe 8-pin": 4,
+          "12VHPWR": 1
+        }
+      },
+      "evidence": {
+        "wattage": {"source_url": "https://www.apevia.com/products-power-supply/atx-pm850w-pcie5-0", "source_label": "Max. Power", "source_value": "850W"},
+        "form_factor": {"source_url": "https://www.apevia.com/products-power-supply/atx-pm850w-pcie5-0", "source_label": "Product name", "source_value": "ATX-PM850W ATX 3.0"},
+        "power_connectors": {"source_url": "https://www.apevia.com/products-power-supply/atx-pm850w-pcie5-0", "source_label": "Connectors", "source_value": "1 x 20/24-pin, 2 x 4/8-pin EPS, 4 x 6+2-pin PCIe, 1 x 12VHPWR"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.apevia.com/products-power-supply/atx-pm850w-pcie5-0",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Case",
+      "identifiers": {
+        "brand": "NZXT",
+        "provider_product_id": "4393763785607919759",
+        "model": "H6 Flow"
+      },
+      "features": {
+        "motherboard_form_factors": ["ATX", "Micro-ATX", "Mini-ITX"],
+        "psu_form_factors": ["ATX"],
+        "max_gpu_length_mm": 365,
+        "max_gpu_slots": 7,
+        "max_cooler_height_mm": 163
+      },
+      "evidence": {
+        "motherboard_form_factors": {"source_url": "https://nzxt.com/en-intl/products/h6-flow", "source_label": "Motherboard Support", "source_value": "ATX, Micro-ATX, Mini-ITX"},
+        "psu_form_factors": {"source_url": "https://nzxt.com/en-intl/products/h6-flow", "source_label": "Power Supply Type", "source_value": "ATX"},
+        "max_gpu_length_mm": {"source_url": "https://nzxt.com/en-intl/products/h6-flow", "source_label": "GPU Clearance", "source_value": "365 mm"},
+        "max_gpu_slots": {"source_url": "https://nzxt.com/en-intl/products/h6-flow", "source_label": "Expansion Slots", "source_value": "7"},
+        "max_cooler_height_mm": {"source_url": "https://nzxt.com/en-intl/products/h6-flow", "source_label": "CPU Cooler Clearance", "source_value": "163 mm"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://nzxt.com/en-intl/products/h6-flow",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "brand": "ASUS",
+        "provider_product_id": "15562171242208377445",
+        "model": "TUF GAMING Z590-PLUS"
+      },
+      "features": {
+        "socket": "LGA1200",
+        "supported_cpu_models": ["intel core i5 11400f"],
+        "memory_types": ["DDR4"],
+        "max_memory_gb": 128,
+        "memory_slots": 4,
+        "form_factor": "ATX",
+        "pcie_x16_slots": 1,
+        "pcie_generation": 4,
+        "storage_interfaces": ["M.2 NVMe", "SATA"],
+        "required_power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 1
+        }
+      },
+      "evidence": {
+        "socket": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "CPU", "source_value": "Intel Socket LGA1200"},
+        "supported_cpu_models": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "CPU", "source_value": "11th Gen Intel Core processors; matched pool CPU is Intel Core i5-11400F"},
+        "memory_types": {"source_url": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1200/TUF_GAMING_Z590-PLUS/E18029_TUF_GAMING_Z590-PLUS_UM_v2_web_fix.pdf", "source_label": "Memory", "source_value": "DDR4"},
+        "max_memory_gb": {"source_url": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1200/TUF_GAMING_Z590-PLUS/E18029_TUF_GAMING_Z590-PLUS_UM_v2_web_fix.pdf", "source_label": "Memory", "source_value": "Max. 128GB"},
+        "memory_slots": {"source_url": "https://dlcdnets.asus.com/pub/ASUS/mb/LGA1200/TUF_GAMING_Z590-PLUS/E18029_TUF_GAMING_Z590-PLUS_UM_v2_web_fix.pdf", "source_label": "Memory", "source_value": "4 x DIMM"},
+        "form_factor": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "Form Factor", "source_value": "ATX"},
+        "pcie_x16_slots": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "Expansion Slots", "source_value": "1 x PCIe 4.0/3.0 x16"},
+        "pcie_generation": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "Expansion Slots", "source_value": "PCIe 4.0 x16 with 11th Gen processor"},
+        "storage_interfaces": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "Storage", "source_value": "3 x M.2 and 6 x SATA 6Gb/s"},
+        "required_power_connectors": {"source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/", "source_label": "Power related", "source_value": "1 x 24-pin and 1 x 8-pin +12V (plus optional 4-pin)"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-z590-plus/techspec/",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Cooler",
+      "identifiers": {
+        "brand": "Thermaltake",
+        "provider_product_id": "18402192898835700147",
+        "model": "TOUGHAIR 510"
+      },
+      "features": {
+        "supported_sockets": ["LGA1851", "LGA1700", "LGA1200", "LGA1156", "LGA1155", "LGA1151", "LGA1150", "AM5", "AM4"],
+        "height_mm": 159.5,
+        "cooling_capacity_w": 180
+      },
+      "evidence": {
+        "supported_sockets": {"source_url": "https://www.thermaltake.com/toughair-510-cpu-cooler.html", "source_label": "Compatibility", "source_value": "Intel LGA 1851/1700/1200/1156/1155/1151/1150; AMD AM5/AM4"},
+        "height_mm": {"source_url": "https://www.thermaltake.com/toughair-510-cpu-cooler.html", "source_label": "Dimensions", "source_value": "123.6 x 98.8 x 159.5 mm (L x W x H)"},
+        "cooling_capacity_w": {"source_url": "https://www.thermaltake.com/toughair-510-cpu-cooler.html", "source_label": "Cooling Power", "source_value": "180 W"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.thermaltake.com/toughair-510-cpu-cooler.html",
+      "status": "SOURCE_CONFIRMED"
+    }
+  ]
+}

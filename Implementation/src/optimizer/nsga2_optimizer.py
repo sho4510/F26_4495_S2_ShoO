@@ -381,20 +381,40 @@ def _diagnostics(problem: WholePCProblem) -> dict:
     failures = Counter()
     missing = Counter()
     score_statuses = Counter()
+    constraint_violations = Counter()
+    failure_examples = {}
     for row in problem.cache.values():
         verification[row["verification_status"]] += 1
         score_statuses[row["score_status"]] += 1
         failures.update(row["verification"]["failures"])
         missing.update(row["verification"]["missing_fields"])
+        constraint_violations.update(
+            name
+            for name, value in row["constraints"].items()
+            if value > 1e-12
+        )
+        for check in row["verification"].get("checks", {}).values():
+            for clause in check.get("clauses", []):
+                if clause.get("status") != "FAIL":
+                    continue
+                check_id = clause.get("id")
+                if check_id and check_id not in failure_examples:
+                    failure_examples[check_id] = {
+                        "check": check_id,
+                        "message": clause.get("message"),
+                        "evidence": clause.get("evidence", {}),
+                    }
     return {
         "verification_statuses": dict(verification),
         "score_statuses": dict(score_statuses),
+        "constraint_violations": dict(constraint_violations),
         "most_common_failures": [
             {"check": name, "count": count} for name, count in failures.most_common(15)
         ],
         "most_common_missing_fields": [
             {"field": name, "count": count} for name, count in missing.most_common(20)
         ],
+        "failure_examples": list(failure_examples.values())[:15],
     }
 
 
