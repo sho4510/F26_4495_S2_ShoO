@@ -1,5 +1,82 @@
 # PC Performance Prediction Model – Current Progress
 
+## Run the frontend and backend
+
+The application uses a local Python/FastAPI backend and a PHP frontend. The
+following commands are intended for Ubuntu or Windows 11 with WSL2 Ubuntu.
+
+### 1. Install system packages
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip php-cli
+```
+
+### 2. Create the Python environment
+
+Run these commands from the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r Implementation/requirements.txt
+```
+
+### 3. Initialize the local compatibility catalog
+
+```bash
+python -m Implementation.src.catalog.specification_import \
+  --input Implementation/data/catalog/manufacturer_verified_specs.json
+```
+
+This creates the local runtime database at
+`Implementation/data/catalog/component_specs.sqlite3`.
+
+### 4. Start the backend
+
+Keep the first terminal open:
+
+```bash
+source .venv/bin/activate
+python -m uvicorn Implementation.src.api.prediction_model_api:app \
+  --host 127.0.0.1 --port 8000
+```
+
+Check the backend from another terminal if needed:
+
+```bash
+curl http://127.0.0.1:8000/api/health
+```
+
+`model_ready: true` confirms that the saved CatBoost models loaded correctly.
+
+### 5. Start the frontend
+
+Open a second Ubuntu/WSL terminal, move to the same repository, and run:
+
+```bash
+php -S 127.0.0.1:8080 -t Implementation/src/frontend
+```
+
+Open the following URL in the Windows or Linux browser:
+
+```text
+http://127.0.0.1:8080/
+```
+
+### Optional: enable live shopping search
+
+The frontend, local catalog, and model prediction work without SerpAPI. Live
+candidate collection requires a SerpAPI key. Set it in the backend terminal
+before starting Uvicorn:
+
+```bash
+export SERPAPI_KEY='YOUR_SERPAPI_KEY'
+```
+
+Do not commit the key or place it directly in a Git remote URL.
+
 ## 1. Datasets for Performance Prediction
 
 The system uses **five datasets** to train **10 prediction models**, covering different PC components and performance metrics.

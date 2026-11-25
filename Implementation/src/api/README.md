@@ -225,6 +225,18 @@ missing. Check `status`, `missing_weighted_metrics`, and
 
 ## Start the services
 
+From the repository root, create a virtual environment and install the runtime
+dependencies once:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r Implementation/requirements.txt
+python -m Implementation.src.catalog.specification_import \
+  --input Implementation/data/catalog/manufacturer_verified_specs.json
+```
+
 Start FastAPI from the repository root:
 
 ```bash
