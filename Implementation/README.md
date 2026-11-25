@@ -4,6 +4,8 @@
 
 The application uses a local Python/FastAPI backend and a PHP frontend. The
 following commands are intended for Ubuntu or Windows 11 with WSL2 Ubuntu.
+The complete laptop setup and troubleshooting commands are in
+[`LAPTOP_SETUP.md`](LAPTOP_SETUP.md).
 
 ### 1. Install system packages
 
@@ -53,16 +55,18 @@ curl http://127.0.0.1:8000/api/health
 
 ### 5. Start the frontend
 
-Open a second Ubuntu/WSL terminal, move to the same repository, and run:
+Open a second Ubuntu/WSL terminal and run the following commands. The server
+command must be entered as one line:
 
 ```bash
-php -S 127.0.0.1:8080 -t Implementation/src/frontend
+cd Implementation/src/frontend
+PREDICTION_API_URL=http://127.0.0.1:8000 php -d allow_url_fopen=1 -S 0.0.0.0:8081 -t .
 ```
 
 Open the following URL in the Windows or Linux browser:
 
 ```text
-http://127.0.0.1:8080/
+http://localhost:8081/index.php
 ```
 
 ### Optional: enable live shopping search
