@@ -1,4 +1,4 @@
-"""SerpAPI Google Shopping client with public-data caching and safe errors."""
+"""SearchAPI.io Google Shopping client with local caching and safe errors."""
 
 from __future__ import annotations
 
@@ -72,7 +72,9 @@ def _scalar(item: dict, *names: str) -> str | None:
     return None
 
 
-class SerpAPIClient:
+class SearchAPIClient:
+    provider_name = "SearchAPI.io"
+
     def __init__(
         self,
         api_key: str | None = None,
@@ -80,9 +82,8 @@ class SerpAPIClient:
         transport: httpx.BaseTransport | None = None,
         cache_seconds: int = 900,
     ):
-        self._api_key = (
-            api_key or os.getenv("SERPAPI_KEY") or os.getenv("SERPAPI_API_KEY")
-        )
+        self._api_key = api_key or os.getenv("SEARCHAPI_KEY")
+        self._blocked_error: tuple[str, str, int] | None = None
         self.cache_dir, self.transport, self.cache_seconds = (
             cache_dir,
             transport,
@@ -92,6 +93,20 @@ class SerpAPIClient:
     @property
     def configured(self) -> bool:
         return bool(self._api_key)
+
+    @property
+    def provider_blocked(self) -> bool:
+        """Return whether authentication or quota stopped live requests."""
+
+        return self._blocked_error is not None
+
+    def _raise_if_blocked(self) -> None:
+        if self._blocked_error is not None:
+            code, message, status_code = self._blocked_error
+            raise SearchError(code, message, status_code)
+
+    def _block_provider(self, code: str, message: str, status_code: int) -> None:
+        self._blocked_error = (code, message, status_code)
 
     def search(
         self,
@@ -147,6 +162,7 @@ class SerpAPIClient:
         identity = hashlib.sha256(
             json.dumps(
                 [
+                    "searchapi_google_shopping_v1",
                     query,
                     component,
                     country,
@@ -174,40 +190,60 @@ class SerpAPIClient:
                 "SEARCH_NOT_CONFIGURED",
                 "Live search is unavailable. Local reference search and manual specifications are available.",
             )
-        domain, currency = MARKETS[country]
+        self._raise_if_blocked()
+        _domain, currency = MARKETS[country]
+        currency_symbol = {"CAD": "C$", "USD": "$", "JPY": "¥"}[currency]
+        provider_query = f"{query} {COMPONENT_TERMS[component]}"
+        if min_price is not None and max_price is not None:
+            provider_query += (
+                f" between {currency_symbol}{min_price} and "
+                f"{currency_symbol}{max_price}"
+            )
+        elif min_price is not None:
+            provider_query += f" over {currency_symbol}{min_price}"
+        elif max_price is not None:
+            provider_query += f" under {currency_symbol}{max_price}"
         params = {
             "engine": "google_shopping",
-            "q": f"{query} {COMPONENT_TERMS[component]}",
-            "google_domain": domain,
+            "q": provider_query,
             "gl": country,
             "hl": "ja" if country == "jp" else "en",
             "api_key": self._api_key,
         }
         if location is not None:
             params["location"] = location
-        if min_price is not None:
-            params["min_price"] = min_price
-        if max_price is not None:
-            params["max_price"] = max_price
         if sort_by is not None:
-            params["sort_by"] = sort_by
+            params["sort_by"] = (
+                "price_low_to_high" if sort_by == 1 else "price_high_to_low"
+            )
         try:
             with httpx.Client(
                 timeout=httpx.Timeout(60, connect=10),
                 transport=self.transport,
                 follow_redirects=False,
             ) as client:
-                response = client.get("https://serpapi.com/search.json", params=params)
+                response = client.get(
+                    "https://www.searchapi.io/api/v1/search", params=params
+                )
             if response.status_code in (401, 403):
+                message = "SearchAPI could not authenticate SEARCHAPI_KEY."
+                self._block_provider(
+                    "SEARCH_AUTHENTICATION_FAILED", message, 503
+                )
                 raise SearchError(
                     "SEARCH_AUTHENTICATION_FAILED",
-                    "The search provider could not authenticate the server credentials.",
+                    message,
                     provider_attempted=True,
                 )
             if response.status_code == 429:
+                message = (
+                    "SearchAPI request quota has been reached. Cached and local "
+                    "results remain available."
+                )
+                self._block_provider("SEARCH_QUOTA_EXCEEDED", message, 429)
                 raise SearchError(
                     "SEARCH_QUOTA_EXCEEDED",
-                    "The search provider's request limit has been reached. Try a cached or local search.",
+                    message,
                     429,
                     provider_attempted=True,
                 )
@@ -257,7 +293,12 @@ class SerpAPIClient:
             if not isinstance(item, dict) or not isinstance(item.get("title"), str):
                 continue
             link = safe_url(item.get("link")) or safe_url(item.get("product_link"))
-            merchant = str(item.get("source") or "Merchant not provided")[:150]
+            merchant = str(
+                item.get("seller")
+                or item.get("source")
+                or item.get("domain")
+                or "Merchant not provided"
+            )[:150]
             signature = (item["title"], merchant, link)
             if signature in seen:
                 continue
@@ -296,8 +337,12 @@ class SerpAPIClient:
                     "product_id": str(item.get("product_id"))[:200]
                     if item.get("product_id") is not None
                     else None,
-                    "page_token": str(item.get("immersive_product_page_token"))[:4096]
-                    if item.get("immersive_product_page_token") is not None
+                    "page_token": str(
+                        item.get("product_token")
+                        or item.get("immersive_product_page_token")
+                    )[:4096]
+                    if item.get("product_token") is not None
+                    or item.get("immersive_product_page_token") is not None
                     else None,
                     "title": item["title"][:500],
                     "merchant": merchant,
@@ -340,7 +385,7 @@ class SerpAPIClient:
             "query": query,
             "component": component,
             "country": country,
-            "source": "SerpAPI / Google Shopping",
+            "source": "SearchAPI.io / Google Shopping",
             "cached": False,
             "fetched_at": datetime.now(UTC).isoformat(),
             "results": results,
@@ -358,7 +403,7 @@ class SerpAPIClient:
         return {**result, "results": result["results"][:limit]}
 
     def product_details(self, page_token: str, country: str = "ca") -> dict:
-        """Fetch one structured immersive-product record and cache it locally."""
+        """Fetch one structured Google Product record and cache it locally."""
 
         if (
             country not in MARKETS
@@ -372,7 +417,9 @@ class SerpAPIClient:
                 422,
             )
         identity = hashlib.sha256(
-            json.dumps(["product_details_v1", country, page_token]).encode()
+            json.dumps(
+                ["searchapi_google_product_v1", country, page_token]
+            ).encode()
         ).hexdigest()
         path = self.cache_dir / f"{identity}.json" if self.cache_dir else None
         if path and path.is_file():
@@ -385,12 +432,13 @@ class SerpAPIClient:
         if not self.configured:
             raise SearchError(
                 "SEARCH_NOT_CONFIGURED",
-                "Live product-detail lookup requires a configured SerpAPI key.",
+                "Live product-detail lookup requires SEARCHAPI_KEY.",
             )
+        self._raise_if_blocked()
         _, _currency = MARKETS[country]
         params = {
-            "engine": "google_immersive_product",
-            "page_token": page_token,
+            "engine": "google_product",
+            "product_token": page_token,
             "gl": country,
             "hl": "ja" if country == "jp" else "en",
             "api_key": self._api_key,
@@ -401,17 +449,25 @@ class SerpAPIClient:
                 transport=self.transport,
                 follow_redirects=False,
             ) as client:
-                response = client.get("https://serpapi.com/search.json", params=params)
+                response = client.get(
+                    "https://www.searchapi.io/api/v1/search", params=params
+                )
             if response.status_code in (401, 403):
+                message = "SearchAPI could not authenticate product-detail access."
+                self._block_provider(
+                    "SEARCH_AUTHENTICATION_FAILED", message, 503
+                )
                 raise SearchError(
                     "SEARCH_AUTHENTICATION_FAILED",
-                    "The search provider could not authenticate product-detail access.",
+                    message,
                     provider_attempted=True,
                 )
             if response.status_code == 429:
+                message = "SearchAPI request quota has been reached."
+                self._block_provider("SEARCH_QUOTA_EXCEEDED", message, 429)
                 raise SearchError(
                     "SEARCH_QUOTA_EXCEEDED",
-                    "The search provider's request limit has been reached.",
+                    message,
                     429,
                     provider_attempted=True,
                 )
@@ -449,7 +505,7 @@ class SerpAPIClient:
                 provider_attempted=True,
             )
         result = {
-            "source": "SerpAPI / Google Immersive Product",
+            "source": "SearchAPI.io / Google Product",
             "cached": False,
             "fetched_at": datetime.now(UTC).isoformat(),
             "details": data,

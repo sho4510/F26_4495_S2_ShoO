@@ -24,7 +24,7 @@ from pydantic import (
     model_validator,
 )
 
-from Implementation.src.api.serp_api import SearchError, SerpAPIClient
+from Implementation.src.api.searchapi_client import SearchAPIClient, SearchError
 from Implementation.src.candidates.candidate_pool import (
     CandidatePoolBuilder,
     CandidatePoolStore,
@@ -191,7 +191,7 @@ class OptimizationRequest(BaseModel):
 
 def create_app(
     predictor: ComponentPredictor | None = None,
-    search: SerpAPIClient | None = None,
+    search: SearchAPIClient | None = None,
     catalog: FeatureCatalog | None = None,
     pool_root: Path | None = None,
     specification_db: Path | None = None,
@@ -220,7 +220,7 @@ def create_app(
     application.state.predictor = predictor
     application.state.catalog = catalog
     application.state.model_error = None
-    application.state.search = search or SerpAPIClient(
+    application.state.search = search or SearchAPIClient(
         cache_dir=IMPLEMENTATION / "data/cache/shopping"
     )
     application.state.pool_store = CandidatePoolStore(
@@ -273,6 +273,9 @@ def create_app(
             "status": "ok" if application.state.predictor else "degraded",
             "model_ready": application.state.predictor is not None,
             "search_configured": application.state.search.configured,
+            "search_provider": getattr(
+                application.state.search, "provider_name", "custom"
+            ),
             "model_release": application.state.predictor.bundle.name
             if application.state.predictor
             else None,
@@ -348,7 +351,7 @@ def create_app(
         if not application.state.search.configured:
             raise HTTPException(
                 503,
-                "Live candidate collection requires a configured SerpAPI key.",
+                "Live candidate collection requires a configured SEARCHAPI_KEY.",
             )
         plan = create_search_plan(payload.model_dump(exclude_none=True))
         status = application.state.pool_store.create(plan)
@@ -367,7 +370,9 @@ def create_app(
                 "listing_search_calls": plan["listing_search_calls"],
                 "fallback_search_calls": plan["fallback_search_calls"],
                 "dependency_search_calls": plan["dependency_search_calls"],
-                "estimated_max_serpapi_calls": plan["estimated_max_serpapi_calls"],
+                "estimated_max_provider_calls": plan[
+                    "estimated_max_provider_calls"
+                ],
                 "product_detail_calls": plan["product_detail_calls"],
                 "call_explanation": plan["call_explanation"],
                 "scope_note": plan["scope_note"],

@@ -79,7 +79,7 @@ result = validate_build(
 `catalog/specification_enrichment.py` converts structured product-detail
 label/value pairs into the fields consumed by the validator. The candidate-pool
 collector first applies any reviewed local catalog match, then requests a
-limited number of SerpAPI product-detail records for still-incomplete offers.
+limited number of SearchAPI product-detail records for still-incomplete offers.
 
 Every parsed field retains evidence: the source type and URL, original
 specification label/value, retrieval time, and parser version. Local reviewed

@@ -10,7 +10,7 @@ import secrets
 from datetime import UTC, datetime
 from pathlib import Path
 
-from Implementation.src.api.serp_api import SearchError, safe_url
+from Implementation.src.api.searchapi_client import SearchError, safe_url
 from Implementation.src.catalog.specification_enrichment import (
     SpecificationEnricher,
     extract_identifiers,
@@ -35,6 +35,10 @@ PERFORMANCE_COMPONENTS = {"CPU", "GPU", "RAM", "SSD", "HDD"}
 DETAIL_LIMIT_PER_COMPONENT = 3
 MAX_DEPENDENCY_CPU_TARGETS = 2
 DEPENDENCY_COMPONENTS = ("Motherboard", "Cooler")
+TERMINAL_PROVIDER_ERRORS = {
+    "SEARCH_AUTHENTICATION_FAILED",
+    "SEARCH_QUOTA_EXCEEDED",
+}
 SEARCH_QUERIES = {
     "CPU": "desktop performance",
     "GPU": "desktop performance",
@@ -159,7 +163,7 @@ def create_search_plan(request: dict) -> dict:
         "fallback_search_calls": len(REQUIRED_COMPONENTS),
         "dependency_search_calls": dependency_search_calls,
         "product_detail_calls": len(REQUIRED_COMPONENTS) * DETAIL_LIMIT_PER_COMPONENT,
-        "estimated_max_serpapi_calls": len(searches)
+        "estimated_max_provider_calls": len(searches)
         + len(REQUIRED_COMPONENTS)
         + dependency_search_calls
         + len(REQUIRED_COMPONENTS) * DETAIL_LIMIT_PER_COMPONENT,
@@ -218,11 +222,13 @@ class CandidatePoolStore:
                 "total_searches": len(plan["searches"]),
             },
             "api_calls": {
-                "estimated_max_serpapi_calls": plan["estimated_max_serpapi_calls"],
+                "estimated_max_provider_calls": plan[
+                    "estimated_max_provider_calls"
+                ],
                 "completed_search_requests": 0,
                 "cache_hits": 0,
                 "provider_request_attempts": 0,
-                "new_serpapi_calls": 0,
+                "new_provider_calls": 0,
                 "successful_new_calls": 0,
                 "failed_provider_calls": 0,
                 "product_detail_calls": 0,
@@ -477,6 +483,20 @@ class CandidatePoolBuilder:
         errors = []
         requested_condition = plan["request"]["condition"]
 
+        def record_error(error: dict) -> None:
+            """Keep one fatal provider error while cached work continues.
+
+            The SearchAPI client opens its in-process circuit breaker after an
+            authentication or quota response. Later cache misses therefore do
+            not contact the provider and do not need duplicate UI messages.
+            """
+
+            if error.get("code") in TERMINAL_PROVIDER_ERRORS and any(
+                row.get("code") == error.get("code") for row in errors
+            ):
+                return
+            errors.append(error)
+
         def retain_listing(item_plan: dict, listing: dict) -> None:
             price = listing.get("price")
             if (
@@ -582,16 +602,16 @@ class CandidatePoolBuilder:
                 status["api_calls"]["cache_hits"] += int(response["cached"])
                 if not response["cached"]:
                     status["api_calls"]["provider_request_attempts"] += 1
-                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["new_provider_calls"] += 1
                     status["api_calls"]["successful_new_calls"] += 1
                 for listing in response["results"]:
                     retain_listing(item_plan, listing)
             except SearchError as exc:
                 if exc.provider_attempted:
                     status["api_calls"]["provider_request_attempts"] += 1
-                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["new_provider_calls"] += 1
                     status["api_calls"]["failed_provider_calls"] += 1
-                errors.append(
+                record_error(
                     {
                         "component": item_plan["component"],
                         "band": item_plan["band"],
@@ -644,7 +664,7 @@ class CandidatePoolBuilder:
                         status["api_calls"]["fallback_search_cache_hits"] += 1
                     else:
                         status["api_calls"]["provider_request_attempts"] += 1
-                        status["api_calls"]["new_serpapi_calls"] += 1
+                        status["api_calls"]["new_provider_calls"] += 1
                         status["api_calls"]["successful_new_calls"] += 1
                     for listing in response["results"]:
                         retain_listing(fallback_plan, listing)
@@ -652,9 +672,9 @@ class CandidatePoolBuilder:
                     status["api_calls"]["fallback_search_failures"] += 1
                     if exc.provider_attempted:
                         status["api_calls"]["provider_request_attempts"] += 1
-                        status["api_calls"]["new_serpapi_calls"] += 1
+                        status["api_calls"]["new_provider_calls"] += 1
                         status["api_calls"]["failed_provider_calls"] += 1
-                    errors.append(
+                    record_error(
                         {
                             "component": component,
                             "stage": "fallback_search",
@@ -719,7 +739,7 @@ class CandidatePoolBuilder:
                     status["api_calls"]["dependency_search_cache_hits"] += 1
                 else:
                     status["api_calls"]["provider_request_attempts"] += 1
-                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["new_provider_calls"] += 1
                     status["api_calls"]["successful_new_calls"] += 1
                 for listing in response["results"]:
                     retain_listing(dependency_plan, listing)
@@ -727,9 +747,9 @@ class CandidatePoolBuilder:
                 status["api_calls"]["dependency_search_failures"] += 1
                 if exc.provider_attempted:
                     status["api_calls"]["provider_request_attempts"] += 1
-                    status["api_calls"]["new_serpapi_calls"] += 1
+                    status["api_calls"]["new_provider_calls"] += 1
                     status["api_calls"]["failed_provider_calls"] += 1
-                errors.append(
+                record_error(
                     {
                         "component": dependency_plan["component"],
                         "stage": "cpu_dependency_search",
@@ -808,7 +828,7 @@ class CandidatePoolBuilder:
                     else:
                         status["api_calls"]["product_detail_calls"] += 1
                         status["api_calls"]["provider_request_attempts"] += 1
-                        status["api_calls"]["new_serpapi_calls"] += 1
+                        status["api_calls"]["new_provider_calls"] += 1
                         status["api_calls"]["successful_new_calls"] += 1
                     detail_identifiers = extract_identifiers(
                         token_offer, detail["details"]
@@ -853,9 +873,9 @@ class CandidatePoolBuilder:
                     status["api_calls"]["product_detail_failures"] += 1
                     if exc.provider_attempted:
                         status["api_calls"]["provider_request_attempts"] += 1
-                        status["api_calls"]["new_serpapi_calls"] += 1
+                        status["api_calls"]["new_provider_calls"] += 1
                         status["api_calls"]["failed_provider_calls"] += 1
-                    errors.append(
+                    record_error(
                         {
                             "component": component,
                             "stage": "product_detail",
@@ -889,7 +909,7 @@ class CandidatePoolBuilder:
                     candidate["identifiers"],
                     extracted_features,
                     enrichment["evidence"],
-                    source_type="serpapi_immersive_product",
+                    source_type="searchapi_google_product",
                     source_url=(
                         next(
                             (

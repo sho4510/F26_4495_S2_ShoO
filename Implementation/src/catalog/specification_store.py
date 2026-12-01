@@ -29,6 +29,8 @@ COMPONENTS = {
 SOURCE_PRIORITY = {
     "manual_verified": 100,
     "manufacturer": 90,
+    "searchapi_google_product": 50,
+    # Retained so previously persisted evidence remains readable.
     "serpapi_immersive_product": 50,
     "retailer": 30,
 }

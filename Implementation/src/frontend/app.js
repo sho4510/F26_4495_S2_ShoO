@@ -73,8 +73,9 @@ function candidatePoolPayload() {
 function renderPoolPlan(plan) {
   candidatePoolPlan = plan;
   const box = $("pool-plan"); box.replaceChildren(); box.hidden = false;
+  const maximumCalls = plan.estimated_max_provider_calls ?? plan.estimated_max_serpapi_calls ?? 16;
   box.append(
-    element("strong", "", `${plan.estimated_max_serpapi_calls} maximum SerpAPI calls`),
+    element("strong", "", `${maximumCalls} maximum SearchAPI calls`),
     element("p", "", plan.call_explanation),
     element("p", "", `${plan.required_components.join(", ")} · ${plan.request.currency} · ${plan.request.profile} · ${plan.request.condition}`),
     element("small", "", plan.scope_note)
@@ -90,9 +91,10 @@ function renderPoolStatus(data) {
   const attempts = calls.provider_request_attempts ?? Math.max(0, (calls.completed_search_requests || 0) - (calls.cache_hits || 0));
   const successful = calls.successful_new_calls ?? Math.max(0, attempts - (data.errors?.length || 0));
   const failed = calls.failed_provider_calls ?? (data.errors?.length || 0);
+  const maximumCalls = calls.estimated_max_provider_calls ?? calls.estimated_max_serpapi_calls ?? 16;
   box.append(
     element("strong", "", `${data.status} · ${progress.completed_searches}/${progress.total_searches} searches`),
-    element("p", "", `SerpAPI attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${calls.estimated_max_serpapi_calls || 16}.`)
+    element("p", "", `SearchAPI attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${maximumCalls}.`)
   );
   if (data.candidate_total !== undefined) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
@@ -512,7 +514,7 @@ async function initialize(attempt = 0) {
     $("pool-profile").replaceChildren(new Option("Default · Balanced compute", ""), ...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
     $("profile").disabled = false; $("profile-description").textContent = PROFILE_TEXT[state.profile]; $("evaluate").disabled = false;
     $("status-dot").className = "status-dot online";
-    $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? " · live search enabled" : " · local specs available"}`;
+    $("service-status").textContent = `${metadata.model_count} models ready${health.search_configured ? ` · ${health.search_provider || "live search"} enabled` : " · local specs available"}`;
     renderEditor(); renderEvidence();
   } catch (error) {
     if (attempt < 5) {$("service-status").textContent = "Waiting for the prediction models…"; setTimeout(() => initialize(attempt + 1), 1500);}

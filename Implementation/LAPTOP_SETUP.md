@@ -80,19 +80,21 @@ http://localhost:8081/index.php
 The frontend runs on port `8081`; port `8000` is the JSON backend and does not
 provide the web page at its root URL.
 
-## Optional: enable live SerpAPI candidate collection
+## Optional: enable live SearchAPI candidate collection
 
-Model prediction and local catalog access work without SerpAPI. Live product
-and price collection requires a valid key. Store it in `.env` at the repository
-root:
+Model prediction and local catalog access work without SearchAPI. Live product
+and price collection requires a valid SearchAPI.io key. Create the key at
+[searchapi.io](https://www.searchapi.io/), then store it in `.env` at the
+repository root:
 
 ```dotenv
-SERPAPI_KEY=replace_with_your_actual_private_key
+SEARCHAPI_KEY=replace_with_your_actual_private_key
 ```
 
 Restart the FastAPI backend after changing the key. Do not commit `.env` or
-share the key. A configured but invalid key produces authentication errors; an
-account with no remaining searches produces quota errors.
+share the key. The old `SERPAPI_KEY` variable is no longer used. A configured
+but invalid key produces authentication errors; an account with no remaining
+searches produces quota errors.
 
 ## Connection checks
 

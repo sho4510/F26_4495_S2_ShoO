@@ -59,13 +59,13 @@ Product search and performance prediction are separate operations.
 Browser
   -> frontend/api.php?action=search
   -> GET /api/search
-  -> SerpAPI / Google Shopping (product names and prices)
+  -> SearchAPI.io / Google Shopping (product names and prices)
   -> catalog/feature_catalog.py (match against local specification candidates)
   -> user selects a candidate in the browser
   -> POST /api/predict (performance prediction begins here)
 ```
 
-The product names and prices returned by `serp_api.py` do not determine
+The product names and prices returned by `searchapi_client.py` do not determine
 performance. Prediction requires either a match from the local specification
 catalog or physical specifications entered by the user.
 
@@ -87,8 +87,9 @@ fresh collection has this fixed upper bound:
 ```text
 8 component categories × 2 price bands = 16 listing-search calls
 Up to 1 broader fallback × 8 categories = 8 fallback calls
+Up to 2 CPU targets × motherboard and cooler = 4 compatibility-search calls
 Up to 3 structured product-detail requests × 8 categories = 24 detail calls
-Maximum = 48 SerpAPI calls
+Maximum = 52 SearchAPI calls
 ```
 
 A valid local search-cache hit consumes no new application request, so a
@@ -100,7 +101,7 @@ billing.
 
 ```text
 POST /api/candidate-pools/plan
-  -> review defaults, price bands, and the 48-call worst-case maximum
+  -> review defaults, price bands, and the 52-call worst-case maximum
 POST /api/candidate-pools
   -> create a background collection job
 GET /api/candidate-pools/{pool_id}
@@ -155,7 +156,7 @@ than returning an unverified recommendation.
 
 - `prediction_model_api.py`: FastAPI application, request validation,
   endpoints, and runtime calls.
-- `serp_api.py`: SerpAPI Google Shopping search, result normalization, and
+- `searchapi_client.py`: SearchAPI Google Shopping search, result normalization, and
   short-term caching.
 - `../runtime/model_inference.py`: CatBoost input transformation, model loading,
   prediction, and inference orchestration.
@@ -178,7 +179,7 @@ than returning an unverified recommendation.
 | `GET` | `/api/model` | Return input fields, workload profiles, and validation accuracy |
 | `GET` | `/api/example` | Return demonstration input data |
 | `GET` | `/api/catalog` | Search local specification data |
-| `GET` | `/api/search` | Search products and prices through SerpAPI |
+| `GET` | `/api/search` | Search products and prices through SearchAPI |
 | `POST` | `/api/candidate-pools/plan` | Preview defaults, searches, and maximum API calls |
 | `POST` | `/api/candidate-pools` | Start background whole-PC candidate collection |
 | `GET` | `/api/candidate-pools/{pool_id}` | Read collection progress and actual API usage |
@@ -243,13 +244,23 @@ Start FastAPI from the repository root:
 python -m uvicorn Implementation.src.api.prediction_model_api:app --host 127.0.0.1 --port 8000
 ```
 
+Optional live candidate collection uses SearchAPI.io. Put the private key in
+the repository-root `.env` file and restart FastAPI:
+
+```dotenv
+SEARCHAPI_KEY=replace_with_your_actual_private_key
+```
+
+`SERPAPI_KEY` is no longer read by the application.
+
 Start the PHP frontend in a separate terminal:
 
 ```bash
-php -S 127.0.0.1:8080 -t Implementation/src/frontend
+cd Implementation/src/frontend
+PREDICTION_API_URL=http://127.0.0.1:8000 php -d allow_url_fopen=1 -S 0.0.0.0:8081 -t .
 ```
 
-Open `http://127.0.0.1:8080/` in a browser. The API can also be checked
+Open `http://localhost:8081/index.php` in a browser. The API can also be checked
 directly:
 
 ```bash

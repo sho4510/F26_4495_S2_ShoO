@@ -1,7 +1,7 @@
 # Compatibility specification catalog
 
 `component_specs.sqlite3` is the local evidence-backed catalog used between
-SerpAPI collection and whole-PC optimization. It is generated locally under
+SearchAPI collection and whole-PC optimization. It is generated locally under
 `Implementation/data/catalog/` and is intentionally excluded from Git.
 
 ## Resolution order
@@ -9,7 +9,7 @@ SerpAPI collection and whole-PC optimization. It is generated locally under
 1. Resolve an offer by explicit GTIN, provider product ID, or brand plus
    MPN/model.
 2. Reuse a matching local SQLite record without a network request.
-3. If required fields are missing, request the SerpAPI immersive-product record.
+3. If required fields are missing, request the SearchAPI Google Product record.
 4. Verify explicit identifiers and evidence before accepting any fields.
 5. Normalize explicit label/value pairs with `specification_enrichment.py`.
 6. Store the extracted fields, source URL, original evidence and retrieval time.
@@ -40,7 +40,7 @@ python -m Implementation.src.catalog.specification_import \
 Supported source precedence is:
 
 ```text
-manual_verified > manufacturer > serpapi_immersive_product > retailer
+manual_verified > manufacturer > searchapi_google_product > retailer
 ```
 
 A lower-priority source may add a missing field but cannot overwrite a field

@@ -71,12 +71,12 @@ http://localhost:8081/index.php
 
 ### Optional: enable live shopping search
 
-The frontend, local catalog, and model prediction work without SerpAPI. Live
-candidate collection requires a SerpAPI key. Set it in the backend terminal
+The frontend, local catalog, and model prediction work without SearchAPI. Live
+candidate collection requires a SearchAPI key. Set it in the backend terminal
 before starting Uvicorn:
 
 ```bash
-export SERPAPI_KEY='YOUR_SERPAPI_KEY'
+export SEARCHAPI_KEY='YOUR_SEARCHAPI_KEY'
 ```
 
 Do not commit the key or place it directly in a Git remote URL.
@@ -242,7 +242,7 @@ MAPE is lower-is-better and Spearman correlation is higher-is-better.
 -> I will finish phase 1 to 3 or 4 this week. and connect them to entire pipeline.
 
 API
-・SerpAPI -> for scraping pc parts data(scraping can allow system to get dynamic latest data)
+・SearchAPI -> for collecting current PC-part listings and prices
 ・prediction model API(it will display score as output and it will require each components numerical and categorical data which isconverted in feature_category.py)
 
 ## progress demo
