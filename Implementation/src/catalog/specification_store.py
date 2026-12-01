@@ -174,7 +174,9 @@ class SpecificationStore:
             "updated_at": row["updated_at"],
         }
 
-    def lookup(self, component: str, identifiers: dict[str, object] | None) -> dict | None:
+    def lookup(
+        self, component: str, identifiers: dict[str, object] | None
+    ) -> dict | None:
         if component not in COMPONENTS:
             return None
         identifiers = normalize_identifiers(identifiers)
@@ -194,9 +196,7 @@ class SpecificationStore:
         if brand_key and mpn_key:
             clauses.append(("brand_key = ? AND mpn_key = ?", (brand_key, mpn_key)))
         if brand_key and model_key:
-            clauses.append(
-                ("brand_key = ? AND model_key = ?", (brand_key, model_key))
-            )
+            clauses.append(("brand_key = ? AND model_key = ?", (brand_key, model_key)))
         with self._connect() as connection:
             for clause, parameters in clauses:
                 row = connection.execute(
@@ -204,7 +204,19 @@ class SpecificationStore:
                     (component, *parameters),
                 ).fetchone()
                 if row is not None:
-                    return self._public(row)
+                    record = self._public(row)
+                    known = record["identifiers"]
+                    # A matching provider ID must not override conflicting product
+                    # identifiers from another source. Different model labels may
+                    # be aliases, so only compare explicit unambiguous identifiers.
+                    conflicts = any(
+                        identifiers.get(name)
+                        and known.get(name)
+                        and _key(identifiers[name]) != _key(known[name])
+                        for name in ("brand", "mpn", "gtin", "provider_product_id")
+                    )
+                    if not conflicts:
+                        return record
         return None
 
     @staticmethod
@@ -242,7 +254,9 @@ class SpecificationStore:
             if value is None:
                 continue
             old_source = (merged_evidence.get(name) or {}).get("source_type")
-            if name not in merged_features or incoming_priority >= self._priority(old_source):
+            if name not in merged_features or incoming_priority >= self._priority(
+                old_source
+            ):
                 merged_features[name] = value
                 field_evidence = dict(evidence.get(name) or {})
                 field_evidence.setdefault("source_type", source_type)
@@ -262,9 +276,11 @@ class SpecificationStore:
                 ]
             )
         )
-        spec_id = existing["spec_id"] if existing else hashlib.sha256(
-            f"{component}:{identity}".encode()
-        ).hexdigest()[:24]
+        spec_id = (
+            existing["spec_id"]
+            if existing
+            else hashlib.sha256(f"{component}:{identity}".encode()).hexdigest()[:24]
+        )
         effective_source = (
             source_type
             if not existing
@@ -274,7 +290,9 @@ class SpecificationStore:
         effective_url = source_url or (existing.get("source_url") if existing else None)
         effective_status = (
             "SOURCE_CONFIRMED"
-            if status == "SOURCE_CONFIRMED" or existing and existing["status"] == "SOURCE_CONFIRMED"
+            if status == "SOURCE_CONFIRMED"
+            or existing
+            and existing["status"] == "SOURCE_CONFIRMED"
             else "PARTIAL_SPECIFICATIONS"
         )
         payload = (
@@ -288,8 +306,12 @@ class SpecificationStore:
             identifiers.get("provider_product_id"),
             identifiers.get("model"),
             _key(identifiers.get("model")),
-            json.dumps(merged_features, sort_keys=True, ensure_ascii=False, allow_nan=False),
-            json.dumps(merged_evidence, sort_keys=True, ensure_ascii=False, allow_nan=False),
+            json.dumps(
+                merged_features, sort_keys=True, ensure_ascii=False, allow_nan=False
+            ),
+            json.dumps(
+                merged_evidence, sort_keys=True, ensure_ascii=False, allow_nan=False
+            ),
             effective_source,
             effective_url,
             effective_status,
@@ -323,7 +345,9 @@ class SpecificationStore:
             raise RuntimeError("Saved specification could not be resolved")
         return result
 
-    def search(self, component: str | None = None, query: str = "", limit: int = 50) -> list[dict]:
+    def search(
+        self, component: str | None = None, query: str = "", limit: int = 50
+    ) -> list[dict]:
         if component is not None and component not in COMPONENTS:
             return []
         query_key = _key(query)
@@ -352,7 +376,9 @@ class SpecificationStore:
         statement += " ORDER BY component, brand_key, model_key LIMIT ?"
         parameters.append(max(1, min(int(limit), 200)))
         with self._connect() as connection:
-            return [self._public(row) for row in connection.execute(statement, parameters)]
+            return [
+                self._public(row) for row in connection.execute(statement, parameters)
+            ]
 
     def stats(self) -> dict:
         with self._connect() as connection:

@@ -424,6 +424,27 @@ def validate_build(
             "CPU model and motherboard BIOS support",
         ),
     ]
+    # A CPU appearing on a support list does not establish the BIOS installed
+    # in a particular retail motherboard. Do not compare vendor-specific BIOS
+    # labels lexicographically; accept an explicit human/retailer verification.
+    bios_confirmed = motherboard.get("bios_cpu_support_confirmed")
+    verified_model = _token(motherboard.get("bios_verified_cpu_model"))
+    selected_model = _token(cpu.get("model"))
+    bios_for_selected_cpu = (
+        verified_model is not None and verified_model == selected_model
+    )
+    if bios_for_selected_cpu and bios_confirmed is False:
+        socket_checks.append(
+            _clause(
+                "socket.bios",
+                FAIL,
+                "The installed BIOS is not compatible with this CPU.",
+            )
+        )
+    elif not bios_for_selected_cpu or bios_confirmed is not True:
+        warnings.append(
+            "Installed motherboard BIOS support for the selected CPU is not verified."
+        )
 
     memory_checks = [
         _member_clause(
@@ -544,6 +565,45 @@ def validate_build(
             "PSU form factor",
         ),
     ]
+    psu_length = _number(psu.get("length_mm"))
+    max_psu_length = _number(case.get("max_psu_length_mm"))
+    if psu_length is not None and max_psu_length is not None:
+        case_checks.append(
+            _maximum_clause(
+                "case_fit.psu_length",
+                psu_length,
+                "PSU.length_mm",
+                max_psu_length,
+                "Case.max_psu_length_mm",
+                "PSU length",
+            )
+        )
+    else:
+        warnings.append("PSU length and case clearance could not both be verified.")
+    if case.get("psu_length_clearance_conditional") is True:
+        warnings.append(
+            "PSU and GPU clearance depend on the case installation layout; verify the manufacturer's guidance."
+        )
+    gpu_height = _number(gpu.get("height_mm"))
+    cable_clearance = _number(gpu.get("power_cable_clearance_mm"), allow_zero=True)
+    max_gpu_height = _number(case.get("max_gpu_height_mm"))
+    if (
+        gpu_height is not None
+        and cable_clearance is not None
+        and max_gpu_height is not None
+    ):
+        case_checks.append(
+            _maximum_clause(
+                "case_fit.gpu_cable_clearance",
+                gpu_height + cable_clearance,
+                "GPU.height_plus_cable_mm",
+                max_gpu_height,
+                "Case.max_gpu_height_mm",
+                "GPU and power cable clearance",
+            )
+        )
+    else:
+        warnings.append("GPU power cable bend clearance could not be verified.")
 
     power_check, power_warnings = _power_clause(
         build,
@@ -576,7 +636,13 @@ def validate_build(
     ]
     cooler_capacity = _number(cooler.get("cooling_capacity_w"))
     cpu_tdp = _number(cpu.get("tdp_w"))
+    warnings.append(
+        "SSD physical dimensions and heatsink clearance are not checked; verify motherboard M.2 fit and clearance."
+    )
     if cooler_capacity is not None and cpu_tdp is not None:
+        warnings.append(
+            "Cooler thermal ratings are not standardized; verify sustained temperatures for this specific CPU and case."
+        )
         cooling_checks.append(
             _minimum_clause(
                 "cooling.capacity",

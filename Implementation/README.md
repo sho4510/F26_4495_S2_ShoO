@@ -30,6 +30,8 @@ python -m pip install -r Implementation/requirements.txt
 ```bash
 python -m Implementation.src.catalog.specification_import \
   --input Implementation/data/catalog/manufacturer_verified_specs.json
+python -m Implementation.src.catalog.specification_import \
+  --input Implementation/data/catalog/manufacturer_research_20261130.json
 ```
 
 This creates the local runtime database at
@@ -69,13 +71,23 @@ Open the following URL in the Windows or Linux browser:
 http://localhost:8081/index.php
 ```
 
-### Optional: enable live shopping search
+### Candidate collection provider
 
-The frontend, local catalog, and model prediction work without SearchAPI. Live
-candidate collection requires a SearchAPI key. Set it in the backend terminal
-before starting Uvicorn:
+The custom local provider is enabled by default. Its initial search reuses
+previously saved candidate snapshots and the local specification database,
+without commercial API calls:
 
 ```bash
+export CANDIDATE_PROVIDER=local
+```
+
+It cannot discover an entirely new product and its saved prices can become
+stale. When `SEARCHAPI_KEY` is set, missing categories or refreshes can use a
+bounded automatic fallback of up to 16 commercial requests. Set the following
+only if you want SearchAPI to perform the entire initial collection as well:
+
+```bash
+export CANDIDATE_PROVIDER=searchapi
 export SEARCHAPI_KEY='YOUR_SEARCHAPI_KEY'
 ```
 
@@ -155,7 +167,7 @@ so, this system fetched all possible pc components info at once, then start EA a
 
 ## entire flow
 ** 1.display search page**
-** 2.serpAPI fetch information about pc components**
+** 2.the local candidate API reuses saved offers; optional SearchAPI discovers new products**
 ** 3.fetch additional specification information based on phase2 pc components candidates and send it to validator**
 ** 4.build candidates pc using EA model**
 ** 5.validator check those cadidates compatibility based on fetched additional specification**

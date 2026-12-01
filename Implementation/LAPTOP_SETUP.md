@@ -41,6 +41,7 @@ Create the local compatibility database from the reviewed specifications:
 
 ```bash
 python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_verified_specs.json
+python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_research_20261130.json
 ```
 
 ## Terminal 1: start the prediction backend
@@ -80,14 +81,27 @@ http://localhost:8081/index.php
 The frontend runs on port `8081`; port `8000` is the JSON backend and does not
 provide the web page at its root URL.
 
-## Optional: enable live SearchAPI candidate collection
+## Candidate collection without commercial API calls
 
-Model prediction and local catalog access work without SearchAPI. Live product
-and price collection requires a valid SearchAPI.io key. Create the key at
-[searchapi.io](https://www.searchapi.io/), then store it in `.env` at the
-repository root:
+The default provider is the custom local candidate inventory. Its initial
+collection reuses saved candidate snapshots and the SQLite specification
+catalog, so it does not need an API key and consumes no commercial search
+credits. If `SEARCHAPI_KEY` is configured, missing categories and refreshes
+may automatically use the bounded commercial fallback, up to 16 requests per
+run. You may make the
+setting explicit in `.env` at the repository root:
 
 ```dotenv
+CANDIDATE_PROVIDER=local
+```
+
+Local mode cannot discover products that have never been collected, and saved
+prices may be old. Confirm price and stock on the merchant website.
+
+For optional fresh discovery through SearchAPI.io, set:
+
+```dotenv
+CANDIDATE_PROVIDER=searchapi
 SEARCHAPI_KEY=replace_with_your_actual_private_key
 ```
 
@@ -95,6 +109,36 @@ Restart the FastAPI backend after changing the key. Do not commit `.env` or
 share the key. The old `SERPAPI_KEY` variable is no longer used. A configured
 but invalid key produces authentication errors; an account with no remaining
 searches produces quota errors.
+
+## Optional ScraperAPI product-page fallback
+
+Create a ScraperAPI account and add these settings to the repository-root `.env`:
+
+```dotenv
+SCRAPERAPI_KEY=your_private_scraperapi_key
+SCRAPERAPI_MAX_CALLS=10
+CANDIDATE_PROVIDER=scraperapi
+SCRAPERAPI_SHOPPING_MAX_CALLS=8
+SCRAPERAPI_SHOPPING_MAX_CREDITS=25
+```
+
+Restart the backend. When a direct product-page request fails and robots.txt
+allows access, the page scraper can retry it through ScraperAPI. Cached pages
+are reused and matching product identity is still required before accepting
+specifications. Shopping discovery uses one search per category, with a maximum
+of 8 attempts per backend process and a requested `max_cost` of 25 credits per
+request by default. Confirm Shopping endpoint costs in the provider dashboard. It
+targets the selected country, not the city. Shopping results may lack merchant
+URLs or verified identifiers and do not establish stock or compatibility.
+Separate page requests are capped
+at 10 credits each and 10 attempts per backend process by default. Restarting
+the backend resets the attempt counter. `/api/health` reports that counter,
+not your account balance. Other backend processes each have their own limit.
+The SearchAPI fallback remains separate and may consume SearchAPI quota if its
+key is configured. Never commit `.env` or share either key.
+For a refresh, `allow_commercial: false` disables both SearchAPI and the
+ScraperAPI product-page fallback. Set `CANDIDATE_PROVIDER=local` to use saved
+inventory instead of live Shopping discovery.
 
 ## Connection checks
 

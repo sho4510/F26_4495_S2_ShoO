@@ -1,0 +1,34 @@
+{
+  "note": "Research snapshots from retailer pages, not live prices or confirmed stock. Dates of the underlying source captures are unknown; recheck before purchase. Taxes and shipping may be extra.",
+  "candidates": [
+    {
+      "id": "research_asus_rtx3060_o12g_v2", "component": "GPU",
+      "name": "ASUS Dual GeForce RTX 3060 12GB DUAL-RTX3060-O12G-V2",
+      "identifiers": {"brand": "ASUS", "mpn": "DUAL-RTX3060-O12G-V2", "model": "DUAL-RTX3060-O12G-V2"},
+      "features": {},
+      "offers": [{"title": "ASUS Dual GeForce RTX 3060 12GB DUAL-RTX3060-O12G-V2", "merchant": "Newegg Canada Marketplace", "price": 920.99, "currency": "CAD", "condition": "new", "availability": "unknown", "url": "https://www.newegg.ca/asus-dual-rtx3060-o12g-v2-geforce-rtx-3060-12gb-graphics-card-double-fans/p/N82E16814126524?Item=9SIA9U1M9G2324"}]
+    },
+    {
+      "id": "research_msi_mag_a750gl_pcie5", "component": "PSU",
+      "name": "MSI MAG A750GL PCIE5 750W Power Supply",
+      "identifiers": {"brand": "MSI", "model": "MAG A750GL PCIE5"},
+      "features": {},
+      "offers": [{"title": "MSI MAG A750GL PCIE5 750W Power Supply", "merchant": "PC-Canada", "price": 159.99, "currency": "CAD", "condition": "new", "availability": "unknown", "url": "https://www.pc-canada.com/item/msi-mag-a750gl-pcie5-750w-power-supply/maga750glpcie5"}]
+    },
+    {
+      "id": "research_asus_prime_b550m_a_ac", "component": "Motherboard",
+      "name": "ASUS PRIME B550M-A AC AMD AM4 mATX Motherboard",
+      "identifiers": {"brand": "ASUS", "mpn": "PRIME B550M-A AC", "model": "PRIME B550M-A AC", "gtin": "192876848401"},
+      "identity_source_url": "https://www.canadacomputers.com/en/amd-motherboards/199166/asus-prime-b550m-a-ac-amd-am4-matx-motherboard-prime-b550m-a-ac.html",
+      "features": {},
+      "offers": [{"title": "ASUS PRIME B550M-A AC AMD AM4 mATX Motherboard", "merchant": "Canada Computers", "price": 159.99, "currency": "CAD", "condition": "new", "availability": "unknown", "url": "https://www.canadacomputers.com/en/amd-motherboards/199166/asus-prime-b550m-a-ac-amd-am4-matx-motherboard-prime-b550m-a-ac.html"}]
+    },
+    {
+      "id": "research_asus_prime_ap201_black_mesh", "component": "Case",
+      "name": "ASUS Prime AP201 MicroATX Black Mesh Case",
+      "identifiers": {"brand": "ASUS", "model": "Prime AP201 MicroATX Case"},
+      "features": {},
+      "offers": [{"title": "Asus Prime AP201 Computer Case Black Mesh", "merchant": "PC-Canada", "price": 107.99, "currency": "CAD", "condition": "new", "availability": "unknown", "url": "https://www.pc-canada.com/item/asus-prime-ap201-computer-case/ap201-blk-mesh-"}]
+    }
+  ]
+}

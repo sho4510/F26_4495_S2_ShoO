@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+Implementation/data/cache/
+Implementation/data/candidate_pools/
+Implementation/data/catalog/*.sqlite3*
+Implementation/results/screenshots/

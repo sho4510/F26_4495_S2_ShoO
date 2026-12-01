@@ -16,6 +16,11 @@ let candidatePoolRequest = null;
 let poolPollTimer = null;
 let optimizationPollTimer = null;
 let currentCandidatePoolId = null;
+let recollectionStarting = false;
+let refreshStarting = false;
+let optimizeAfterRefresh = false;
+let latestRefreshReport = null;
+let commercialFallbackAvailable = false;
 const PIPELINE_STAGES = ["plan", "collect", "verify", "optimize", "recommend"];
 
 function element(tag, className, text) {
@@ -74,8 +79,9 @@ function renderPoolPlan(plan) {
   candidatePoolPlan = plan;
   const box = $("pool-plan"); box.replaceChildren(); box.hidden = false;
   const maximumCalls = plan.estimated_max_provider_calls ?? plan.estimated_max_serpapi_calls ?? 16;
+  const local = plan.provider_mode === "local";
   box.append(
-    element("strong", "", `${maximumCalls} maximum SearchAPI calls`),
+    element("strong", "", local ? "Local inventory searches; page fallback may use ScraperAPI credits" : `${maximumCalls} maximum ${plan.provider_name || "provider"} calls`),
     element("p", "", plan.call_explanation),
     element("p", "", `${plan.required_components.join(", ")} · ${plan.request.currency} · ${plan.request.profile} · ${plan.request.condition}`),
     element("small", "", plan.scope_note)
@@ -92,17 +98,38 @@ function renderPoolStatus(data) {
   const successful = calls.successful_new_calls ?? Math.max(0, attempts - (data.errors?.length || 0));
   const failed = calls.failed_provider_calls ?? (data.errors?.length || 0);
   const maximumCalls = calls.estimated_max_provider_calls ?? calls.estimated_max_serpapi_calls ?? 16;
+  const providerName = data.provider_name || "Candidate provider";
+  const local = data.provider_mode === "local";
   box.append(
-    element("strong", "", `${data.status} · ${progress.completed_searches}/${progress.total_searches} searches`),
-    element("p", "", `SearchAPI attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${maximumCalls}.`)
+    element("strong", "", data.refresh_only ? `${data.status} · checking component information` : `${data.status} · ${progress.completed_searches}/${progress.total_searches} searches`),
+    element("p", "", local
+      ? `${providerName}: local lookups ${calls.completed_search_requests || 0}; commercial search calls 0. Product-page fallback may use ScraperAPI credits if configured.`
+      : `${providerName} attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${maximumCalls}.`)
   );
   if (data.candidate_total !== undefined) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
     box.append(element("p", "", `Product details: ${calls.product_detail_requests || 0} requests · ${calls.product_detail_calls || 0} new calls · ${calls.product_detail_cache_hits || 0} cache hits.`));
     box.append(element("p", "", `CPU-aware compatibility searches: ${calls.dependency_search_requests || 0} requests · ${calls.dependency_search_cache_hits || 0} cache hits · ${calls.dependency_search_failures || 0} failed.`));
+    const scraper = data.scraper || {};
+    box.append(element("p", "", `Product pages: ${scraper.attempts || 0} attempted · ${scraper.successes || 0} identity-verified · ${scraper.fields_added || 0} specification fields added · ${scraper.price_updates || 0} prices checked · ${scraper.cache_hits || 0} cache hits.`));
   }
   if (data.next_step) box.append(element("small", "", data.next_step));
+  if (data.ea_readiness) {
+    const readiness = data.ea_readiness;
+    box.append(element("strong", readiness.ready ? "" : "error-text", readiness.ready ? "EA preflight passed" : `EA preflight needs more data: ${readiness.missing_components.join(", ")}`));
+    const list = element("ul", "pool-errors");
+    Object.entries(readiness.components || {}).forEach(([component, details]) => {
+      const missing = (details.most_common_missing_requirements || []).slice(0, 5).map(row => `${row.field} (${row.count})`).join(", ");
+      list.append(element("li", "", `${component}: ${details.eligible}/${details.collected} usable${missing ? ` · missing ${missing}` : ""}`));
+    });
+    box.append(list);
+    if (!readiness.ready && Number(data.retry_round || 0) === 0) {
+      box.append(element("small", "", commercialFallbackAvailable ? "The system will automatically search missing categories with SearchAPI, up to 2 requests per category." : "The system will automatically run one additional local search for missing categories."));
+    } else if (!readiness.ready && data.recollection_available === false) {
+      box.append(element("small", "error-text", "The two targeted recollection rounds are complete. The remaining fields require another specification source or manual review."));
+    }
+  }
   if (data.errors?.length) {
     const list = element("ul", "pool-errors");
     data.errors.forEach(error => {
@@ -111,15 +138,46 @@ function renderPoolStatus(data) {
       const message = error.code ? error.code.replaceAll("_", " ").toLowerCase() : error.message || "unknown error";
       list.append(element("li", "", `${component} ${stage}: ${message}`));
     });
-    box.append(element("small", "error-text", `${data.errors.length} provider operations reported errors. Attempts can consume quota even when they fail.`), list);
+    box.append(element("small", "error-text", local
+      ? `${data.errors.length} local candidate operations reported errors.`
+      : `${data.errors.length} provider operations reported errors. Attempts can consume quota even when they fail.`), list);
   }
+  if (data.scraper_errors?.length) {
+    const summary = Object.entries(data.scraper_errors.reduce((counts, error) => {
+      counts[error.code] = (counts[error.code] || 0) + 1;
+      return counts;
+    }, {})).map(([code, count]) => `${code.replaceAll("_", " ").toLowerCase()} (${count})`).join(" · ");
+    box.append(element("small", "", `Some pages could not provide verified specifications: ${summary}. These fields remain unknown.`));
+  }
+  if (data.refresh_only && data.refresh_report?.length) {
+    const list = element("ul", "pool-errors");
+    data.refresh_report.slice(0, 40).forEach(row => list.append(element("li", "", `${row.component}: ${row.status.replaceAll("_", " ").toLowerCase()} · ${row.message}`)));
+    box.append(element("strong", "", "Refresh results"), list);
+  }
+}
+function refreshButton(buildId = null) {
+  const button = element("button", "button secondary", "Collect missing information again");
+  button.type = "button";
+  button.addEventListener("click", () => startInformationRefresh(buildId, button));
+  return button;
 }
 function renderOptimizationResult(result) {
   const box = $("optimization-results"); box.replaceChildren(); box.hidden = false;
   box.append(
-    element("h3", "", result.status === "COMPLETED" ? "Pareto PC recommendations" : "No verified recommendation yet"),
-    element("p", "", `${result.evaluated_unique_builds || 0} unique builds evaluated · ${result.compatible_builds_found || 0} verified within budget · ${result.pareto_builds_found || 0} Pareto builds.`)
+    element("h3", "", result.status === "COMPLETED" ? "Pareto PC candidates — review required" : "No recommendation yet"),
+    element("p", "", `${result.evaluated_unique_builds || 0} unique builds evaluated · ${result.compatible_builds_found || 0} passed modeled checks within budget · ${result.pareto_builds_found || 0} Pareto builds.`)
   );
+  if (latestRefreshReport) {
+    const rows = latestRefreshReport.refresh_report || [];
+    const summary = element("p", "", `Last refresh: ${latestRefreshReport.scraper?.price_updates || 0} direct prices checked; ${latestRefreshReport.commercial_fallback?.matched_products || 0} exact commercial matches; ${latestRefreshReport.api_calls?.provider_request_attempts || 0} commercial attempts. Review remaining price, stock and compatibility warnings.`);
+    box.append(summary);
+    if (rows.length) {
+      const details = element("details"); details.append(element("summary", "", "Show refresh details"));
+      const list = element("ul", "pool-errors");
+      rows.slice(0, 40).forEach(row => list.append(element("li", "", `${row.component}: ${row.status.replaceAll("_", " ").toLowerCase()} · ${row.message}`)));
+      details.append(list); box.append(details);
+    }
+  }
   if (!result.recommendations?.length) {
     setPipelineStage("recommend", "error");
     const missing = result.diagnostics?.most_common_missing_fields || [];
@@ -144,6 +202,7 @@ function renderOptimizationResult(result) {
       const boardSocket = socketExample.evidence["Motherboard.socket"] || "unknown";
       box.append(element("p", "", `Example: CPU socket ${cpuSocket}; motherboard socket ${boardSocket}.`));
     }
+    box.append(refreshButton(), element("small", "", commercialFallbackAvailable ? "Checks direct pages first; if information is missing, up to 16 SearchAPI requests may be used." : "Checks direct pages. Configure SEARCHAPI_KEY to allow commercial fallback when information is missing."));
     return;
   }
   setPipelineStage("recommend", "done");
@@ -158,8 +217,21 @@ function renderOptimizationResult(result) {
       element("p", "", `Equal-weight sensitivity: ${formatNumber(build.equal_weight_sensitivity_score)}`)
     );
     const parts = element("ul", "recommendation-parts");
-    Object.entries(build.parts).forEach(([component, part]) => parts.append(element("li", "", `${component}: ${part.name} · ${money(part.price, build.currency)}`)));
-    card.append(parts); grid.append(card);
+    Object.entries(build.parts).forEach(([component, part]) => {
+      const observed = part.price_observed_at ? `price ${part.price_status || "unknown"} · recorded ${new Date(part.price_observed_at).toLocaleDateString()}` : "price date unknown";
+      const id = part.identifiers?.mpn || part.identifiers?.model;
+      const item = element("li", "", `${component}: ${part.name}${id ? ` (${id})` : ""} · ${money(part.price, build.currency)} · ${observed} · stock ${part.availability || "unknown"} · condition ${part.condition || "unknown"}`);
+      if (safeLink(part.url)) {const link = element("a", "product-link", " View source"); link.href = safeLink(part.url); link.target = "_blank"; link.rel = "noopener noreferrer"; item.append(link);}
+      parts.append(item);
+    });
+    card.append(parts);
+    if (build.verification?.warnings?.length) {
+      const warnings = element("ul", "pool-errors");
+      build.verification.warnings.forEach(warning => warnings.append(element("li", "", warning)));
+      card.append(element("strong", "error-text", "Compatibility needs manual review"), warnings);
+    }
+    card.append(refreshButton(build.build_id), element("small", "", commercialFallbackAvailable ? "Checks direct pages first; configured ScraperAPI and up to 16 SearchAPI requests may be used for missing information." : "Checks direct pages; configured ScraperAPI may be used for blocked pages."));
+    grid.append(card);
   });
   box.append(grid, element("small", "", "NSGA-II recommendations use cached prices and predicted performance. Recheck merchant availability before purchase."));
 }
@@ -179,7 +251,7 @@ async function pollOptimization(poolId) {
       setPipelineStage("optimize", "error");
       throw new Error(status.message || "The optimizer did not produce a result.");
     }
-  } catch (error) {notify(error.message, true); setPipelineStage("optimize", "error"); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Try optimization again";}
+  } catch (error) {notify(error.message, true); setPipelineStage("optimize", "error"); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Try optimization again"; if (currentCandidatePoolId) $("pool-status").append(refreshButton());}
 }
 async function startOptimization() {
   if (!currentCandidatePoolId) return;
@@ -187,7 +259,51 @@ async function startOptimization() {
   $("optimization-results").hidden = true;
   setPipelineStage("optimize");
   try {await api("pool_optimize", {pool_id: currentCandidatePoolId}, {}); pollOptimization(currentCandidatePoolId);}
-  catch (error) {notify(error.message, true); setPipelineStage("optimize", "error"); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Generate and optimize verified builds";}
+  catch (error) {notify(error.message, true); setPipelineStage("optimize", "error"); $("pool-optimize").disabled = false; $("pool-optimize").textContent = "Generate and optimize verified builds"; if (currentCandidatePoolId) $("pool-status").append(refreshButton());}
+}
+async function startRecollection(poolId, automatic = false) {
+  if (!poolId || recollectionStarting) return;
+  recollectionStarting = true;
+  $("pool-recollect").disabled = true;
+  $("pool-recollect").textContent = "Collecting missing parts…";
+  $("pool-optimize").hidden = true;
+  setPipelineStage("collect");
+  try {
+    const job = await api("pool_recollect", {pool_id: poolId}, {});
+    currentCandidatePoolId = job.pool_id;
+    $("optimization-results").hidden = true;
+    renderPoolStatus(job);
+    if (automatic) notify(`Additional collection started for ${job.recollection.target_components.join(", ")}. Up to ${job.recollection.estimated_max_provider_calls} external provider calls are planned.`);
+    pollCandidatePool(job.pool_id);
+  } catch (error) {
+    notify(error.message, true);
+    setPipelineStage("verify", "error");
+    $("pool-recollect").hidden = false;
+  } finally {
+    recollectionStarting = false;
+    $("pool-recollect").disabled = false;
+    $("pool-recollect").textContent = "Collect missing parts again";
+  }
+}
+async function startInformationRefresh(buildId = null, button = null) {
+  if (!currentCandidatePoolId || refreshStarting) return;
+  refreshStarting = true;
+  if (button) {button.disabled = true; button.textContent = "Checking product pages…";}
+  try {
+    const job = await api("pool_refresh", {pool_id: currentCandidatePoolId}, buildId ? {build_id: buildId} : {});
+    currentCandidatePoolId = job.pool_id;
+    optimizeAfterRefresh = true;
+    latestRefreshReport = null;
+    $("optimization-results").hidden = true;
+    $("pool-optimize").hidden = true;
+    setPipelineStage("collect");
+    renderPoolStatus(job);
+    notify(job.refresh.commercial_enabled ? `Checking direct pages first; configured ScraperAPI and up to ${job.refresh.commercial_api_calls_max} SearchAPI requests may be used.` : "Checking direct pages; configured ScraperAPI may be used for blocked pages.");
+    pollCandidatePool(job.pool_id);
+  } catch (error) {
+    notify(error.message, true);
+    if (button) {button.disabled = false; button.textContent = "Collect missing information again";}
+  } finally {refreshStarting = false;}
 }
 async function pollCandidatePool(poolId) {
   clearTimeout(poolPollTimer);
@@ -198,8 +314,23 @@ async function pollCandidatePool(poolId) {
     else if (["COLLECTED", "PARTIAL"].includes(status.status)) {
       $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
       $("pool-start").textContent = status.status === "PARTIAL" ? "Retry failed searches using cache" : "Collect again";
-      currentCandidatePoolId = poolId; $("pool-optimize").hidden = false;
-      setPipelineStage("verify");
+      currentCandidatePoolId = poolId;
+      const readiness = status.ea_readiness;
+      if (status.refresh_only) latestRefreshReport = status;
+      if (readiness?.ready) {
+        $("pool-optimize").hidden = false;
+        $("pool-recollect").hidden = true;
+        setPipelineStage("verify", "done");
+        if (status.refresh_only && optimizeAfterRefresh) {optimizeAfterRefresh = false; await startOptimization();}
+      } else {
+        $("pool-optimize").hidden = true;
+        $("pool-recollect").hidden = status.refresh_only || status.recollection_available === false;
+        setPipelineStage("verify", "error");
+        if (readiness && !status.refresh_only && Number(status.retry_round || 0) === 0) {
+          await startRecollection(poolId, true);
+        }
+        if (status.refresh_only) {optimizeAfterRefresh = false; $("pool-status").append(refreshButton());}
+      }
     } else {
       throw new Error(status.message || `Candidate collection stopped with status ${status.status}.`);
     }
@@ -207,6 +338,7 @@ async function pollCandidatePool(poolId) {
     renderPoolStatus({status: "ERROR", progress: {}, api_calls: {}, errors: [{component: "Pipeline", stage: "status", message: error.message}]});
     setPipelineStage("collect", "error");
     $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
+    if (currentCandidatePoolId) $("pool-status").append(refreshButton());
   }
 }
 async function planCandidatePool() {
@@ -217,12 +349,13 @@ async function planCandidatePool() {
 }
 async function startCandidatePool() {
   if (!candidatePoolPlan || !candidatePoolRequest) return;
+  latestRefreshReport = null; optimizeAfterRefresh = false;
   $("pool-start").textContent = "Collecting candidates…";
   $("pool-start").disabled = true; $("pool-plan-button").disabled = true;
   setPipelineStage("collect");
   try {
     const job = await api("pool_create", {}, candidatePoolRequest);
-    currentCandidatePoolId = job.pool_id; $("pool-optimize").hidden = true; $("optimization-results").hidden = true;
+    currentCandidatePoolId = job.pool_id; $("pool-optimize").hidden = true; $("pool-recollect").hidden = true; $("optimization-results").hidden = true;
     renderPoolStatus(job); pollCandidatePool(job.pool_id);
   } catch (error) {
     notify(error.message, true); setPipelineStage("collect", "error"); $("pool-start").disabled = false; $("pool-plan-button").disabled = false;
@@ -376,12 +509,12 @@ function renderListings(data, local = false) {
       img.addEventListener("error", () => imageBox.remove()); imageBox.append(img); card.append(imageBox);
     }
     card.append(element("p", "merchant", local ? "LOCAL REFERENCE · REVIEW SPECS" : item.merchant), element("h3", "", local ? item.label : item.title));
-    if (!local) card.append(element("div", "product-price", item.price !== null ? money(item.price, item.currency) : item.price_text));
+    if (!local) card.append(element("div", "product-price", item.currency_source === "market_inferred_unverified" ? `${item.price_text} · currency unverified` : item.price !== null ? money(item.price, item.currency) : item.price_text));
     const match = local ? {candidate: item, status: "REVIEW_REFERENCE"} : item.specification_match;
     const message = match?.candidate ? `Reference: ${match.candidate.name}` : match?.status === "SYSTEM_OR_BUNDLE" ? "System or bundle · review the listing" : "Specifications needed";
     card.append(element("div", "match-status", message));
     if (!local && safeLink(item.url)) {
-      const link = element("a", "product-link", "View listing ↗"); link.href = safeLink(item.url); link.target = "_blank"; link.rel = "noopener noreferrer"; card.append(link);
+      const link = element("a", "product-link", item.source_url_type === "search_reference" ? "View search ↗" : "View listing ↗"); link.href = safeLink(item.url); link.target = "_blank"; link.rel = "noopener noreferrer"; card.append(link);
     }
     const button = element("button", "button secondary", local ? "Use reference specs +" : match?.candidate ? "Add & review specs +" : "Add & enter specs +"); button.type = "button";
     if (match?.status === "SYSTEM_OR_BUNDLE") {button.disabled = true; button.textContent = "System / bundle listing";}
@@ -394,7 +527,7 @@ async function search(local = false) {
   if (query.length < 2) {notify("Enter at least two characters to search.", true); return;}
   const component = $("search-component").value;
   $("search-button").disabled = true; $("local-search").disabled = true;
-  $("search-summary").textContent = local ? "Finding local reference specifications…" : "Searching live product listings…";
+  $("search-summary").textContent = local ? "Finding local reference specifications…" : "Searching the configured candidate inventory…";
   notify("");
   try {
     const data = await api(local ? "catalog" : "search", {component, q: query, country: $("search-country").value, limit: local ? 12 : 8});
@@ -480,11 +613,12 @@ function renderEvidence() {
 $("search-form").addEventListener("submit", event => {event.preventDefault(); search();});
 $("pool-form").addEventListener("submit", event => {event.preventDefault(); planCandidatePool();});
 $("pool-start").addEventListener("click", startCandidatePool);
+$("pool-recollect").addEventListener("click", () => startRecollection(currentCandidatePoolId));
 $("pool-optimize").addEventListener("click", startOptimization);
 for (const id of ["pool-budget", "pool-country", "pool-location", "pool-profile", "pool-condition", "pool-ram", "pool-vram", "pool-storage"]) {
   $(id).addEventListener("input", () => {
     if (id === "pool-country") $("pool-currency").textContent = COUNTRY_CURRENCY[$("pool-country").value || "ca"];
-    candidatePoolPlan = null; candidatePoolRequest = null; currentCandidatePoolId = null; $("pool-start").hidden = true; $("pool-optimize").hidden = true; $("pool-plan").hidden = true; $("optimization-results").hidden = true;
+    candidatePoolPlan = null; candidatePoolRequest = null; currentCandidatePoolId = null; $("pool-start").hidden = true; $("pool-recollect").hidden = true; $("pool-optimize").hidden = true; $("pool-plan").hidden = true; $("optimization-results").hidden = true;
     setPipelineStage("plan");
   });
 }
@@ -509,6 +643,7 @@ async function initialize(attempt = 0) {
   renderParts(); renderRequirements(); renderScoreCards();
   try {
     const [health, metadata] = await Promise.all([api("health"), api("model")]);
+    commercialFallbackAvailable = Boolean(health.commercial_search_configured);
     state.metadata = metadata; state.conditions = {gpu_compute: {context: "OpenCL"}};
     $("profile").replaceChildren(...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
     $("pool-profile").replaceChildren(new Option("Default · Balanced compute", ""), ...metadata.profiles.map(profile => new Option(profile.label, profile.id)));

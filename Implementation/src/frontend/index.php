@@ -51,6 +51,7 @@ header('X-Content-Type-Options: nosniff');
     </details>
     <div id="pool-plan" class="pool-plan" hidden></div>
     <button type="button" class="button primary" id="pool-start" hidden>Start candidate collection</button>
+    <button type="button" class="button" id="pool-recollect" hidden>Collect missing parts again</button>
     <button type="button" class="button primary" id="pool-optimize" hidden>Generate and optimize verified builds</button>
     <ol class="pipeline-flow" aria-label="Recommendation pipeline">
       <li id="pipeline-plan" class="active"><span>1</span>Plan searches</li>

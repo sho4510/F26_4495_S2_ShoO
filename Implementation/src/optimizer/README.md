@@ -18,6 +18,12 @@ reports both eligible counts and `excluded_incomplete_candidate_counts`. This
 pre-filter does not assume compatibility; every remaining combination still
 runs through the validator.
 
+The same filter is exposed as an EA preflight report before the optimizer is
+enabled. It lists usable/collected counts and common missing requirements for
+each part category. If a category has no usable candidate, the collection
+pipeline can target that category again and merge the additional offers into a
+new immutable snapshot.
+
 ## Objectives and hard constraints
 
 NSGA-II minimizes three objectives simultaneously:

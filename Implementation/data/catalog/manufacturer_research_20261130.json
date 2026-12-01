@@ -1,0 +1,72 @@
+{
+  "records": [
+    {
+      "component": "GPU",
+      "identifiers": {"brand": "ASUS", "mpn": "DUAL-RTX3060-O12G-V2", "model": "DUAL-RTX3060-O12G-V2"},
+      "features": {"interface": "PCIe x16", "pcie_generation": 4, "length_mm": 200, "height_mm": 123, "slots": 2, "vram_gb": 12, "shaders": 3584, "gpu_clock_mhz": 1837, "recommended_psu_w": 650, "required_power_connectors": {"PCIe 8-pin": 1}},
+      "evidence": {
+        "interface": {"source_type": "retailer", "source_url": "https://www.newegg.com/asus-dual-rtx3060-o12g-v2-geforce-rtx-3060-12gb-graphics-card-double-fans/p/N82E16814126524", "source_label": "Interface", "source_value": "PCI Express 4.0 x16"},
+        "pcie_generation": {"source_label": "Bus Standard", "source_value": "PCI Express 4.0"},
+        "length_mm": {"source_label": "Dimensions", "source_value": "20 x 12.3 x 3.8 cm"},
+        "height_mm": {"source_label": "Dimensions", "source_value": "20 x 12.3 x 3.8 cm"},
+        "slots": {"source_label": "Slot", "source_value": "2 Slot"},
+        "vram_gb": {"source_label": "Video Memory", "source_value": "12GB GDDR6"},
+        "shaders": {"source_label": "CUDA Core", "source_value": "3584"},
+        "gpu_clock_mhz": {"source_label": "Gaming Mode Boost Clock", "source_value": "1837 MHz"},
+        "recommended_psu_w": {"source_label": "Recommended PSU", "source_value": "650W"},
+        "required_power_connectors": {"source_label": "Power Connectors", "source_value": "1 x 8-pin"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/uk/motherboards-components/graphics-cards/dual/dual-rtx3060-o12g-v2/techspec/",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "PSU",
+      "identifiers": {"brand": "MSI", "model": "MAG A750GL PCIE5"},
+      "features": {"wattage": 750, "form_factor": "ATX", "length_mm": 140, "power_connectors": {"ATX 24-pin": 1, "EPS 8-pin": 2, "PCIe 8-pin": 3}},
+      "evidence": {
+        "wattage": {"source_label": "Power Watt", "source_value": "750W"},
+        "form_factor": {"source_label": "Form factor", "source_value": "ATX"},
+        "length_mm": {"source_label": "Dimensions (DxWxH)", "source_value": "140 x 150 x 86 mm"},
+        "power_connectors": {"source_label": "Connectors", "source_value": "ATX 24-pin x1; EPS 4+4 x2; PCI-E 6+2 x3"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://storage-asset.msi.com/datasheet/power-supply/ca/MAG-A750GL-PCIE5.pdf",
+      "status": "SOURCE_CONFIRMED"
+    },
+    {
+      "component": "Case",
+      "identifiers": {"brand": "ASUS", "model": "Prime AP201 MicroATX Case"},
+      "features": {"motherboard_form_factors": ["Micro-ATX", "Mini-ITX"], "psu_form_factors": ["ATX"], "max_psu_length_mm": 180, "psu_length_clearance_conditional": true, "max_gpu_length_mm": 338, "max_cooler_height_mm": 170},
+      "evidence": {
+        "motherboard_form_factors": {"source_label": "Motherboard Support", "source_value": "Mini-ITX; Micro-ATX"},
+        "psu_form_factors": {"source_url": "https://www.asus.com/motherboards-components/cases/prime/asus-prime-ap201-microatx-case/", "source_label": "Power supply support", "source_value": "ATX, up to 180 mm; consult layout and clearance guidance"},
+        "max_psu_length_mm": {"source_label": "Maximum PSU Length", "source_value": "140–180 mm depending on layout"},
+        "psu_length_clearance_conditional": {"source_label": "PSU installation", "source_value": "PSU and GPU clearance depends on the chosen installation layout"},
+        "max_gpu_length_mm": {"source_label": "Maximum GPU Length", "source_value": "338 mm; layout may affect clearance"},
+        "max_cooler_height_mm": {"source_label": "Maximum CPU Cooler Height", "source_value": "170 mm"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/us/motherboards-components/cases/prime/asus-prime-ap201-microatx-case/techspec/",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {"brand": "ASUS", "mpn": "PRIME B550M-A AC", "model": "PRIME B550M-A AC", "gtin": "192876848401"},
+      "features": {"socket": "AM4", "memory_types": ["DDR4"], "max_memory_gb": 128, "memory_slots": 4, "form_factor": "Micro-ATX", "pcie_x16_slots": 1, "storage_interfaces": ["M.2 NVMe", "SATA"], "required_power_connectors": {"ATX 24-pin": 1, "EPS 8-pin": 1}},
+      "evidence": {
+        "socket": {"source_label": "CPU", "source_value": "AMD AM4 Socket"},
+        "memory_types": {"source_label": "Memory", "source_value": "DDR4"},
+        "max_memory_gb": {"source_label": "Memory", "source_value": "Maximum 128GB"},
+        "memory_slots": {"source_label": "Memory", "source_value": "4 x DIMM"},
+        "form_factor": {"source_label": "Form Factor", "source_value": "Micro-ATX"},
+        "pcie_x16_slots": {"source_label": "Expansion Slots", "source_value": "1 x PCIe x16"},
+        "storage_interfaces": {"source_label": "Storage", "source_value": "M.2 PCIe and SATA"},
+        "required_power_connectors": {"source_label": "Internal I/O", "source_value": "1 x 24-pin and 1 x 8-pin"}
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/motherboards-components/motherboards/prime/prime-b550m-a-ac/techspec/",
+      "status": "PARTIAL_SPECIFICATIONS"
+    }
+  ]
+}

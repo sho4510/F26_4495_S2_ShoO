@@ -50,15 +50,58 @@ def _capacity(features: dict, *names: str) -> float | None:
     return None
 
 
+def _offer_observation_time(offer: dict) -> float | None:
+    value = offer.get("price_observed_at")
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+        if moment.tzinfo is None:
+            return None
+        timestamp = moment.timestamp()
+        return timestamp if timestamp <= datetime.now(UTC).timestamp() else None
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
 def _offer(candidate: dict, currency: str) -> dict | None:
+    latest = {}
+    for index, offer in enumerate(candidate.get("offers", [])):
+        if (
+            _number(offer.get("price")) is None
+            or (offer.get("currency") or currency) != currency
+            or offer.get("currency_source") == "market_inferred_unverified"
+        ):
+            continue
+        # Keep the latest observation of the same listing before checking stock
+        # or price. An older cheap price must not revive a sold-out listing.
+        url = offer.get("url")
+        key = (url, offer.get("merchant"), currency) if url else (None, index)
+        current = latest.get(key)
+        observed = _offer_observation_time(offer)
+        current_observed = _offer_observation_time(current) if current else None
+        if current is None or (
+            observed is not None
+            and (current_observed is None or observed > current_observed)
+        ):
+            latest[key] = offer
     offers = [
         offer
-        for offer in candidate.get("offers", [])
-        if _number(offer.get("price")) is not None
-        and (offer.get("currency") or currency) == currency
+        for offer in latest.values()
+        if str(offer.get("availability") or "").casefold()
+        not in {"out_of_stock", "outofstock", "discontinued"}
     ]
     if not offers:
         return None
+    now = datetime.now(UTC).timestamp()
+    recent = [
+        offer
+        for offer in offers
+        if (observed := _offer_observation_time(offer)) is not None
+        and 0 <= now - observed <= 24 * 60 * 60
+    ]
+    if recent:
+        offers = recent
     return min(
         offers,
         key=lambda item: (
@@ -97,8 +140,15 @@ REQUIRED_CANDIDATE_FIELDS = {
 
 
 def _has_required_evidence(component: str, features: dict) -> bool:
-    if any(not features.get(name) for name in REQUIRED_CANDIDATE_FIELDS.get(component, ())):
-        return False
+    return not _missing_required_evidence(component, features)
+
+
+def _missing_required_evidence(component: str, features: dict) -> list[str]:
+    missing = [
+        name
+        for name in REQUIRED_CANDIDATE_FIELDS.get(component, ())
+        if not features.get(name)
+    ]
     if component == "GPU":
         required = (
             "interface",
@@ -107,17 +157,22 @@ def _has_required_evidence(component: str, features: dict) -> bool:
             "required_power_connectors",
             "vram_gb",
         )
-        if any(not features.get(name) for name in required):
-            return False
+        missing.extend(name for name in required if not features.get(name))
         if not any(
             features.get(name)
             for name in ("board_power_w", "tdp_w", "recommended_psu_w")
         ):
-            return False
-    return True
+            missing.append("board_power_w_or_tdp_w_or_recommended_psu_w")
+    return list(dict.fromkeys(missing))
 
 
 def _has_required_predictions(component: str, candidate: dict, profile: str) -> bool:
+    return not _missing_required_predictions(component, candidate, profile)
+
+
+def _missing_required_predictions(
+    component: str, candidate: dict, profile: str
+) -> list[str]:
     metric_component = {
         metric: "CPU"
         if metric.startswith("cpu_")
@@ -135,13 +190,64 @@ def _has_required_predictions(component: str, candidate: dict, profile: str) -> 
         for metric, weight in PROFILES[profile].items()
         if weight > 0 and metric_component[metric] == component
     }
-    predictions = candidate.get("predictions", {}).get(
-        "component_predictions", {}
-    )
-    return all(
-        predictions.get(metric, {}).get("status") == "EXPERIMENTAL_PREDICTION"
-        for metric in required
-    )
+    predictions = candidate.get("predictions", {}).get("component_predictions", {})
+    missing = []
+    for metric in sorted(required):
+        prediction = predictions.get(metric, {})
+        if prediction.get("status") == "EXPERIMENTAL_PREDICTION":
+            continue
+        missing.append(f"prediction:{metric}")
+        reason = str(prediction.get("reason") or "")
+        prefix = "Specify categorical condition/feature:"
+        if reason.startswith(prefix):
+            missing.append(f"model_input:{reason.removeprefix(prefix).strip()}")
+    return missing
+
+
+def candidate_readiness_report(pool: dict) -> dict:
+    """Explain which collected candidates can safely enter the EA."""
+
+    currency = pool["request"]["currency"]
+    profile = pool["request"]["profile"]
+    collected = Counter()
+    eligible = Counter()
+    missing = {component: Counter() for component in REQUIRED_PARTS}
+
+    for candidate in pool.get("candidates", []):
+        component = candidate.get("component")
+        features = candidate.get("features")
+        if component not in missing or not isinstance(features, dict):
+            continue
+        collected[component] += 1
+        reasons = _missing_required_evidence(component, features)
+        reasons.extend(_missing_required_predictions(component, candidate, profile))
+        if _offer(candidate, currency) is None:
+            reasons.append("priced_offer")
+        if reasons:
+            missing[component].update(dict.fromkeys(reasons, 1))
+        else:
+            eligible[component] += 1
+
+    components = {}
+    for component in REQUIRED_PARTS:
+        components[component] = {
+            "collected": collected[component],
+            "eligible": eligible[component],
+            "excluded": collected[component] - eligible[component],
+            "most_common_missing_requirements": [
+                {"field": field, "count": count}
+                for field, count in missing[component].most_common(8)
+            ],
+        }
+    missing_components = [
+        component for component in REQUIRED_PARTS if eligible[component] == 0
+    ]
+    return {
+        "ready": not missing_components,
+        "profile": profile,
+        "missing_components": missing_components,
+        "components": components,
+    }
 
 
 def prepare_candidates(
@@ -179,9 +285,7 @@ def prepare_candidates(
             }
         )
     for component, rows in grouped.items():
-        rows.sort(
-            key=lambda row: (row["selected_price"], row["name"], row["id"])
-        )
+        rows.sort(key=lambda row: (row["selected_price"], row["name"], row["id"]))
     return (
         grouped,
         [component for component, rows in grouped.items() if not rows],
@@ -237,6 +341,17 @@ def _uncertainty_ratio(scored: dict) -> float:
 
 def _public_part(candidate: dict) -> dict:
     offer = candidate["selected_offer"]
+    observed = offer.get("price_observed_at")
+    price_status = "unknown"
+    if isinstance(observed, str):
+        try:
+            timestamp = datetime.fromisoformat(observed)
+            if timestamp.tzinfo is not None:
+                age = (datetime.now(UTC) - timestamp).total_seconds()
+                if age >= 0:
+                    price_status = "recent" if age <= 24 * 60 * 60 else "stale"
+        except ValueError:
+            pass
     return {
         "id": candidate["id"],
         "name": candidate["name"],
@@ -244,6 +359,11 @@ def _public_part(candidate: dict) -> dict:
         "currency": offer.get("currency"),
         "merchant": offer.get("merchant"),
         "url": offer.get("url"),
+        "price_observed_at": offer.get("price_observed_at"),
+        "price_status": price_status,
+        "availability": offer.get("availability", "unknown"),
+        "condition": offer.get("condition") or "unknown",
+        "identifiers": candidate.get("identifiers", {}),
         "features": candidate["features"],
         "specification_status": candidate.get("specification_status"),
     }
@@ -291,6 +411,17 @@ class WholePCProblem(ElementwiseProblem):
             }
         }
         verification = validate_build(verifier_input)
+        gpu_offer = parts["GPU"].get("selected_offer", {})
+        gpu_title = str(gpu_offer.get("title") or "").casefold()
+        gpu_identifiers = parts["GPU"].get("identifiers", {})
+        gpu_brand = str(gpu_identifiers.get("brand") or "").casefold()
+        gpu_mpn = str(gpu_identifiers.get("mpn") or "").casefold()
+        if not gpu_title or not gpu_brand or gpu_brand not in gpu_title or (
+            gpu_mpn and gpu_mpn not in gpu_title
+        ):
+            verification["warnings"].append(
+                "The GPU offer does not clearly identify the exact board variant; confirm the seller's model before relying on its dimensions or power connectors."
+            )
         available = _availability(parts)
         compatibility_violation = float(
             len(verification["failures"]) + len(verification["missing_fields"])
@@ -324,10 +455,7 @@ class WholePCProblem(ElementwiseProblem):
         feasible = all(value <= 1e-12 for value in constraints)
         build_id = hashlib.sha256(
             json.dumps(
-                [
-                    (component, parts[component]["id"])
-                    for component in self.components
-                ],
+                [(component, parts[component]["id"]) for component in self.components],
                 separators=(",", ":"),
             ).encode()
         ).hexdigest()[:20]
@@ -355,6 +483,7 @@ class WholePCProblem(ElementwiseProblem):
             "relative_uncertainty_width": uncertainty,
             "verification_status": verification["status"],
             "verification": verification,
+            "requires_manual_review": True,
             "score_status": scored["status"],
             "missing_weighted_metrics": scored["missing_weighted_metrics"],
             "available": available,
@@ -389,9 +518,7 @@ def _diagnostics(problem: WholePCProblem) -> dict:
         failures.update(row["verification"]["failures"])
         missing.update(row["verification"]["missing_fields"])
         constraint_violations.update(
-            name
-            for name, value in row["constraints"].items()
-            if value > 1e-12
+            name for name, value in row["constraints"].items() if value > 1e-12
         )
         for check in row["verification"].get("checks", {}).values():
             for clause in check.get("clauses", []):
@@ -497,9 +624,7 @@ def optimize_pool(pool: dict, settings: dict | None = None) -> dict:
         if total_space <= population_size:
             sampling = np.asarray(
                 list(
-                    itertools.product(
-                        *(range(counts[name]) for name in REQUIRED_PARTS)
-                    )
+                    itertools.product(*(range(counts[name]) for name in REQUIRED_PARTS))
                 ),
                 dtype=int,
             )
@@ -567,7 +692,9 @@ class PoolOptimizationRunner:
 
     def run(self, pool_id: str, settings: dict) -> None:
         status = self.store.read_optimization_status(pool_id)
-        status.update({"status": "OPTIMIZING", "started_at": datetime.now(UTC).isoformat()})
+        status.update(
+            {"status": "OPTIMIZING", "started_at": datetime.now(UTC).isoformat()}
+        )
         self.store.write_optimization_status(pool_id, status)
         try:
             result = optimize_pool(self.store.read_pool(pool_id), settings)
@@ -598,7 +725,9 @@ class PoolOptimizationRunner:
                 }
             )
             self.store.write_status(pool_id, pool_status)
-        except Exception:  # Persist a safe failure; server logs keep implementation detail.
+        except (
+            Exception
+        ):  # Persist a safe failure; server logs keep implementation detail.
             status.update(
                 {
                     "status": "FAILED",

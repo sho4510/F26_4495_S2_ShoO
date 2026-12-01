@@ -59,15 +59,16 @@ Product search and performance prediction are separate operations.
 Browser
   -> frontend/api.php?action=search
   -> GET /api/search
-  -> SearchAPI.io / Google Shopping (product names and prices)
+  -> local_candidate_client.py (saved product names and prices; default)
+     OR SearchAPI.io / Google Shopping (explicit optional provider)
   -> catalog/feature_catalog.py (match against local specification candidates)
   -> user selects a candidate in the browser
   -> POST /api/predict (performance prediction begins here)
 ```
 
-The product names and prices returned by `searchapi_client.py` do not determine
-performance. Prediction requires either a match from the local specification
-catalog or physical specifications entered by the user.
+The product names and prices returned by either candidate provider do not
+determine performance. Prediction requires either a match from the local
+specification catalog or physical specifications entered by the user.
 
 ## Whole-PC candidate-pool flow
 
@@ -81,8 +82,25 @@ budget is required. If omitted, optional settings use these defaults:
 - minimum capacities: 16 GB RAM, 0 GB VRAM, and 500 GB storage.
 
 The current plan covers CPU, GPU, motherboard, RAM, SSD, PSU, case, and CPU
-cooler. Each component is searched in two broad price bands. Therefore, one
-fresh collection has this fixed upper bound:
+cooler. When `CANDIDATE_PROVIDER=scraperapi`, the plan uses one Google Shopping
+search per component, capped by `SCRAPERAPI_SHOPPING_MAX_CALLS` (default 8 per
+backend process) and a requested `max_cost` via `SCRAPERAPI_SHOPPING_MAX_CREDITS`
+(default 25 per search). Confirm actual Shopping billing with the provider.
+Product-page fallback has a separate limit, and process limits reset on restart.
+Only explicit currency is eligible for optimization; ambiguous dollar prices
+are retained as unverified market estimates for review. Only structured product
+identifiers are accepted;
+Google Shopping references are not treated as direct merchant pages. City
+targeting is not supported, even if a location is entered. Search results may
+lack specifications, precise identity, current stock, and merchant links.
+
+With SearchAPI or local inventory, each component is searched in two broad
+price bands. In the default
+local mode the initial searches read saved snapshots, so the initial commercial call count is
+zero. If missing categories require automatic recollection and `SEARCHAPI_KEY`
+is configured, up to two commercial requests per missing category are used
+(maximum 16). If `CANDIDATE_PROVIDER=searchapi` is explicitly enabled, one fresh
+collection has this upper bound:
 
 ```text
 8 component categories × 2 price bands = 16 listing-search calls
@@ -92,8 +110,8 @@ Up to 3 structured product-detail requests × 8 categories = 24 detail calls
 Maximum = 52 SearchAPI calls
 ```
 
-A valid local search-cache hit consumes no new application request, so a
-repeated identical collection can use zero new calls. The job status reports
+A valid local search-cache hit consumes no commercial provider request. The
+job status reports
 `provider_request_attempts`, `successful_new_calls`, `failed_provider_calls`,
 and `cache_hits` separately. Failed or timed-out attempts can still consume
 provider quota, so the provider account dashboard remains authoritative for
@@ -101,11 +119,15 @@ billing.
 
 ```text
 POST /api/candidate-pools/plan
-  -> review defaults, price bands, and the 52-call worst-case maximum
+  -> review defaults, price bands, provider mode, and call maximum
 POST /api/candidate-pools
   -> create a background collection job
 GET /api/candidate-pools/{pool_id}
-  -> poll progress, actual calls, cache hits, and candidate counts
+  -> poll progress, actual calls, candidate counts, and EA preflight readiness
+POST /api/candidate-pools/{pool_id}/recollection
+  -> search only categories with zero EA-eligible candidates and merge the results
+POST /api/candidate-pools/{pool_id}/refresh
+  -> check direct pages first and optionally use up to 16 commercial requests for missing information
 POST /api/candidate-pools/{pool_id}/optimization
   -> generate combinations, validate each evaluation, and run NSGA-II
 GET /api/candidate-pools/{pool_id}/optimization/status
@@ -114,10 +136,19 @@ GET /api/candidate-pools/{pool_id}/optimization
   -> read Pareto recommendations or missing-specification diagnostics
 ```
 
-Detail calls are made only for deduplicated offers that have a usable product
-page token and are still missing required compatibility fields. They are capped
-at three per component category. Listing and detail responses have independent
-local caches, so the actual count can be much lower than the maximum.
+In optional SearchAPI mode, detail calls are made only for deduplicated offers
+that have a usable product page token and are still missing required
+compatibility fields. They are capped at three per component category. Local
+mode does not make product-detail API calls.
+
+After collection, the API reports collected, excluded, and EA-eligible counts
+for every category, plus the most frequent missing fields. The browser starts
+one automatic targeted recollection when any category has zero eligible
+candidates. It keeps the original candidates, changes the discovery queries,
+and advances product-detail inspection to other offers. A second retry is
+available from the UI, but retries are bounded to prevent an API-call loop.
+NSGA-II remains disabled until every required category has at least one priced
+candidate with the necessary compatibility evidence and workload prediction.
 
 Completed snapshots are written under `data/candidate_pools/<pool_id>/` as
 `plan.json`, `status.json`, and `pool.json`. These generated files are ignored
@@ -129,6 +160,14 @@ Structured label/value product specifications are normalized by
 `catalog/specification_enrichment.py`. Each normalized field retains its source
 URL, original label/value, retrieval time, and parser version. Missing values
 remain `UNKNOWN`; the code never guesses a socket or connector from a title.
+
+When an offer exposes a direct retailer or manufacturer page,
+`catalog/specification_scraper.py` can fetch that page without consuming a
+commercial search credit. It honors `robots.txt`, rejects private-network
+destinations, caps redirects and response size, caches HTML for seven days, and
+parses JSON-LD plus HTML specification tables. Scraped values are accepted only
+after GTIN or brand-plus-MPN/model identity confirmation. At most two pages per
+component category are attempted in one collection job.
 
 Exact GTIN or brand-plus-MPN/model matches are persisted in the local SQLite
 catalog at `data/catalog/component_specs.sqlite3`. A later collection reuses
@@ -156,8 +195,10 @@ than returning an unverified recommendation.
 
 - `prediction_model_api.py`: FastAPI application, request validation,
   endpoints, and runtime calls.
+- `local_candidate_client.py`: zero-credit search over saved candidate-pool
+  snapshots; this is the default provider.
 - `searchapi_client.py`: SearchAPI Google Shopping search, result normalization, and
-  short-term caching.
+  short-term caching; this is an optional provider.
 - `../runtime/model_inference.py`: CatBoost input transformation, model loading,
   prediction, and inference orchestration.
 - `../scorer/component_scoring.py`: Prediction normalization, workload-specific
@@ -166,6 +207,8 @@ than returning an unverified recommendation.
   metadata.
 - `../catalog/feature_catalog.py`: Matches product names against local
   specification candidates.
+- `../catalog/specification_scraper.py`: Safely downloads and parses directly
+  linked product specification pages.
 - `../candidates/candidate_pool.py`: Creates the fixed search plan, collects
   offers in the background, records API usage, and stores versioned snapshots.
 - `../optimizer/nsga2_optimizer.py`: Generates categorical whole-PC
@@ -178,8 +221,10 @@ than returning an unverified recommendation.
 | `GET` | `/api/health` | Report model and search-service status |
 | `GET` | `/api/model` | Return input fields, workload profiles, and validation accuracy |
 | `GET` | `/api/example` | Return demonstration input data |
+| `POST` | `/api/candidate-pools/{pool_id}/recollection` | Add candidates for missing EA categories |
+| `POST` | `/api/candidate-pools/{pool_id}/refresh` | Recheck direct pages, use bounded commercial fallback when configured, and report unresolved information |
 | `GET` | `/api/catalog` | Search local specification data |
-| `GET` | `/api/search` | Search products and prices through SearchAPI |
+| `GET` | `/api/search` | Search products and prices through the configured provider |
 | `POST` | `/api/candidate-pools/plan` | Preview defaults, searches, and maximum API calls |
 | `POST` | `/api/candidate-pools` | Start background whole-PC candidate collection |
 | `GET` | `/api/candidate-pools/{pool_id}` | Read collection progress and actual API usage |
@@ -236,6 +281,8 @@ python -m pip install --upgrade pip
 python -m pip install -r Implementation/requirements.txt
 python -m Implementation.src.catalog.specification_import \
   --input Implementation/data/catalog/manufacturer_verified_specs.json
+python -m Implementation.src.catalog.specification_import \
+  --input Implementation/data/catalog/manufacturer_research_20261130.json
 ```
 
 Start FastAPI from the repository root:
@@ -244,14 +291,65 @@ Start FastAPI from the repository root:
 python -m uvicorn Implementation.src.api.prediction_model_api:app --host 127.0.0.1 --port 8000
 ```
 
-Optional live candidate collection uses SearchAPI.io. Put the private key in
-the repository-root `.env` file and restart FastAPI:
+Candidate collection uses the custom local inventory provider by default. It
+searches previously saved candidate snapshots and joins them to the local
+SQLite specification catalog. The initial collection consumes zero commercial
+API calls, and no key is required:
 
 ```dotenv
+CANDIDATE_PROVIDER=local
+```
+
+This mode is reproducible and inexpensive, but it cannot discover a product
+that has never been saved and its listing price may be stale. Recheck a
+merchant page before purchasing.
+
+The `research_offers_20261130.json` file includes manually researched offers;
+their source capture times and availability are unknown. An allowed direct
+product page can refresh a price only when a single structured offer has a
+matching GTIN or brand plus MPN/model, an unambiguous price and currency, and
+HTML fetched within the previous 15 minutes. Cached pages retain their original
+observation time; blocked pages do not produce fresh prices. For the same
+listing, the newest dated observation replaces older prices and stock states.
+Explicitly out-of-stock or discontinued offers are excluded from EA. Each
+collection attempts at most two direct pages per component category, prioritizing
+direct links. Google search links are not direct retailer pages and do not
+provide verified current prices. Unsupported or blocked sources remain unknown.
+
+The compatibility result reports BIOS, PSU length and GPU power-cable clearance
+as manual-review warnings when evidence is missing. The existing feasibility
+checks remain useful for exploration, but a modeled-compatible result is not a
+claim that the installed BIOS, physical clearances, cooling, or current offers
+have all been verified. A negative BIOS confirmation for the selected CPU, or
+a known PSU or GPU-cable clearance failure, excludes that build.
+
+During price-band collection, candidates with manufacturer-verified or
+manually verified records are prioritized before the result limit is applied.
+The database joins them by explicit product identifiers; unknown or ambiguous
+variants still need verification. If an offer contains a direct HTTPS product
+URL, the specification scraper can also attempt that page without a product
+detail API call. Search-engine listing URLs are not treated as product pages.
+
+Set `SEARCHAPI_KEY` in the repository-root `.env` file and restart FastAPI to
+allow automatic, bounded SearchAPI fallback for missing categories and for
+the "Collect missing information again" button. A refresh attempts at most one
+search and one product-detail request per component (maximum 16); cache hits
+use no new request and authentication or quota failures stop subsequent calls.
+`allow_commercial: false` in the refresh request disables that fallback.
+Search results are attached to an existing candidate only when their explicit
+identifiers match. Unconfirmed stock, BIOS and physical clearances remain
+unconfirmed.
+
+To use SearchAPI for the entire initial collection instead, also set:
+
+```dotenv
+CANDIDATE_PROVIDER=searchapi
 SEARCHAPI_KEY=replace_with_your_actual_private_key
 ```
 
-`SERPAPI_KEY` is no longer read by the application.
+`SERPAPI_KEY` is no longer read by the application. The direct specification
+scraper follows robots rules, validates product identity, and does not bypass
+login pages, CAPTCHAs, or other access controls.
 
 Start the PHP frontend in a separate terminal:
 

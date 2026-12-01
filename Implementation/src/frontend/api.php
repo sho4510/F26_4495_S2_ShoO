@@ -20,6 +20,8 @@ $routes = [
     'pool_plan' => ['/api/candidate-pools/plan', 'POST'],
     'pool_create' => ['/api/candidate-pools', 'POST'],
     'pool_status' => ['/api/candidate-pools/{pool_id}', 'GET'],
+    'pool_recollect' => ['/api/candidate-pools/{pool_id}/recollection', 'POST'],
+    'pool_refresh' => ['/api/candidate-pools/{pool_id}/refresh', 'POST'],
     'pool_optimize' => ['/api/candidate-pools/{pool_id}/optimization', 'POST'],
     'pool_optimization_status' => ['/api/candidate-pools/{pool_id}/optimization/status', 'GET'],
     'pool_optimization_result' => ['/api/candidate-pools/{pool_id}/optimization', 'GET'],
@@ -29,7 +31,7 @@ if (!is_string($action) || !isset($routes[$action])) {
     fail_response(404, 'Unknown API action.');
 }
 [$path, $method] = $routes[$action];
-if (in_array($action, ['pool_status', 'pool_optimize', 'pool_optimization_status', 'pool_optimization_result'], true)) {
+if (in_array($action, ['pool_status', 'pool_recollect', 'pool_refresh', 'pool_optimize', 'pool_optimization_status', 'pool_optimization_result'], true)) {
     $poolId = $_GET['pool_id'] ?? '';
     if (!is_string($poolId) || !preg_match('/^pool_[0-9]{8}_[0-9a-f]{16}$/', $poolId)) {
         fail_response(422, 'Invalid candidate-pool ID.');
