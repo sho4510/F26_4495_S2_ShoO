@@ -29,6 +29,7 @@ from Implementation.src.catalog.specification_enrichment import (
     extract_identifiers,
 )
 from Implementation.src.catalog.specification_store import normalize_identifiers
+from Implementation.src.catalog.amazon_offer_parser import parse_amazon_offer
 
 USER_AGENT = "PartscopeSpecificationBot/1.0 (+local research project)"
 MAX_HTML_BYTES = 2_000_000
@@ -66,6 +67,26 @@ class SpecificationScrapeError(Exception):
     def __init__(self, code: str, message: str):
         super().__init__(message)
         self.code = code
+
+
+def _read_html_response(response: httpx.Response, unsupported_message: str) -> str:
+    """Accept declared HTML or conservatively sniff an ambiguous MIME type."""
+    content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().casefold()
+    declared_html = content_type in {"text/html", "application/xhtml+xml"}
+    if not declared_html and content_type not in {"", "text/plain", "application/octet-stream"}:
+        raise SpecificationScrapeError("UNSUPPORTED_CONTENT", unsupported_message)
+    content = bytearray()
+    for chunk in response.iter_bytes():
+        content.extend(chunk)
+        if len(content) > MAX_HTML_BYTES:
+            raise SpecificationScrapeError("PAGE_TOO_LARGE", "The specification page is too large.")
+    if not declared_html:
+        prefix = bytes(content[:1024]).lstrip()
+        if prefix.startswith(b"\xef\xbb\xbf"):
+            prefix = prefix[3:].lstrip()
+        if not re.match(br"(?:<!doctype\s+html(?:\s|>)|<html(?:\s|>))", prefix, re.IGNORECASE):
+            raise SpecificationScrapeError("UNSUPPORTED_CONTENT", unsupported_message)
+    return content.decode(response.encoding or "utf-8", errors="replace")
 
 
 def _host_is_manufacturer(host: str) -> bool:
@@ -357,11 +378,12 @@ class SpecificationScraper:
         *,
         transport: httpx.BaseTransport | None = None,
         cache_seconds: int = 7 * 24 * 60 * 60,
+        enable_scraperapi: bool = True,
     ):
         self.cache_dir = cache_dir
         self.transport = transport
         self.cache_seconds = cache_seconds
-        self.scraperapi_key = os.getenv("SCRAPERAPI_KEY", "").strip()
+        self.scraperapi_key = os.getenv("SCRAPERAPI_KEY", "").strip() if enable_scraperapi else ""
         try:
             self.scraperapi_limit = max(0, min(100, int(os.getenv("SCRAPERAPI_MAX_CALLS", "10"))))
         except ValueError:
@@ -415,15 +437,7 @@ class SpecificationScraper:
                             self.scraperapi_blocked = True
                     if response.status_code >= 300:
                         raise SpecificationScrapeError("SCRAPERAPI_ERROR", f"ScraperAPI returned HTTP {response.status_code}.")
-                    content_type = response.headers.get("content-type", "").casefold()
-                    if "text/html" not in content_type and "application/xhtml+xml" not in content_type:
-                        raise SpecificationScrapeError("UNSUPPORTED_CONTENT", "ScraperAPI response is not HTML.")
-                    content = bytearray()
-                    for chunk in response.iter_bytes():
-                        content.extend(chunk)
-                        if len(content) > MAX_HTML_BYTES:
-                            raise SpecificationScrapeError("PAGE_TOO_LARGE", "The specification page is too large.")
-                    html = content.decode(response.encoding or "utf-8", errors="replace")
+                    html = _read_html_response(response, "ScraperAPI response is not HTML.")
             except httpx.HTTPError:
                 raise SpecificationScrapeError("SCRAPERAPI_CONNECTION_FAILED", "ScraperAPI request failed.") from None
         observed_at = time.time()
@@ -495,28 +509,7 @@ class SpecificationScraper:
                                 "HTTP_ERROR",
                                 f"The specification page returned HTTP {response.status_code}.",
                             )
-                        content_type = response.headers.get(
-                            "content-type", ""
-                        ).casefold()
-                        if (
-                            "text/html" not in content_type
-                            and "application/xhtml+xml" not in content_type
-                        ):
-                            raise SpecificationScrapeError(
-                                "UNSUPPORTED_CONTENT",
-                                "The specification page is not HTML.",
-                            )
-                        content = bytearray()
-                        for chunk in response.iter_bytes():
-                            content.extend(chunk)
-                            if len(content) > MAX_HTML_BYTES:
-                                raise SpecificationScrapeError(
-                                    "PAGE_TOO_LARGE",
-                                    "The specification page is too large.",
-                                )
-                        html = content.decode(
-                            response.encoding or "utf-8", errors="replace"
-                        )
+                        html = _read_html_response(response, "The specification page is not HTML.")
                         break
                 else:
                     raise SpecificationScrapeError(
@@ -560,6 +553,92 @@ class SpecificationScraper:
             url, max_cache_age=0 if force_refresh else 15 * 60,
             allow_commercial=allow_commercial,
         )
+        return self._parse_response(
+            component, final_url, html, cached, observed_at, identifiers, current,
+            known_model=known_model,
+        )
+
+    def discover_product(
+        self,
+        component: str,
+        url: str,
+        *,
+        force_refresh: bool = False,
+        allow_commercial: bool = True,
+    ) -> dict:
+        """Read a new, independently identified product from a search lead.
+
+        Search titles, snippets and URL tokens never establish identity or
+        specifications. A unique Product node must provide its own identifiers.
+        The returned product is a new listing; callers must separately decide
+        whether it matches an existing candidate.
+        """
+        final_url, html, cached, observed_at = self._fetch(
+            url, max_cache_age=0 if force_refresh else 15 * 60,
+            allow_commercial=allow_commercial,
+        )
+        parser = _ProductHTMLParser()
+        parser.feed(html)
+        products = [
+            product
+            for document in parser.json_ld
+            for product in _json_ld_products(document)
+        ]
+        if len(products) != 1:
+            raise SpecificationScrapeError(
+                "PRODUCT_IDENTITY_AMBIGUOUS",
+                "Product discovery requires exactly one independently identified Product node.",
+            )
+        product = products[0]
+        identifiers = _product_identifiers(product)
+        if not (
+            identifiers.get("gtin")
+            or identifiers.get("brand")
+            and (identifiers.get("mpn") or identifiers.get("model"))
+        ):
+            raise SpecificationScrapeError(
+                "IDENTITY_NOT_CONFIRMED",
+                "The product page did not provide its own GTIN or brand plus MPN/model.",
+            )
+        name = product.get("name")
+        title = " ".join(str(name).split())[:500] if isinstance(name, str) else ""
+        if not title:
+            # The page heading can advertise another variant. Use only this
+            # Product node's own identity when its name is absent.
+            title = " ".join(filter(None, (
+                identifiers.get("brand"),
+                identifiers.get("model") or identifiers.get("mpn") or identifiers.get("gtin"),
+            )))[:500]
+        if not title:
+            raise SpecificationScrapeError(
+                "IDENTITY_NOT_CONFIRMED", "The product page did not identify a product name."
+            )
+        result = self._parse_response(
+            component, final_url, html, cached, observed_at, identifiers, {},
+        )
+        return {
+            **result,
+            "title": title,
+            "details": {
+                **identifiers,
+                "name": title,
+                "specifications": [
+                    {"name": name, "value": value}
+                    for name, value in _product_pairs(parser)
+                ],
+            },
+            "independent_product": True,
+            # A newly discovered retailer listing must expose its own explicit
+            # offer currency; do not borrow prices from page-level fragments.
+            "offer_update": _structured_offer(parser, identifiers),
+        }
+
+    def _parse_response(
+        self, component: str, final_url: str, html: str, cached: bool,
+        observed_at: float, identifiers: dict, current: dict,
+        *, known_model: str | None = None,
+    ) -> dict:
+        """Parse a fetched response without issuing another network request."""
         parser = _ProductHTMLParser()
         parser.feed(html)
         products = [
@@ -621,5 +700,5 @@ class SpecificationScraper:
             "identifiers": {**identifiers, **observed},
             "cached": cached,
             "retrieved_at": datetime.fromtimestamp(observed_at, UTC).isoformat(),
-            "offer_update": _structured_offer(parser, identifiers),
+            "offer_update": _structured_offer(parser, identifiers) or parse_amazon_offer(html, final_url),
         }

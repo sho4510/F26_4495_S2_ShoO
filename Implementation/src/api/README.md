@@ -84,30 +84,68 @@ budget is required. If omitted, optional settings use these defaults:
 The current plan covers CPU, GPU, motherboard, RAM, SSD, PSU, case, and CPU
 cooler. When `CANDIDATE_PROVIDER=scraperapi`, the plan uses one Google Shopping
 search per component, capped by `SCRAPERAPI_SHOPPING_MAX_CALLS` (default 8 per
-backend process) and a requested `max_cost` via `SCRAPERAPI_SHOPPING_MAX_CREDITS`
+collection job) and a requested `max_cost` via `SCRAPERAPI_SHOPPING_MAX_CREDITS`
 (default 25 per search). Confirm actual Shopping billing with the provider.
-Product-page fallback has a separate limit, and process limits reset on restart.
+Live mode uses `CANDIDATE_LIVE_SEARCH=true` to bypass the short-lived listing
+cache for each new collection. `CANDIDATE_INCLUDE_SAVED_OFFERS` defaults to
+`false`, so old saved offers are not silently mixed into the online candidate
+pool. The SQLite catalog can still supply compatibility facts; set
+`CANDIDATE_INCLUDE_SAVED_OFFERS=true` only for an explicit hybrid pool.
+Automatic paid page fallbacks share the supplementary request budget described below.
+In ScraperAPI modes, automatic recollection and recommendation refresh do not
+fall back to SearchAPI even if a SearchAPI key is present.
 Only explicit currency is eligible for optimization; ambiguous dollar prices
 are retained as unverified market estimates for review. Only structured product
 identifiers are accepted;
 Google Shopping references are not treated as direct merchant pages. City
 targeting is not supported, even if a location is entered. Search results may
 lack specifications, precise identity, current stock, and merchant links.
+Alternatively, `CANDIDATE_PROVIDER=scraperapi_amazon` searches a single
+Amazon market using `SCRAPERAPI_AMAZON_MAX_CALLS` and
+`SCRAPERAPI_AMAZON_MAX_CREDITS` (defaults 8 and 25). Amazon ASINs are
+retailer listing identifiers and are never treated as manufacturer GTINs or
+MPNs. Stock and item condition remain unverified. Product detail lookups are
+not integrated; URL, currency, and component specification still require review.
+ScraperAPI candidate collection also consults the local saved inventory without
+extra search calls. These offers retain their original source and observation
+time; they may be stale, and a clean installation may lack enough candidates.
+On recommendation refresh, a configured ScraperAPI key enables bounded product
+discovery using a selected GTIN, brand/model, or product title as a query.
+Targeted CPU/GPU repairs can use ScraperAPI Google SERP to find up to three
+allowed manufacturer or country-specific retailer product pages. Search titles
+and snippets are leads only. A new retailer product needs one independently
+identified JSON-LD Product and an explicit-currency offer before it can supply
+a new priced candidate. Ambiguous products and absent facts remain unresolved.
+Amazon product search and details remain a fallback within the same budget.
+Product details must independently expose a GTIN or brand plus exact model before
+they become a separate candidate. Explicit prices in the requested currency are
+attached to that product; an unrelated old Google offer is never relabelled.
+When structured details omit a price, the system also tries the discovered direct
+page within the page-fetch limit. Missing stock, condition, currency, and identity
+remain unknown. A different RAM kit or board variant keeps its own specifications.
+Recent verified prices take precedence over unverified duplicate offers of the
+same exact SKU. Product cache version 2 retains titles, identifiers, specifications,
+and available offer fields. `SCRAPERAPI_REFRESH_MAX_CALLS` defaults to 16 provider
+attempts. In the automatic workflow these attempts share one supplement budget
+with paid page-proxy fallbacks across collection and post-optimization repair;
+cache hits make no new provider request. Manual refresh is a separate job with
+its own bounded budget.
 
-With SearchAPI or local inventory, each component is searched in two broad
-price bands. In the default
+With SearchAPI, the initial plan performs one search and at most one detail
+request per component, with a shared per-process `SEARCHAPI_MAX_CALLS` limit
+(default 16) for new requests; cached results are free. SearchAPI mode disables
+ScraperAPI page and refresh fallback even if a ScraperAPI key is configured.
+Bare dollar prices are labelled unverified and excluded from EA budget checks.
+In the default
 local mode the initial searches read saved snapshots, so the initial commercial call count is
 zero. If missing categories require automatic recollection and `SEARCHAPI_KEY`
-is configured, up to two commercial requests per missing category are used
-(maximum 16). If `CANDIDATE_PROVIDER=searchapi` is explicitly enabled, one fresh
-collection has this upper bound:
+is configured, up to two commercial requests per missing category are planned,
+subject to the same per-process cap. For SearchAPI mode, the initial maximum is:
 
 ```text
-8 component categories × 2 price bands = 16 listing-search calls
-Up to 1 broader fallback × 8 categories = 8 fallback calls
-Up to 2 CPU targets × motherboard and cooler = 4 compatibility-search calls
-Up to 3 structured product-detail requests × 8 categories = 24 detail calls
-Maximum = 52 SearchAPI calls
+8 component categories × 1 listing search = 8 calls
+Up to 1 product-detail request × 8 categories = 8 calls
+Default per-process maximum = 16 new SearchAPI calls
 ```
 
 A valid local search-cache hit consumes no commercial provider request. The
@@ -129,12 +167,31 @@ POST /api/candidate-pools/{pool_id}/recollection
 POST /api/candidate-pools/{pool_id}/refresh
   -> check direct pages first and optionally use up to 16 commercial requests for missing information
 POST /api/candidate-pools/{pool_id}/optimization
-  -> generate combinations, validate each evaluation, and run NSGA-II
+  -> run NSGA-II, inspect promising missing fields, repair within bounds, and optimize again
 GET /api/candidate-pools/{pool_id}/optimization/status
   -> poll the background optimizer
 GET /api/candidate-pools/{pool_id}/optimization
   -> read Pareto recommendations or missing-specification diagnostics
 ```
+
+The optimizer can perform up to two automatic refinement rounds by default.
+It selects missing fields from promising evaluated combinations and may target
+blocked stronger CPU or GPU candidates whose missing inputs prevent evaluation.
+Each repair creates a new candidate snapshot; the optimizer runs again against
+the updated data. It stops on no useful changes, the two-round limit, cancellation,
+or the round limit; paid requests also respect the shared call budget. Set `refine_missing` to `false` or
+`max_refinement_rounds` to `0` in the optimization request to skip refinement.
+The status response includes the current phase, round, calls, remaining budget,
+and reason for stopping. A result may still contain conditional builds and
+unresolved fields.
+
+The first recommendation is the highest predicted performance among eligible
+builds actually evaluated. Other displayed configurations include selected
+Pareto choices and potentially cheaper or better-value alternatives. This is
+not a guarantee of the global optimum; the budget is a ceiling, not a target.
+Known incompatibilities remain excluded. Missing specifications stay unknown
+until supported by source evidence, and a conditional build is not a verified
+purchase recommendation.
 
 In optional SearchAPI mode, detail calls are made only for deduplicated offers
 that have a usable product page token and are still missing required
@@ -177,19 +234,29 @@ The read-only `/api/specifications` and `/api/specifications/stats` endpoints
 show catalog contents and coverage; reviewed imports use
 `python -m Implementation.src.catalog.specification_import`.
 
-Candidate collection itself reports `ready_for_ea: false` because raw shopping
-offers have not yet passed combination-level checks. The optimization endpoint
-encodes one candidate index for each of the eight components, calls the shared
-compatibility validator for every evaluated chromosome, and runs NSGA-II with
-three objectives: minimize cached total price, maximize the workload score, and
-minimize relative 90% interval width. Budget, capacity, compatibility, and
-required performance data are hard constraints. `UNKNOWN` compatibility is
-infeasible.
+Candidate readiness means each category has an eligible part under the selected
+`compatibility_policy`; it does not establish a mutually compatible whole build.
+Collection defaults to `exploratory`, while `strict` remains available in the
+optional frontend settings and API. Core sockets, memory types, cooler sockets,
+PSU wattage and case formats remain required. Detailed missing dimensions,
+connector counts and partial CPU support lists may become conditional checks.
+
+The optimizer runs the shared validator for every chromosome and minimizes
+price, negative workload performance, relative 90% interval width and unverified
+check count. Known compatibility failures, budget overruns, missing required
+performance predictions and unmet/unknown requested capacities remain excluded.
+Exploratory `UNVERIFIED` builds keep their unknown evidence and a conditional
+label; they are never counted as `COMPATIBLE`. Standalone
+`POST /api/compatibility/validate` defaults to strict and accepts an explicit
+`compatibility_policy` override.
 
 Optimizer output is stored as `optimization_status.json` and
 `optimization.json` beside the immutable candidate snapshot. If no feasible
-build exists, the result reports common failed checks and missing fields rather
-than returning an unverified recommendation.
+build exists, the result reports common failed checks and missing fields.
+Results separately report `eligible_builds_found`, `verified_builds_found` and
+`conditional_builds_found`; `compatible_builds_found` counts only builds whose
+modeled checks actually passed. The default is six distinct configurations total,
+with CPU/GPU/platform variety preferred over cosmetic listing differences.
 
 ## Files
 
@@ -223,6 +290,7 @@ than returning an unverified recommendation.
 | `GET` | `/api/example` | Return demonstration input data |
 | `POST` | `/api/candidate-pools/{pool_id}/recollection` | Add candidates for missing EA categories |
 | `POST` | `/api/candidate-pools/{pool_id}/refresh` | Recheck direct pages, use bounded commercial fallback when configured, and report unresolved information |
+| `POST` | `/api/candidate-pools/{pool_id}/cancel` | Cooperatively stop collection or optimization after the current operation |
 | `GET` | `/api/catalog` | Search local specification data |
 | `GET` | `/api/search` | Search products and prices through the configured provider |
 | `POST` | `/api/candidate-pools/plan` | Preview defaults, searches, and maximum API calls |
@@ -233,6 +301,58 @@ than returning an unverified recommendation.
 | `GET` | `/api/candidate-pools/{pool_id}/optimization` | Read Pareto recommendations or diagnostics |
 | `POST` | `/api/compatibility/validate` | Validate one fully structured build |
 | `POST` | `/api/predict` | Predict component performance and calculate a total score |
+
+## Reliable collection and result display
+
+Job-start endpoints accept an optional `Idempotency-Key` header (8–128 ASCII
+letters, digits, dots, underscores, or hyphens). Repeating the same key and input
+returns the original job without repeating paid work, including after a service
+restart. Reusing a key for different input returns 409. The PHP proxy forwards
+this header. A deliberate new search or retry uses a new key.
+
+Collection status includes the original `request`, current `phase`, `updated_at`,
+and `retryable` flag. Unexpected worker errors end as `FAILED`. Cancellation ends
+as `CANCELLED`; the 15-minute cooperative deadline or service restart ends as
+`INTERRUPTED`. Completed partial snapshots are retained. Startup recovery leaves
+jobs owned by another live process alone. This local development service is
+intended to run with one backend worker.
+
+Cancel with `{"phase":"collection"}` or `{"phase":"optimization"}`. An in-flight
+provider request may finish and incur its normal cost; checkpoints stop the next
+operation. An optimizer cancellation or failure preserves its previous saved
+result. Status reads never start a paid search.
+
+The frontend retries failed status reads after 1.5, 3, 6, and 10 seconds, then
+offers a free resume action. Displayed recommendations keep their original pool
+and request criteria while a new job runs or fails. Each card refreshes its own
+source pool. URLs preserve `pool` (displayed result), `job` (active job), and
+`stage`; reloading restores the criteria and resumes status reads.
+HTTP reads have a 10-second deadline; starts have a 30-second deadline covering
+both fetch and JSON parsing. A timed-out start keeps its request key for replay.
+
+In ScraperAPI modes, missing required specifications are supplemented after
+catalog and direct-page checks. The default plan advertises at most 8 listing
+requests and a separate shared supplement budget of at most 16 new requests.
+The supplement covers stronger CPU/GPU searches, specification discovery and
+detail calls, paid page-proxy requests, and up to two post-optimization repair
+rounds. The plan also limits direct page reads to 16 and page-proxy requests to
+10, both subject to the shared supplement budget when applicable. The requested
+page-proxy `max_cost` is 10 credits per request, and other endpoint credits may
+vary. Cache hits do not consume new provider requests. Authentication or quota
+failures stop further paid fallback. Account billing is authoritative.
+
+Saved inventory retains original price timestamps, verification provenance, and
+specifications backed by saved evidence; newer SQLite values take precedence.
+Duplicate listings are removed before the search limit, with at most two offers
+per identified product so repeated aliases cannot hide other usable components.
+This changes selection diversity without merging variant specifications. A
+missing provider key still permits cached/inventory collection with zero
+commercial requests; a clean installation with no usable data returns explicit
+missing-component diagnostics.
+
+A source warning, hidden cart-only price, or no feasible build is a reviewable
+outcome. Only valid modeled combinations become candidates; unavailable data is
+never replaced with invented prices or compatibility values.
 
 ## Minimal `/api/predict` request
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import re
 import secrets
@@ -13,6 +14,7 @@ from urllib.parse import urlparse
 
 from Implementation.src.api.searchapi_client import SearchError, safe_url
 from Implementation.src.catalog.specification_enrichment import (
+    REQUIRED_FIELDS,
     SpecificationEnricher,
     extract_identifiers,
 )
@@ -24,9 +26,37 @@ from Implementation.src.catalog.specification_store import (
     SpecificationStore,
     has_exact_identity,
     normalize_identifiers,
+    sanitize_specifications,
 )
+from Implementation.src.candidates.job_control import JobControl, JobCancelled, JobDeadlineExceeded
 
 CURRENCY_BY_COUNTRY = {"ca": "CAD", "us": "USD", "jp": "JPY"}
+
+
+def sanitize_candidate_snapshot(candidate: dict, specification_store=None) -> dict:
+    """Keep invalid saved measurements from re-entering a new candidate pool."""
+    result = dict(candidate)
+    component = result.get("component")
+    features, evidence, issues = sanitize_specifications(component,
+        result.get("features"), result.get("compatibility_evidence"), result.get("identifiers"))
+    stored = specification_store.lookup(component, result.get("identifiers")) if specification_store is not None else None
+    if stored:
+        for issue in stored.get("sanitization_issues", []):
+            field = issue.get("field")
+            if field not in stored.get("features", {}) and field not in evidence:
+                features.pop(field, None)
+                evidence.pop(field, None)
+        issues.extend(stored.get("sanitization_issues", []))
+    combined = list(result.get("sanitization_issues") or []) + issues
+    unique = {(row.get("field"), row.get("code")): row for row in combined if isinstance(row, dict)}
+    identifiers = normalize_identifiers(result.get("identifiers", {}))
+    for key, issue in list(unique.items()):
+        field = issue.get("field")
+        resolved = bool(identifiers.get("gtin") or identifiers.get("brand") and identifiers.get("mpn")) if field == "identifiers" else field in features and bool(evidence.get(field))
+        unique[key] = {**issue, "resolved": resolved}
+    result.update(features=features, compatibility_evidence=evidence,
+        sanitization_issues=list(unique.values()))
+    return result
 REQUIRED_COMPONENTS = (
     "CPU",
     "GPU",
@@ -44,8 +74,10 @@ MAX_DEPENDENCY_CPU_TARGETS = 2
 MAX_COMMERCIAL_REFRESH_REQUESTS = 16
 DEPENDENCY_COMPONENTS = ("Motherboard", "Cooler")
 TERMINAL_PROVIDER_ERRORS = {
+    "SEARCH_NOT_CONFIGURED",
     "SEARCH_AUTHENTICATION_FAILED",
     "SEARCH_QUOTA_EXCEEDED",
+    "SEARCH_LIMIT_REACHED",
 }
 SEARCH_QUERIES = {
     "CPU": "desktop performance",
@@ -117,6 +149,7 @@ def create_search_plan(
         "currency": CURRENCY_BY_COUNTRY[request.get("country") or "ca"],
         "profile": request.get("profile") or "balanced_compute",
         "condition": request.get("condition") or "new",
+        "compatibility_policy": request.get("compatibility_policy") or "exploratory",
         "minimums": {
             "ram_gb": float(request.get("minimums", {}).get("ram_gb", 16)),
             "vram_gb": float(request.get("minimums", {}).get("vram_gb", 0)),
@@ -222,6 +255,72 @@ def _normalized_title(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()
 
 
+def _verified_intel_10105f_socket(component: str, reference: object,
+                                 reference_status: object, features: dict) -> dict:
+    """Return manufacturer evidence only for the exact reviewed CPU reference.
+
+    Older local snapshots incorrectly assigned this CPU an LGA1156 socket. The
+    selected benchmark reference and model must both be the exact F variant;
+    a product title alone or a different CPU must never trigger this correction.
+    """
+    if component != "CPU" or reference_status != "REVIEW_REFERENCE":
+        return {}
+    aliases = {"intel core i3 10105f", "core i3 10105f"}
+    if _normalized_title(str(reference or "")) not in aliases:
+        return {}
+    model = features.get("model")
+    if model and _normalized_title(str(model)) not in aliases:
+        return {}
+    vendor = str(features.get("vendor") or "intel").casefold()
+    if vendor != "intel":
+        return {}
+    path = Path(__file__).resolve().parents[2] / "data/catalog/manufacturer_verified_specs.json"
+    try:
+        payload = json.loads(path.read_text())
+        record = next(
+            row for row in payload["records"]
+            if row.get("component") == "CPU"
+            and row.get("source_type") == "manufacturer"
+            and _normalized_title(str(row.get("identifiers", {}).get("model") or "")) == "intel core i3 10105f"
+        )
+        socket = record["features"]["socket"]
+        evidence = record["evidence"]["socket"]
+        if socket != "LGA1200" or evidence.get("source_value") != "FCLGA1200":
+            return {}
+    except (OSError, ValueError, KeyError, StopIteration, TypeError):
+        return {}
+    features["socket"] = socket
+    return {"socket": dict(evidence)}
+
+
+def _candidate_identity(component: str, listing: dict, identifiers: dict) -> str:
+    """Keep generic benchmark matches separate unless a product SKU is known.
+
+    A provider's opaque product ID can refer to a family of board variants; it
+    is not sufficient on its own to group listings as the same physical item.
+    """
+    identifiers = normalize_identifiers(identifiers)
+    gtin = identifiers.get("gtin")
+    brand = identifiers.get("brand")
+    model = identifiers.get("mpn") or identifiers.get("model")
+    if gtin:
+        identity = f"{component}:{gtin}"
+    elif brand and model:
+        identity = json.dumps(
+            [component, re.sub(r"[^a-z0-9]+", "", brand.casefold()),
+             re.sub(r"[^a-z0-9]+", "", model.casefold())],
+            separators=(",", ":"),
+        )
+    else:
+        identity = json.dumps(
+            [component, _normalized_title(str(listing.get("title") or "")),
+             _normalized_title(str(listing.get("merchant") or "")),
+             str(listing.get("id") or ""), str(listing.get("url") or "")],
+            ensure_ascii=False, separators=(",", ":"),
+        )
+    return hashlib.sha256(identity.encode()).hexdigest()[:20]
+
+
 def _same_product(left: dict, right: dict) -> bool:
     """Require matching explicit identifiers, and reject contradictions."""
     left, right = normalize_identifiers(left), normalize_identifiers(right)
@@ -229,12 +328,18 @@ def _same_product(left: dict, right: dict) -> bool:
     def key(value):
         return re.sub(r"[^a-z0-9]+", "", str(value or "").casefold())
 
+    def equal(field, left_value, right_value):
+        left_key, right_key = key(left_value), key(right_value)
+        if field == "gtin":
+            left_key, right_key = left_key.lstrip("0"), right_key.lstrip("0")
+        return bool(left_key and left_key == right_key)
+
     if any(
-        left.get(field) and right.get(field) and key(left[field]) != key(right[field])
+        left.get(field) and right.get(field) and not equal(field, left[field], right[field])
         for field in ("brand", "mpn", "gtin", "provider_product_id")
     ):
         return False
-    if left.get("gtin") and key(left["gtin"]) == key(right.get("gtin")):
+    if left.get("gtin") and equal("gtin", left["gtin"], right.get("gtin")):
         return True
     if left.get("provider_product_id") and key(left["provider_product_id"]) == key(
         right.get("provider_product_id")
@@ -302,7 +407,10 @@ class CandidatePoolStore:
             "created_at": datetime.now(UTC).isoformat(),
             "provider_name": plan.get("provider_name", "Candidate provider"),
             "provider_mode": plan.get("provider_mode", "custom"),
+            "dynamic_online_search": bool(plan.get("dynamic_online_search")),
+            "include_saved_offers": bool(plan.get("include_saved_offers")),
             "retry_round": int(plan.get("retry_round", 0)),
+            "repair_round": int(plan.get("repair_round", 0)),
             "base_pool_id": plan.get("base_pool_id"),
             "refresh_only": bool(plan.get("refresh_only")),
             "target_components": plan.get(
@@ -365,6 +473,7 @@ class CandidatePoolStore:
         return json.loads(path.read_text())
 
     def write_status(self, pool_id: str, status: dict) -> None:
+        status["updated_at"] = datetime.now(UTC).isoformat()
         self._write(self.directory(pool_id) / "status.json", status)
 
     def write_pool(self, pool_id: str, value: dict) -> None:
@@ -419,6 +528,8 @@ class CandidatePoolBuilder:
         specification_store: SpecificationStore | None = None,
         specification_scraper: SpecificationScraper | None = None,
         commercial_search=None,
+        local_inventory=None,
+        job_control: JobControl | None = None,
     ):
         self.search = search
         self.catalog = catalog
@@ -428,6 +539,48 @@ class CandidatePoolBuilder:
         self.specification_store = specification_store
         self.specification_scraper = specification_scraper
         self.commercial_search = commercial_search
+        self.local_inventory = local_inventory
+        self.job_control = job_control
+        self._active_pool_id = None
+        self._active_status = None
+        self._partial_candidates = {}
+        self._enrichment_budget = None
+        self._page_proxy_limit = None
+
+    def _enrichment_used(self) -> int:
+        calls = (self._active_status or {}).get("commercial_fallback", {}).get("new_calls", 0)
+        calls = max(int(calls), int(getattr(self.commercial_search, "request_attempts", 0)))
+        return calls + int(getattr(self.specification_scraper, "scraperapi_attempts", 0))
+
+    def _publish_enrichment_usage(self) -> None:
+        if self._active_status is not None and self._enrichment_budget is not None:
+            used = self._enrichment_used()
+            self._active_status["enrichment_usage"] = {"max_new_provider_calls": self._enrichment_budget,
+                "new_provider_calls": used, "remaining": max(0, self._enrichment_budget - used)}
+            if (getattr(self.specification_scraper, "scraperapi_blocked", False)
+                    or getattr(self.commercial_search, "provider_blocked", False)):
+                self._active_status["enrichment_usage"]["provider_blocked"] = True
+
+    def _checkpoint(self, phase: str) -> None:
+        if self._active_status is not None:
+            self._active_status["phase"] = phase
+            self._publish_enrichment_usage()
+            self.store.write_status(self._active_pool_id, self._active_status)
+        self.job_control.checkpoint(phase)
+
+    def _operation(self, phase: str, method, *args, **kwargs):
+        if phase == "product_page" and self._enrichment_budget is not None and self.specification_scraper is not None:
+            current = int(getattr(self.specification_scraper, "scraperapi_attempts", 0))
+            if hasattr(self.specification_scraper, "scraperapi_limit"):
+                self.specification_scraper.scraperapi_limit = min(self._page_proxy_limit,
+                    current + max(0, self._enrichment_budget - self._enrichment_used()))
+        self._checkpoint(phase)
+        result = method(*args, **kwargs)
+        # Retain a response that finished while cancellation was requested;
+        # the next operation/finalization checkpoint stops further work.
+        self._publish_enrichment_usage()
+        self.store.write_status(self._active_pool_id, self._active_status)
+        return result
 
     def _conditions(self) -> dict:
         if self.predictor is None:
@@ -469,6 +622,31 @@ class CandidatePoolBuilder:
             }
         except (KeyError, OSError, TypeError, ValueError) as exc:
             return {"error": str(exc)}
+
+    def _manufacturer_cpu_fields(self, candidate: dict) -> dict:
+        """Reuse CPU-chip facts only for an exact canonical manufacturer model."""
+        if candidate.get("component") != "CPU" or self.specification_store is None:
+            return candidate
+        features = dict(candidate.get("features") or {})
+        model = str(features.get("model") or "").strip()
+        if not model:
+            return candidate
+        vendor = str(features.get("vendor") or candidate.get("identifiers", {}).get("brand") or "").casefold()
+        brand = "AMD" if vendor == "amd" else "Intel" if vendor == "intel" else None
+        if not brand:
+            return candidate
+        stored = self.specification_store.lookup("CPU", {"brand": brand, "model": model})
+        if not stored:
+            return candidate
+        evidence = dict(candidate.get("compatibility_evidence") or {})
+        for field in ("model", "socket", "tdp_w"):
+            proof = stored.get("evidence", {}).get(field) or {}
+            host = (urlparse(str(proof.get("source_url") or "")).hostname or "").casefold()
+            manufacturer = host in {"amd.com", "www.amd.com", "intel.com", "www.intel.com"}
+            if field in stored.get("features", {}) and manufacturer and proof.get("source_type") in {"manufacturer", "manufacturer_page", "manual_verified"}:
+                features[field] = stored["features"][field]
+                evidence[field] = proof
+        return {**candidate, "features": features, "compatibility_evidence": evidence}
 
     @staticmethod
     def _model_features(
@@ -556,6 +734,115 @@ class CandidatePoolBuilder:
             return "UNVERIFIED"
         return "MINIMUM_MET" if value >= minimum else "BELOW_MINIMUM"
 
+    def _discovered_candidate(self, original: dict, lead: dict, detail: dict,
+                              request: dict, scraped: dict | None = None) -> dict | None:
+        """Create an independently identified product without reusing its old price."""
+        identifiers = normalize_identifiers(extract_identifiers({}, detail.get("details", {})))
+        if not (identifiers.get("gtin") or identifiers.get("brand") and
+                (identifiers.get("mpn") or identifiers.get("model"))):
+            return None
+        source_url = safe_url(detail.get("source_url"))
+        title = str(detail.get("title") or lead.get("title") or "").strip()[:500]
+        if not source_url or not title:
+            return None
+        component = original["component"]
+        same_product = _same_product(original.get("identifiers", {}), identifiers)
+        match = self.catalog.match(component, title) if self.catalog is not None and component in PERFORMANCE_COMPONENTS else {}
+        if match.get("status") == "SYSTEM_OR_BUNDLE":
+            return None
+        reference = match.get("candidate") or {}
+        features = dict(reference.get("features") or {})
+        if not same_product and component in {"RAM", "SSD", "HDD"}:
+            for field in ("capacity_gb", "capacity_reported", "module_count"):
+                features.pop(field, None)
+        evidence = {}
+        if same_product:
+            features.update(original.get("features") or {})
+            evidence.update(original.get("compatibility_evidence") or {})
+        stored = self.specification_store.lookup(component, identifiers) if self.specification_store is not None else None
+        if stored:
+            features.update(stored["features"])
+            evidence.update(stored.get("evidence") or {})
+        if scraped:
+            features.update(scraped.get("features") or {})
+            evidence.update(scraped.get("evidence") or {})
+        enriched = self.enricher.enrich(component, features, detail.get("details", {}),
+            source_url=source_url, known_model=reference.get("name"),
+            source_type=(scraped or {}).get("source_type") or "scraperapi_amazon_product")
+        evidence.update(enriched["evidence"])
+        features = self._model_features(component, enriched["features"], identifiers, title)
+        identity = _candidate_identity(component, {"title": title, "url": source_url}, identifiers)
+        if not same_product and identity == original.get("id"):
+            identity = hashlib.sha256(json.dumps([component, identifiers, source_url], sort_keys=True).encode()).hexdigest()[:20]
+        page_offer = (scraped or {}).get("offer_update") or {}
+        provider_offer = detail.get("offer") or {}
+        observed = (scraped or {}).get("retrieved_at") or detail.get("fetched_at")
+        offer_data = page_offer or provider_offer
+        price_source = "identity_verified_product_page" if page_offer else "identity_verified_structured_product"
+        currency_source = price_source
+        page_asin = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})(?:/|$)",
+            urlparse((scraped or {}).get("source_url") or source_url).path, re.IGNORECASE)
+        # Amazon's product API can report '$115.90' without a currency code.
+        # The same independently identified ASIN's page can explicitly expose
+        # currencyOfPreference=CAD. Join those two observations, never a market
+        # guess or a related product's price.
+        if (page_offer.get("price") is None and provider_offer.get("price") is not None
+                and provider_offer.get("currency") is None
+                and page_offer.get("currency") == request["currency"]
+                and page_asin and page_asin[1].upper() == str(lead.get("asin") or "").upper()):
+            offer_data = {**provider_offer, "currency": page_offer["currency"],
+                "availability": page_offer.get("availability") if page_offer.get("availability") in {"in_stock", "out_of_stock", "discontinued"} else provider_offer.get("availability", "unknown"),
+                "price_confirmation": "provider_price_with_page_currency"}
+            observed = detail.get("fetched_at")
+            price_source = "identity_verified_structured_product"
+            currency_source = "identity_verified_product_page"
+        price = offer_data.get("price")
+        offers = []
+        if (isinstance(price, (int, float)) and not isinstance(price, bool)
+                and math.isfinite(price) and price > 0
+                and offer_data.get("currency") == request["currency"]
+                and self._condition_allowed(request["condition"], offer_data)):
+            host = (urlparse(source_url).hostname or "").casefold().removeprefix("www.")
+            offers.append({**offer_data, "title": title, "url": source_url,
+                "merchant": "Amazon" if host in {"amazon.ca", "amazon.com", "amazon.co.jp"} else host,
+                "product_id": lead.get("asin"),
+                "identifiers": identifiers, **identifiers,
+                "identity_verified": True,
+                "price_observed_at": observed,
+                "price_source": price_source,
+                "currency_source": currency_source,
+                "candidate_source": "independent_product_detail"})
+        minimum_status = self._minimum_status(component, features, request["minimums"])
+        record = {"id": identity, "component": component, "name": title,
+            "features": features, "identifiers": identifiers,
+            "reference_match_status": match.get("status", "COMPATIBILITY_DATA_REQUIRED"),
+            "specification_status": enriched["status"],
+            "compatibility_evidence": evidence,
+            "missing_compatibility_fields": enriched["missing_fields"],
+            "minimum_requirement_status": minimum_status,
+            "predictions": self._prediction(component, features),
+            "dependency_targets": [], "offers": offers,
+            "discovered_product_url": source_url,
+            "discovered_at": observed,
+            "price_unavailable_reason": offer_data.get("price_unavailable_reason"),
+            "local_specification_id": stored["spec_id"] if stored else None}
+        if self.specification_store is not None and evidence:
+            for source_type in {row.get("source_type", "scraperapi_amazon_product") for row in evidence.values()}:
+                source_evidence = {key: row for key, row in evidence.items()
+                    if row.get("source_type", "scraperapi_amazon_product") == source_type and key in features}
+                saved = self.specification_store.upsert(component, identifiers,
+                    {key: features[key] for key in source_evidence}, source_evidence,
+                    source_type=source_type,
+                    source_url=next((row.get("source_url") for row in source_evidence.values() if row.get("source_url")), source_url),
+                    status=enriched["status"])
+                record["local_specification_id"] = saved["spec_id"]
+        record = self._manufacturer_cpu_fields(record)
+        record = sanitize_candidate_snapshot(record, self.specification_store)
+        record["missing_compatibility_fields"] = [field for field in REQUIRED_FIELDS.get(component, ()) if field not in record["features"]]
+        record["specification_status"] = "SOURCE_CONFIRMED" if not record["missing_compatibility_fields"] else "PARTIAL_SPECIFICATIONS"
+        record["predictions"] = self._prediction(component, record["features"])
+        return record
+
     @staticmethod
     def _dependency_targets(candidates: dict) -> list[dict]:
         """Choose CPUs whose model/socket can guide compatible-part discovery."""
@@ -608,14 +895,74 @@ class CandidatePoolBuilder:
         return selected
 
     def build(self, pool_id: str, plan: dict) -> None:
+        self._active_pool_id = pool_id
+        self.job_control = self.job_control or JobControl(self.store, pool_id)
+        self._active_status = self.store.read_status(pool_id)
+        self._active_status.update({
+            "started_at": datetime.now(UTC).isoformat(),
+            "deadline_at": self.job_control.deadline_at,
+            "phase": "starting", "request": plan.get("request", {}),
+            "retryable": False,
+        })
+        try:
+            self._checkpoint("starting")
+            self._build(pool_id, plan)
+        except Exception as exc:
+            terminal, code, message = (
+                ("CANCELLED", "JOB_CANCELLED", "Candidate collection was cancelled. Completed work was saved.")
+                if isinstance(exc, JobCancelled) else
+                ("INTERRUPTED", "JOB_DEADLINE_EXCEEDED", "Candidate collection reached its time limit. Completed work was saved.")
+                if isinstance(exc, JobDeadlineExceeded) else
+                ("FAILED", "COLLECTION_FAILED", "Candidate collection could not complete. Completed work was saved; retry the remaining work.")
+            )
+            if terminal == "FAILED":
+                logging.getLogger(__name__).exception("Candidate collection failed for %s", pool_id)
+            status = self._active_status
+            self._publish_enrichment_usage()
+            valid_records = []
+            for row in self._partial_candidates.values():
+                try:
+                    json.dumps(row, allow_nan=False)
+                    valid_records.append(row)
+                except (TypeError, ValueError):
+                    continue
+            try:
+                self.store.write_pool(pool_id, {
+                    "pool_id": pool_id, "request": plan["request"],
+                    "collection": {"provider_name": plan.get("provider_name"),
+                                   "provider_mode": plan.get("provider_mode"),
+                                   "dynamic_online_search": bool(plan.get("dynamic_online_search")),
+                                   "include_saved_offers": bool(plan.get("include_saved_offers"))},
+                    "created_at": status["created_at"],
+                    "completed_at": datetime.now(UTC).isoformat(),
+                    "candidates": valid_records,
+                    "candidate_counts": {c: sum(r.get("component") == c for r in valid_records) for c in REQUIRED_COMPONENTS},
+                    "partial_result": True,
+                })
+            except (OSError, TypeError, ValueError):
+                valid_records = []
+            status.update({"status": terminal, "phase": terminal.casefold(),
+                "message": message, "error_code": code, "retryable": True,
+                "completed_at": datetime.now(UTC).isoformat(),
+                "partial_result_available": bool(valid_records),
+                "candidate_total": len(valid_records)})
+            self.store.write_status(pool_id, status)
+
+    def _build(self, pool_id: str, plan: dict) -> None:
         status = self.store.read_status(pool_id)
+        self._active_status = status
+        cap = plan.get("enrichment_remaining", plan.get("commercial_max_requests"))
+        self._enrichment_budget = max(0, min(MAX_COMMERCIAL_REFRESH_REQUESTS, int(cap))) if cap is not None and (plan.get("commercial_fallback") or "enrichment_remaining" in plan) else None
+        self._page_proxy_limit = int(getattr(self.specification_scraper, "scraperapi_limit", 0))
         status["status"] = "COLLECTING"
         self.store.write_status(pool_id, status)
         candidates: dict[tuple[str, str], dict] = {}
+        self._partial_candidates = candidates
         base_pool_id = plan.get("base_pool_id")
         if base_pool_id:
             base_pool = self.store.read_pool(base_pool_id)
             for candidate in base_pool.get("candidates", []):
+                candidate = sanitize_candidate_snapshot(candidate, self.specification_store)
                 component = candidate.get("component")
                 identity = candidate.get("id")
                 if component in REQUIRED_COMPONENTS and identity:
@@ -624,6 +971,18 @@ class CandidatePoolBuilder:
         commercial_searched_components: set[str] = set()
         requested_condition = plan["request"]["condition"]
         target_components = tuple(plan.get("target_components") or REQUIRED_COMPONENTS)
+        focus_fields = {str(key): list(dict.fromkeys(str(field) for field in fields))
+            for key, fields in (plan.get("focus_fields") or {}).items() if isinstance(fields, list)}
+        focus_source_urls = {str(key): [url for value in values if (url := safe_url(value))
+            and urlparse(url).scheme == "https" and not (urlparse(url).hostname or "").casefold().endswith(("google.com", "google.ca", "google.co.jp"))]
+            for key, values in (plan.get("focus_source_urls") or {}).items() if isinstance(values, list)}
+        planned_focus_ids = plan.get("focus_candidate_ids")
+        focus_ids = (list(dict.fromkeys([identity for identity in (planned_focus_ids or []) if identity in focus_fields]
+            + list(focus_fields))) if focus_fields else planned_focus_ids)
+        focus_order = {identity: index for index, identity in enumerate(focus_ids or [])}
+        if focus_fields:
+            status["field_repair"] = {"repair_round": int(plan.get("repair_round", 0)),
+                "focus_fields": focus_fields, "max_new_provider_calls": self._enrichment_budget}
 
         def record_error(error: dict) -> None:
             """Keep one fatal provider error while cached work continues.
@@ -633,6 +992,15 @@ class CandidatePoolBuilder:
             not contact the provider and do not need duplicate UI messages.
             """
 
+            if error.get("code") in {"AMAZON_LIMIT_REACHED", "REFRESH_LIMIT_REACHED", "SEARCH_LIMIT_REACHED"}:
+                limits = status.setdefault("limits_reached", [])
+                if not any(row.get("code") == error["code"] for row in limits):
+                    limits.append({**error, "message": "The planned request limit was reached. Saved data and completed candidates remain available."})
+                return
+            if error.get("code") in {"SEARCH_AUTHENTICATION_FAILED", "SEARCH_QUOTA_EXCEEDED"}:
+                self._page_proxy_limit = int(getattr(self.specification_scraper, "scraperapi_attempts", 0))
+                if hasattr(self.specification_scraper, "scraperapi_limit"):
+                    self.specification_scraper.scraperapi_limit = self._page_proxy_limit
             if error.get("code") in TERMINAL_PROVIDER_ERRORS and any(
                 row.get("code") == error.get("code") for row in errors
             ):
@@ -640,30 +1008,279 @@ class CandidatePoolBuilder:
             errors.append(error)
 
         def commercial_call(method, *args, **kwargs):
+            self._checkpoint("enriching")
+            if (getattr(self.specification_scraper, "scraperapi_blocked", False)
+                    and str(getattr(self.commercial_search, "provider_mode", "")).startswith("scraperapi")):
+                raise SearchError("SEARCH_AUTHENTICATION_FAILED",
+                    "Additional ScraperAPI requests stopped after its page service rejected authentication, quota or rate limits.")
             usage = status["commercial_fallback"]
-            if usage["requests"] >= usage["max_requests"]:
+            usage.setdefault("new_calls", 0)
+            usage.setdefault("max_operations", 48)
+            remaining = max(0, self._enrichment_budget - self._enrichment_used()) if self._enrichment_budget is not None else max(0, usage["max_requests"] - usage["new_calls"])
+            if hasattr(self.commercial_search, "request_limit") and hasattr(self.commercial_search, "request_attempts"):
+                self.commercial_search.request_limit = min(self.commercial_search.request_limit,
+                    self.commercial_search.request_attempts + remaining)
+            if ((remaining <= 0 and not hasattr(self.commercial_search, "cache_dir"))
+                    or usage["requests"] >= usage["max_operations"]):
                 raise SearchError(
                     "REFRESH_LIMIT_REACHED", "The refresh call limit was reached."
                 )
             usage["requests"] += 1
+            self.store.write_status(pool_id, status)
             try:
-                response = method(*args, **kwargs)
+                response = self._operation("enriching", method, *args, **kwargs)
             except SearchError as exc:
-                usage["errors"] += 1
+                if exc.provider_attempted or exc.code not in {"AMAZON_LIMIT_REACHED", "REFRESH_LIMIT_REACHED", "SEARCH_LIMIT_REACHED"}:
+                    usage["errors"] += 1
                 if exc.provider_attempted:
+                    usage["new_calls"] += 1
                     status["api_calls"]["provider_request_attempts"] += 1
                     status["api_calls"]["new_provider_calls"] += 1
                     status["api_calls"]["failed_provider_calls"] += 1
+                self._publish_enrichment_usage()
+                self.store.write_status(pool_id, status)
                 raise
             if response.get("cached"):
                 status["api_calls"]["cache_hits"] += 1
             else:
+                usage["new_calls"] += 1
                 status["api_calls"]["provider_request_attempts"] += 1
                 status["api_calls"]["new_provider_calls"] += 1
                 status["api_calls"]["successful_new_calls"] += 1
+            self._publish_enrichment_usage()
+            self.store.write_status(pool_id, status)
             return response
 
-        def retain_listing(item_plan: dict, listing: dict) -> None:
+        def eligible(candidate: dict) -> bool:
+            from Implementation.src.optimizer.nsga2_optimizer import candidate_readiness_report
+            report = candidate_readiness_report({"request": plan["request"], "candidates": [candidate]})
+            return report["components"].get(candidate["component"], {}).get("eligible", 0) > 0
+
+        def critical_pending(candidate: dict) -> bool:
+            return bool(candidate.get("missing_compatibility_fields")) or any(
+                not row.get("resolved") and row.get("field") not in {"identifiers", "exact_board_identity"}
+                for row in candidate.get("sanitization_issues", []) if isinstance(row, dict))
+
+        def unresolved_fields(candidate: dict, fields: list[str]) -> list[str]:
+            features = candidate.get("features") or {}
+            evidence = candidate.get("compatibility_evidence") or {}
+            identifiers = normalize_identifiers(candidate.get("identifiers"))
+            unresolved = []
+            for field in fields:
+                if field in {"exact_board_identity", "identifiers"}:
+                    complete = bool(identifiers.get("gtin") or identifiers.get("brand") and identifiers.get("mpn"))
+                    complete = complete and any(offer.get("identity_verified") for offer in candidate.get("offers", []))
+                elif field in {"currency", "priced_offer"}:
+                    complete = any(
+                        (offer.get("identity_verified") is True or offer.get("price_source") == "identity_verified_product_page")
+                        and offer.get("currency") == plan["request"]["currency"]
+                        and offer.get("currency_source") not in {"market_inferred_unverified", "market_inferred"}
+                        and (field == "currency" or isinstance(offer.get("price"), (int, float))
+                            and not isinstance(offer.get("price"), bool) and math.isfinite(offer["price"]) and offer["price"] > 0)
+                        for offer in candidate.get("offers", []))
+                elif field in {"price", "current_price"}:
+                    complete = any(offer.get("identity_verified") and offer.get("price_observed_at")
+                        and offer.get("currency") == plan["request"]["currency"] for offer in candidate.get("offers", []))
+                elif field in {"stock", "availability"}:
+                    complete = any(offer.get("identity_verified") and offer.get("availability") in {"in_stock", "out_of_stock", "discontinued"}
+                        for offer in candidate.get("offers", []))
+                else:
+                    complete = field in features and features[field] is not None and bool(evidence.get(field))
+                if not complete:
+                    unresolved.append(field)
+            return unresolved
+
+        def discover_products(candidate: dict, *, automatic: bool = False,
+                              query_override: str | None = None, quality: bool = False) -> None:
+            """Try several independently identified listings within one shared cap."""
+            component = candidate["component"]
+            identity = normalize_identifiers(candidate.get("identifiers", {}))
+            brand = identity.get("brand")
+            model = identity.get("mpn") or identity.get("model")
+            gtin = identity.get("gtin")
+            query = query_override or (" ".join(str(x) for x in (brand, model or gtin) if x)
+                if gtin or brand and model else str(candidate.get("name") or FALLBACK_QUERIES[component]).replace("_", " ").strip())[:160]
+            query = str(query)[:160]
+            requested_fields = focus_fields.get(candidate.get("id"), [])
+            try:
+                response = commercial_call(self.commercial_search.discover, query, component,
+                    plan["request"]["country"], 5, location=plan["request"].get("location"))
+                items = [row for row in response.get("results", []) if isinstance(row, dict)]
+                attempted = set(candidate.get("discovery_attempted_asins") or [])
+                items.sort(key=lambda row: row.get("asin") in attempted)
+                seen, no_progress = set(), dict(candidate.get("discovery_no_progress") or {})
+                if not items:
+                    status["refresh_report"].append({"component": component, "candidate": candidate["name"],
+                        "status": "NO_RETAIL_LISTING", "message": "No merchant product page was found for this search."})
+                for lead in items:
+                    asin = lead.get("asin")
+                    if not isinstance(asin, str) or asin in seen:
+                        continue
+                    seen.add(asin)
+                    if len(seen) > 3:
+                        break
+                    self._checkpoint("enriching")
+                    status["commercial_fallback"]["detail_requests"] += 1
+                    status["api_calls"]["product_detail_requests"] += 1
+                    detail = commercial_call(self.commercial_search.product_details, asin, plan["request"]["country"])
+                    attempted.add(asin)
+                    candidate["discovery_attempted_asins"] = sorted(attempted)[:20]
+                    if detail.get("cached"):
+                        status["api_calls"]["product_detail_cache_hits"] += 1
+                    else:
+                        status["api_calls"]["product_detail_calls"] += 1
+                    if detail.get("cached") and detail.get("fetched_at") and no_progress.get(asin) == detail["fetched_at"] and not requested_fields:
+                        continue
+                    discovered = self._discovered_candidate(candidate, lead, detail, plan["request"])
+                    page_ids = (discovered or {}).get("identifiers") or identity
+                    if (self.specification_scraper is not None
+                            and (discovered is None or not discovered["offers"] or not eligible(discovered)
+                                or requested_fields and unresolved_fields(discovered, requested_fields)
+                                or quality and critical_pending(discovered))
+                            and (page_ids.get("gtin") or page_ids.get("brand") and (page_ids.get("mpn") or page_ids.get("model")))
+                            and detail.get("source_url") and scrape_counts[component] < SCRAPE_LIMIT_PER_COMPONENT):
+                        page_urls_attempted.add(detail["source_url"])
+                        scrape_counts[component] += 1
+                        status["scraper"]["attempts"] += 1
+                        try:
+                            scraped = self._operation("product_page", self.specification_scraper.scrape,
+                                component, detail["source_url"], page_ids,
+                                (discovered or {}).get("features", {}),
+                                force_refresh=bool(plan.get("refresh_only") and (not focus_fields or int(plan.get("repair_round", 0)) > 0)),
+                                allow_commercial=plan.get("allow_commercial_scraping", True))
+                            status["scraper"]["successes"] += 1
+                            status["scraper"]["cache_hits"] += int(scraped.get("cached", False))
+                            page_detail = {**detail, "source_url": scraped.get("source_url", detail["source_url"]),
+                                "details": {**detail.get("details", {}), **scraped["identifiers"]}}
+                            discovered = self._discovered_candidate(candidate, lead, page_detail, plan["request"], scraped)
+                        except SpecificationScrapeError as exc:
+                            status["scraper"]["failures"] += 1
+                            status["scraper_errors"].append({"component": component,
+                                "candidate": candidate["name"], "code": exc.code, "message": str(exc)})
+                    if discovered is None:
+                        no_progress[asin] = detail.get("fetched_at")
+                        candidate["discovery_no_progress"] = no_progress
+                        status["refresh_report"].append({"component": component, "candidate": candidate["name"],
+                            "status": "IDENTITY_REQUIRED", "source_url": detail.get("source_url"),
+                            "discovered_title": detail.get("title") or lead.get("title"),
+                            "message": "This listing did not expose a GTIN or brand plus exact model; another listing will be tried when the request budget permits."})
+                        continue
+                    status["commercial_fallback"]["matched_products"] += 1
+                    added_fields = len(set(discovered["features"]) - set(candidate.get("features", {})))
+                    status["scraper"]["fields_added"] += added_fields
+                    previous = discovered_candidates.get(discovered["id"])
+                    if previous is not None:
+                        current_urls = {offer.get("url") for offer in discovered["offers"]}
+                        discovered["offers"].extend(offer for offer in previous["offers"] if offer.get("url") not in current_urls)
+                    if discovered["minimum_requirement_status"] != "BELOW_MINIMUM":
+                        discovered_candidates[discovered["id"]] = discovered
+                        self._partial_candidates[(component, discovered["id"])] = discovered
+                    usable = eligible(discovered)
+                    has_price = bool(discovered["offers"])
+                    status["scraper"]["price_updates"] += int(has_price)
+                    status["refresh_report"].append({"component": component, "candidate": candidate["name"],
+                        "status": "NEW_VERIFIED_OFFER" if has_price else "SPECIFICATIONS_UPDATED" if added_fields else "VERIFIED_PRODUCT_NO_PRICE",
+                        "source_url": detail.get("source_url"), "discovered_title": discovered["name"],
+                        "discovered_model": discovered["identifiers"].get("mpn") or discovered["identifiers"].get("model"),
+                        "automatic": automatic,
+                        "quality_search": quality,
+                        "requested_fields": requested_fields,
+                        "unresolved_fields": unresolved_fields(discovered, requested_fields),
+                        "message": "An independently identified product and its available specifications were saved. Explicit prices were added when available; unknown fields remain unverified."})
+                    if usable and not unresolved_fields(discovered, requested_fields) and (not quality or not critical_pending(discovered)):
+                        if requested_fields:
+                            status["field_repair"].setdefault("unresolved_fields", {})[candidate["id"]] = []
+                            status["field_repair"].setdefault("resolved_candidates", {})[candidate["id"]] = discovered["id"]
+                        break
+                    no_progress[asin] = detail.get("fetched_at")
+                    candidate["discovery_no_progress"] = no_progress
+            except SearchError as exc:
+                record_error({"component": component, "stage": "automatic_enrichment" if automatic else "commercial_fallback",
+                    "code": exc.code, "message": str(exc)})
+                status["refresh_report"].append({"component": component, "candidate": candidate["name"],
+                    "status": exc.code, "message": str(exc)})
+            self.store.write_status(pool_id, status)
+
+        def discover_retailer_pages(candidate: dict, fields: list[str]) -> bool:
+            """Find links only; accept facts from independently identified pages."""
+            component = candidate["component"]
+            if (component not in {"CPU", "GPU"} or not fields
+                    or self.commercial_search is None or not hasattr(self.commercial_search, "discover_pages")
+                    or self.specification_scraper is None or scrape_counts[component] >= SCRAPE_LIMIT_PER_COMPONENT
+                    or self._enrichment_budget is not None and self._enrichment_used() >= self._enrichment_budget):
+                return False
+            ids = normalize_identifiers(candidate.get("identifiers", {}))
+            exact = bool(ids.get("gtin") or ids.get("brand") and ids.get("mpn"))
+            if not exact and not hasattr(self.specification_scraper, "discover_product"):
+                return False
+            hint = " ".join(str(value) for value in (ids.get("brand"), ids.get("mpn") or ids.get("gtin")) if value)
+            hint = hint or str(candidate.get("features", {}).get("model") or candidate.get("name") or "")
+            country_label = {"ca": "Canada", "us": "United States", "jp": "Japan"}[plan["request"]["country"]]
+            query = f"{hint} {country_label} {component}"[:160]
+            tried_urls = set(page_urls_attempted)
+            try:
+                response = commercial_call(self.commercial_search.discover_pages,
+                    query, component, plan["request"]["country"], 3)
+                for lead in response.get("results", []):
+                    source_url = safe_url(lead.get("url")) if isinstance(lead, dict) else None
+                    if not source_url or source_url in tried_urls or urlparse(source_url).scheme != "https":
+                        continue
+                    if scrape_counts[component] >= SCRAPE_LIMIT_PER_COMPONENT:
+                        break
+                    tried_urls.add(source_url)
+                    page_urls_attempted.add(source_url)
+                    scrape_counts[component] += 1
+                    status["scraper"]["attempts"] += 1
+                    try:
+                        if hasattr(self.specification_scraper, "discover_product"):
+                            scraped = self._operation("product_page", self.specification_scraper.discover_product,
+                                component, source_url, force_refresh=False,
+                                allow_commercial=plan.get("allow_commercial_scraping", True))
+                        else:
+                            scraped = self._operation("product_page", self.specification_scraper.scrape,
+                                component, source_url, ids, {}, force_refresh=False,
+                                allow_commercial=plan.get("allow_commercial_scraping", True))
+                        status["scraper"]["successes"] += 1
+                        status["scraper"]["cache_hits"] += int(scraped.get("cached", False))
+                        observed_details = scraped.get("details") or dict(scraped["identifiers"])
+                        detail = {"title": scraped.get("title") or lead.get("title"),
+                            "details": observed_details, "source_url": scraped.get("source_url", source_url),
+                            "fetched_at": scraped.get("retrieved_at"), "offer": scraped.get("offer_update") or {}}
+                        discovered = self._discovered_candidate(candidate, lead, detail, plan["request"], scraped)
+                        if discovered is None:
+                            continue
+                        previous = discovered_candidates.get(discovered["id"])
+                        if previous:
+                            urls = {offer.get("url") for offer in discovered["offers"]}
+                            discovered["offers"].extend(offer for offer in previous["offers"] if offer.get("url") not in urls)
+                        if discovered["minimum_requirement_status"] != "BELOW_MINIMUM":
+                            discovered_candidates[discovered["id"]] = discovered
+                            self._partial_candidates[(component, discovered["id"])] = discovered
+                        outstanding = unresolved_fields(discovered, fields)
+                        status["commercial_fallback"]["matched_products"] += 1
+                        status["scraper"]["fields_added"] += len(set(discovered["features"]) - set(candidate.get("features", {})))
+                        status["scraper"]["price_updates"] += int(bool(discovered["offers"]))
+                        status["refresh_report"].append({"component": component, "candidate": candidate["name"],
+                            "status": "REQUESTED_FIELDS_UPDATED" if not outstanding else "FIELDS_STILL_UNVERIFIED",
+                            "source_url": detail["source_url"], "discovered_title": discovered["name"],
+                            "requested_fields": fields, "unresolved_fields": outstanding,
+                            "message": "An independently identified retailer/manufacturer product page was added; its own specifications and explicit price were used where available."})
+                        if not outstanding and eligible(discovered):
+                            status["field_repair"].setdefault("resolved_candidates", {})[candidate["id"]] = discovered["id"]
+                            status["field_repair"].setdefault("unresolved_fields", {})[candidate["id"]] = []
+                            return True
+                    except SpecificationScrapeError as exc:
+                        status["scraper"]["failures"] += 1
+                        status["scraper_errors"].append({"component": component, "candidate": candidate["name"],
+                            "code": exc.code, "message": str(exc), "source_url": source_url})
+            except SearchError as exc:
+                record_error({"component": component, "stage": "retailer_page_discovery", "code": exc.code, "message": str(exc)})
+            self.store.write_status(pool_id, status)
+            return False
+
+        def retain_listing(
+            item_plan: dict, listing: dict, *, local_fallback: bool = False
+        ) -> bool:
             price = listing.get("price")
             if (
                 price is None
@@ -671,7 +1288,7 @@ class CandidatePoolBuilder:
                 or price > item_plan["max_price"]
                 or not self._condition_allowed(requested_condition, listing)
             ):
-                return
+                return False
             component = item_plan["component"]
             identifiers = extract_identifiers(listing)
             match = (
@@ -683,7 +1300,17 @@ class CandidatePoolBuilder:
                 }
             )
             matched = match.get("candidate")
-            features = matched["features"] if matched else {}
+            features = dict(matched["features"]) if matched else {}
+            retained_evidence = {}
+            if local_fallback or getattr(self.search, "provider_mode", "custom") == "local":
+                # These fields are emitted only by our saved-inventory adapter;
+                # external provider payloads cannot supply compatibility proof.
+                inventory_features = listing.get("inventory_features")
+                inventory_evidence = listing.get("inventory_evidence")
+                if isinstance(inventory_features, dict) and isinstance(inventory_evidence, dict):
+                    retained_evidence = {key: evidence for key, evidence in inventory_evidence.items()
+                        if key in inventory_features and isinstance(evidence, dict) and evidence}
+                    features.update({key: inventory_features[key] for key in retained_evidence})
             stored = (
                 self.specification_store.lookup(component, identifiers)
                 if self.specification_store is not None
@@ -693,33 +1320,27 @@ class CandidatePoolBuilder:
             if stored:
                 status["api_calls"]["local_specification_hits"] += 1
                 features = {**features, **stored["features"]}
+                retained_evidence.update(stored.get("evidence") or {})
+            verified_evidence = _verified_intel_10105f_socket(
+                component, matched.get("name") if matched else None,
+                match.get("status"), features,
+            )
             minimum_status = self._minimum_status(
                 component, features, plan["request"]["minimums"]
             )
             if minimum_status == "BELOW_MINIMUM":
-                return
-            exact_identity = None
-            if has_exact_identity(identifiers):
-                exact_identity = (
-                    identifiers.get("gtin")
-                    or identifiers.get("provider_product_id")
-                    or ":".join(
-                        (
-                            identifiers["brand"],
-                            identifiers.get("mpn") or identifiers["model"],
-                        )
-                    )
-                )
+                return False
+            local_id = listing.get("inventory_candidate_id")
             identity = (
-                hashlib.sha256(f"{component}:{exact_identity}".encode()).hexdigest()[
-                    :20
-                ]
-                if exact_identity
-                else matched["id"]
-                if matched
-                else hashlib.sha256(
-                    f"{component}:{_normalized_title(listing['title'])}".encode()
+                hashlib.sha256(
+                    f"local-inventory:{component}:{local_id}".encode()
                 ).hexdigest()[:20]
+                if local_fallback and isinstance(local_id, str)
+                else local_id
+                if getattr(self.search, "provider_mode", "custom") == "local"
+                and isinstance(local_id, str)
+                and (component, local_id) in candidates
+                else _candidate_identity(component, listing, identifiers)
             )
             key = (component, identity)
             record = candidates.setdefault(
@@ -733,7 +1354,7 @@ class CandidatePoolBuilder:
                     "local_specification_id": stored["spec_id"] if stored else None,
                     "specification_status": match["status"],
                     "reference_match_status": match["status"],
-                    "compatibility_evidence": {},
+                    "compatibility_evidence": {**retained_evidence, **verified_evidence},
                     "missing_compatibility_fields": [],
                     "minimum_requirement_status": minimum_status,
                     "predictions": {},
@@ -741,6 +1362,11 @@ class CandidatePoolBuilder:
                     "offers": [],
                 },
             )
+            if local_fallback or getattr(self.search, "provider_mode", "custom") == "local":
+                record["sanitization_issues"] = list(record.get("sanitization_issues") or []) + list(listing.get("inventory_sanitization_issues") or [])
+            sanitized = sanitize_candidate_snapshot(record, self.specification_store)
+            record.update(features=sanitized["features"], compatibility_evidence=sanitized["compatibility_evidence"],
+                sanitization_issues=sanitized["sanitization_issues"])
             dependency_target = item_plan.get("dependency_target")
             if (
                 dependency_target
@@ -756,11 +1382,18 @@ class CandidatePoolBuilder:
                 (offer.get("product_id"), offer.get("merchant"), offer.get("url"))
                 for offer in record["offers"]
             }:
-                record["offers"].append(listing)
+                if local_fallback:
+                    listing = {**listing, "candidate_source": "local_inventory"}
+                # Inventory specifications belong to the candidate, not every
+                # repeated merchant offer in the saved snapshot.
+                record["offers"].append({key: value for key, value in listing.items()
+                    if key not in {"inventory_features", "inventory_evidence"}})
+                return True
+            return False
 
         for index, item_plan in enumerate(plan["searches"], start=1):
             try:
-                response = self.search.search(
+                response = self._operation("searching", self.search.search,
                     item_plan["query"],
                     item_plan["component"],
                     plan["request"]["country"],
@@ -802,7 +1435,64 @@ class CandidatePoolBuilder:
             status["errors"] = errors
             self.store.write_status(pool_id, status)
 
-        if plan.get("fallback_search_calls"):
+        # Live Shopping often lacks detailed specs or trusted currency. Reuse
+        # bounded, previously saved offers as a separately marked source;
+        # never relabel their price timestamp, currency or stock as current.
+        if self.local_inventory is not None and not plan.get("refresh_only"):
+            local_summary = {"lookups": 0, "offers_added": 0, "by_component": {}}
+            for component in target_components:
+                rows = [
+                    item for item in plan["searches"] if item["component"] == component
+                ]
+                if not rows:
+                    continue
+                local_plan = {
+                    **rows[0],
+                    "min_price": min(row["min_price"] for row in rows),
+                    "max_price": max(row["max_price"] for row in rows),
+                }
+                try:
+                    local_search = getattr(
+                        self.local_inventory, "fallback_search", self.local_inventory.search
+                    )
+                    result = self._operation("catalog_lookup", local_search,
+                        local_plan["query"],
+                        component,
+                        plan["request"]["country"],
+                        20,
+                        location=plan["request"].get("location"),
+                        min_price=local_plan["min_price"],
+                        max_price=local_plan["max_price"],
+                        sort_by=1,
+                    )
+                    local_summary["lookups"] += 1
+                    added = 0
+                    for listing in result.get("results", []):
+                        # Require a stored spec record, even if it remains partial.
+                        ids = extract_identifiers(listing)
+                        if not self.specification_store or not self.specification_store.lookup(
+                            component, ids
+                        ):
+                            continue
+                        added += int(
+                            retain_listing(local_plan, listing, local_fallback=True)
+                        )
+                    local_summary["by_component"][component] = added
+                    local_summary["offers_added"] += added
+                except SearchError as exc:
+                    record_error(
+                        {
+                            "component": component,
+                            "stage": "local_inventory",
+                            "code": exc.code,
+                            "message": str(exc),
+                        }
+                    )
+            status["local_inventory"] = local_summary
+            status["errors"] = errors
+            self.store.write_status(pool_id, status)
+
+        if plan.get("fallback_search_calls") and not plan.get("refresh_only"):
             present = {component for component, _identity in candidates}
             for component in target_components:
                 if component in present:
@@ -810,6 +1500,8 @@ class CandidatePoolBuilder:
                 component_plans = [
                     row for row in plan["searches"] if row["component"] == component
                 ]
+                if not component_plans:
+                    continue
                 fallback_plan = {
                     "component": component,
                     "band": "fallback",
@@ -824,7 +1516,7 @@ class CandidatePoolBuilder:
                 }
                 status["api_calls"]["fallback_search_requests"] += 1
                 try:
-                    response = self.search.search(
+                    response = self._operation("searching", self.search.search,
                         fallback_plan["query"],
                         component,
                         plan["request"]["country"],
@@ -882,6 +1574,8 @@ class CandidatePoolBuilder:
                 component_plans = [
                     row for row in plan["searches"] if row["component"] == component
                 ]
+                if not component_plans:
+                    continue
                 subject = (
                     f"{target['model']} {target['socket']} compatible"
                     if component == "Motherboard"
@@ -909,7 +1603,7 @@ class CandidatePoolBuilder:
         for dependency_index, dependency_plan in enumerate(dependency_plans, start=1):
             status["api_calls"]["dependency_search_requests"] += 1
             try:
-                response = self.search.search(
+                response = self._operation("searching", self.search.search,
                     dependency_plan["query"],
                     dependency_plan["component"],
                     plan["request"]["country"],
@@ -954,12 +1648,14 @@ class CandidatePoolBuilder:
 
         detail_counts = {component: 0 for component in REQUIRED_COMPONENTS}
         scrape_counts = {component: 0 for component in REQUIRED_COMPONENTS}
+        page_urls_attempted = set()
         retained_candidates = []
         # Spend the limited detail lookups on dependency-targeted boards/coolers
         # first. Broad discovery candidates remain available afterwards.
         ordered_candidates = sorted(
             candidates.values(),
             key=lambda row: (
+                focus_order.get(row.get("id"), len(focus_order)) if plan.get("refresh_only") and focus_ids is not None else 0,
                 int(row.get("detail_lookup_attempts", 0)),
                 0 if row.get("dependency_targets") else 1,
                 0
@@ -976,11 +1672,13 @@ class CandidatePoolBuilder:
                 row.get("name", ""),
             ),
         )
+        discovered_candidates = {}
         for candidate in ordered_candidates:
+            self._checkpoint("checking_specifications")
             if (
                 plan.get("refresh_only")
-                and plan.get("focus_candidate_ids") is not None
-                and candidate.get("id") not in plan["focus_candidate_ids"]
+                and focus_ids is not None
+                and candidate.get("id") not in focus_ids
             ):
                 retained_candidates.append(candidate)
                 continue
@@ -1007,6 +1705,8 @@ class CandidatePoolBuilder:
                     **candidate.get("identifiers", {}),
                 }
                 candidate["local_specification_id"] = stored["spec_id"]
+            corrected = self._manufacturer_cpu_fields(candidate)
+            candidate.update(features=corrected["features"], compatibility_evidence=corrected.get("compatibility_evidence", {}))
             initial_offer = candidate["offers"][0] if candidate["offers"] else {}
             initial = self.enricher.enrich(
                 component,
@@ -1019,6 +1719,7 @@ class CandidatePoolBuilder:
             )
             enrichment = initial
             combined_evidence = {
+                **(candidate.get("compatibility_evidence") or {}),
                 **(stored.get("evidence", {}) if stored else {}),
                 **initial["evidence"],
             }
@@ -1054,7 +1755,7 @@ class CandidatePoolBuilder:
                 )
                 status["api_calls"]["product_detail_requests"] += 1
                 try:
-                    detail = self.search.product_details(
+                    detail = self._operation("product_details", self.search.product_details,
                         token_offer["page_token"], plan["request"]["country"]
                     )
                     if detail["cached"]:
@@ -1143,11 +1844,20 @@ class CandidatePoolBuilder:
                             "message": str(exc),
                         }
                     )
-            focus_ids = plan.get("focus_candidate_ids")
+            candidate_scrape_urls = list(dict.fromkeys(focus_source_urls.get(candidate.get("id"), [])
+                + ([scrape_url] if scrape_url else [])
+                + ([candidate["discovered_product_url"]] if safe_url(candidate.get("discovered_product_url")) else [])))
+            scrape_url = candidate_scrape_urls[0] if candidate_scrape_urls else None
             is_refresh_target = not plan.get("refresh_only") or (
                 component in target_components
                 and (focus_ids is None or candidate["id"] in focus_ids)
             )
+            requested_fields = focus_fields.get(candidate.get("id"), [])
+            if requested_fields:
+                outstanding = unresolved_fields({**candidate, "features": enrichment["features"],
+                    "compatibility_evidence": combined_evidence}, requested_fields)
+                status["field_repair"].setdefault("unresolved_fields", {})[candidate["id"]] = outstanding
+                is_refresh_target = is_refresh_target and bool(outstanding)
             if plan.get("refresh_only") and is_refresh_target and not scrape_url:
                 status["refresh_report"].append(
                     {
@@ -1185,96 +1895,135 @@ class CandidatePoolBuilder:
                 and (not plan.get("refresh_only") or verifiable_identity)
                 and scrape_counts[component] < SCRAPE_LIMIT_PER_COMPONENT
             ):
-                scrape_counts[component] += 1
-                status["scraper"]["attempts"] += 1
-                try:
-                    before = set(enrichment["features"])
-                    scraped = self.specification_scraper.scrape(
-                        component,
-                        scrape_url,
-                        candidate.get("identifiers", {}),
-                        enrichment["features"],
-                        known_model=candidate["name"]
-                        if candidate.get("reference_match_status") == "REVIEW_REFERENCE"
-                        else None,
-                        force_refresh=bool(plan.get("refresh_only")),
-                        allow_commercial=plan.get("allow_commercial_scraping", True),
-                    )
-                    enrichment = scraped
-                    combined_evidence.update(scraped["evidence"])
-                    candidate["identifiers"] = scraped["identifiers"]
-                    status["scraper"]["successes"] += 1
-                    status["scraper"]["cache_hits"] += int(scraped["cached"])
-                    status["scraper"]["fields_added"] += len(
-                        set(scraped["features"]) - before
-                    )
-                    update = scraped.get("offer_update")
-                    price_applied = False
-                    if update:
-                        for offer in candidate["offers"]:
-                            if (
-                                offer.get("url") == scrape_url
-                                and offer.get("currency") == update["currency"]
-                            ):
-                                offer.update(update)
-                                offer["price_observed_at"] = scraped["retrieved_at"]
-                                offer["price_source"] = "identity_verified_product_page"
-                                status["scraper"]["price_updates"] = (
-                                    status["scraper"].get("price_updates", 0) + 1
-                                )
-                                price_applied = True
-                    if plan.get("refresh_only"):
-                        complete_offer = price_applied and update.get(
-                            "availability"
-                        ) in {"in_stock", "out_of_stock", "discontinued"}
-                        status["refresh_report"].append(
-                            {
-                                "component": component,
-                                "candidate": candidate["name"],
-                                "status": "CHECKED"
-                                if complete_offer
-                                else "STOCK_UNKNOWN"
-                                if price_applied
-                                else "PRICE_NOT_AVAILABLE",
-                                "message": "Product identity, price and stock were checked."
-                                if complete_offer
-                                else "Price was checked, but stock is unknown."
-                                if price_applied
-                                else "The page did not expose a matching unambiguous price in the expected currency; verify it manually.",
-                            }
+                for source_url in candidate_scrape_urls:
+                    if scrape_counts[component] >= SCRAPE_LIMIT_PER_COMPONENT:
+                        break
+                    scrape_url = source_url
+                    page_urls_attempted.add(scrape_url)
+                    scrape_counts[component] += 1
+                    status["scraper"]["attempts"] += 1
+                    page_checked = False
+                    try:
+                        before = set(enrichment["features"])
+                        scraped = self._operation("product_page", self.specification_scraper.scrape,
+                            component,
+                            scrape_url,
+                            candidate.get("identifiers", {}),
+                            enrichment["features"],
+                            known_model=candidate["name"]
+                            if candidate.get("reference_match_status") == "REVIEW_REFERENCE"
+                            else None,
+                            force_refresh=bool(plan.get("refresh_only") and (not focus_fields or int(plan.get("repair_round", 0)) > 0)),
+                            allow_commercial=plan.get("allow_commercial_scraping", True),
                         )
-                except SpecificationScrapeError as exc:
-                    status["scraper"]["failures"] += 1
-                    if len(status["scraper_errors"]) < 20:
-                        status["scraper_errors"].append(
-                            {
-                                "component": component,
-                                "candidate": candidate["name"],
-                                "code": exc.code,
-                                "message": str(exc),
-                            }
+                        page_checked = True
+                        enrichment = scraped
+                        combined_evidence.update(scraped["evidence"])
+                        candidate["identifiers"] = scraped["identifiers"]
+                        status["scraper"]["successes"] += 1
+                        status["scraper"]["cache_hits"] += int(scraped["cached"])
+                        status["scraper"]["fields_added"] += len(
+                            set(scraped["features"]) - before
                         )
-                    if plan.get("refresh_only"):
-                        status["refresh_report"].append(
-                            {
-                                "component": component,
-                                "candidate": candidate["name"],
-                                "status": exc.code,
-                                "message": str(exc),
-                            }
-                        )
-                self.store.write_status(pool_id, status)
+                        update = scraped.get("offer_update")
+                        price_applied = False
+                        if (update and isinstance(update.get("price"), (int, float))
+                                and not isinstance(update["price"], bool)
+                                and math.isfinite(update["price"]) and update["price"] > 0
+                                and update.get("currency") == plan["request"]["currency"]):
+                            for offer in candidate["offers"]:
+                                if (
+                                    offer.get("url") == scrape_url
+                                    and offer.get("currency") == update["currency"]
+                                ):
+                                    offer.update(update)
+                                    offer["currency_source"] = "identity_verified_product_page"
+                                    offer["price_observed_at"] = scraped["retrieved_at"]
+                                    offer["price_source"] = "identity_verified_product_page"
+                                    offer["identity_verified"] = True
+                                    status["scraper"]["price_updates"] = (
+                                        status["scraper"].get("price_updates", 0) + 1
+                                    )
+                                    price_applied = True
+                        if plan.get("refresh_only"):
+                            complete_offer = price_applied and update.get(
+                                "availability"
+                            ) in {"in_stock", "out_of_stock", "discontinued"}
+                            outstanding = unresolved_fields({**candidate, "features": enrichment["features"],
+                                "compatibility_evidence": combined_evidence}, requested_fields) if requested_fields else []
+                            status["refresh_report"].append(
+                                {
+                                    "component": component,
+                                    "candidate": candidate["name"],
+                                    "status": "REQUESTED_FIELDS_UPDATED" if requested_fields and not outstanding else "FIELDS_STILL_UNVERIFIED" if requested_fields else "CHECKED"
+                                    if complete_offer
+                                    else "STOCK_UNKNOWN"
+                                    if price_applied
+                                    else "PRICE_NOT_AVAILABLE",
+                                    "message": "The requested specification fields were verified from a matching product source." if requested_fields and not outstanding else f"These requested fields remain unverified: {', '.join(outstanding)}." if requested_fields else "Product identity, price and stock were checked."
+                                    if complete_offer
+                                    else "Price was checked, but stock is unknown."
+                                    if price_applied
+                                    else "The page did not expose a matching unambiguous price in the expected currency; verify it manually.",
+                                }
+                            )
+                    except SpecificationScrapeError as exc:
+                        status["scraper"]["failures"] += 1
+                        if len(status["scraper_errors"]) < 20:
+                            status["scraper_errors"].append(
+                                {
+                                    "component": component,
+                                    "candidate": candidate["name"],
+                                    "code": exc.code,
+                                    "message": str(exc),
+                                }
+                            )
+                        if plan.get("refresh_only"):
+                            status["refresh_report"].append(
+                                {
+                                    "component": component,
+                                    "candidate": candidate["name"],
+                                    "status": exc.code,
+                                    "message": str(exc),
+                                }
+                            )
+                    self.store.write_status(pool_id, status)
+                    if page_checked and (not requested_fields or not unresolved_fields({**candidate,
+                            "features": enrichment["features"], "compatibility_evidence": combined_evidence}, requested_fields)):
+                        break
+            if requested_fields:
+                outstanding = unresolved_fields({**candidate, "features": enrichment["features"],
+                    "compatibility_evidence": combined_evidence}, requested_fields)
+                status["field_repair"].setdefault("unresolved_fields", {})[candidate["id"]] = outstanding
+                is_refresh_target = is_refresh_target and bool(outstanding)
+            discovery_target = candidate["id"] if focus_fields else component
+            if (plan.get("refresh_only") and plan.get("commercial_fallback") and is_refresh_target
+                    and requested_fields and discover_retailer_pages(candidate, requested_fields)):
+                commercial_searched_components.add(discovery_target)
+                is_refresh_target = False
             if (
                 plan.get("refresh_only")
                 and plan.get("commercial_fallback")
                 and self.commercial_search is not None
+                and hasattr(self.commercial_search, "discover")
                 and is_refresh_target
-                and component not in commercial_searched_components
-                and _needs_commercial_refresh(candidate, enrichment)
+                and discovery_target not in commercial_searched_components
+                and (requested_fields or _needs_commercial_refresh(candidate, enrichment))
+            ):
+                commercial_searched_components.add(discovery_target)
+                discover_products(candidate)
+            if (
+                plan.get("refresh_only")
+                and plan.get("commercial_fallback")
+                and self.commercial_search is not None
+                and not hasattr(self.commercial_search, "discover")
+                and is_refresh_target
+                and discovery_target not in commercial_searched_components
+                and (requested_fields or _needs_commercial_refresh(candidate, enrichment))
                 and status["commercial_fallback"]["requests"]
                 < status["commercial_fallback"]["max_requests"]
             ):
-                commercial_searched_components.add(component)
+                commercial_searched_components.add(discovery_target)
                 identity = candidate.get("identifiers", {})
                 if not has_exact_identity(identity):
                     status["refresh_report"].append(
@@ -1418,6 +2167,15 @@ class CandidatePoolBuilder:
                             }
                         )
                     self.store.write_status(pool_id, status)
+            verified_evidence = _verified_intel_10105f_socket(
+                component, candidate.get("name"),
+                candidate.get("reference_match_status"), enrichment["features"],
+            )
+            if verified_evidence:
+                combined_evidence.update(verified_evidence)
+                enrichment["missing_fields"] = [
+                    field for field in enrichment["missing_fields"] if field != "socket"
+                ]
             candidate["features"] = self._model_features(
                 component,
                 enrichment["features"],
@@ -1426,7 +2184,14 @@ class CandidatePoolBuilder:
             )
             candidate["specification_status"] = enrichment["status"]
             candidate["compatibility_evidence"] = combined_evidence
-            candidate["missing_compatibility_fields"] = enrichment["missing_fields"]
+            corrected = self._manufacturer_cpu_fields(candidate)
+            corrected = sanitize_candidate_snapshot(corrected, self.specification_store)
+            candidate.update(features=corrected["features"], compatibility_evidence=corrected["compatibility_evidence"],
+                sanitization_issues=corrected["sanitization_issues"])
+            enrichment["features"] = candidate["features"]
+            combined_evidence = candidate["compatibility_evidence"]
+            candidate["missing_compatibility_fields"] = [field for field in REQUIRED_FIELDS.get(component, ()) if field not in candidate["features"]]
+            candidate["specification_status"] = "SOURCE_CONFIRMED" if not candidate["missing_compatibility_fields"] else "PARTIAL_SPECIFICATIONS"
             candidate["minimum_requirement_status"] = self._minimum_status(
                 component, candidate["features"], plan["request"]["minimums"]
             )
@@ -1479,9 +2244,80 @@ class CandidatePoolBuilder:
                 )
             retained_candidates.append(candidate)
 
-        records = sorted(
-            retained_candidates, key=lambda row: (row["component"], row["name"])
-        )
+        terminal_key_error = any(row.get("code") in {"SEARCH_AUTHENTICATION_FAILED", "SEARCH_QUOTA_EXCEEDED"} for row in errors)
+        if plan.get("automatic_enrichment") and terminal_key_error:
+            status["automatic_enrichment"] = {"skipped": True,
+                "reason": "The selected provider rejected authentication or quota; no additional paid fallback was attempted."}
+        if (plan.get("automatic_enrichment") and not terminal_key_error and not plan.get("refresh_only")
+                and plan.get("commercial_fallback") and self.commercial_search is not None
+                and hasattr(self.commercial_search, "discover")):
+            from Implementation.src.optimizer.nsga2_optimizer import candidate_readiness_report
+            self._checkpoint("automatic_enrichment")
+            readiness = candidate_readiness_report({"request": plan["request"], "candidates": retained_candidates})
+            status["automatic_enrichment"] = {"target_components": readiness["missing_components"],
+                "max_new_provider_calls": status["commercial_fallback"]["max_requests"],
+                "max_leads_per_component": 3}
+            self.store.write_status(pool_id, status)
+            for component in readiness["missing_components"]:
+                self._checkpoint("automatic_enrichment")
+                if ((self._enrichment_budget is not None and self._enrichment_used() >= self._enrichment_budget)
+                        or status["commercial_fallback"].get("new_calls", 0) >= status["commercial_fallback"]["max_requests"]
+                        or getattr(self.commercial_search, "provider_blocked", False)):
+                    break
+                seeds = [row for row in retained_candidates if row.get("component") == component]
+                seeds.sort(key=lambda row: (not has_exact_identity(row.get("identifiers", {})),
+                    -len(row.get("features") or {}), row.get("name", "")))
+                seed = seeds[0] if seeds else {"id": f"discovery:{component}", "component": component,
+                    "name": FALLBACK_QUERIES[component], "identifiers": {}, "features": {}, "offers": [], "predictions": {}}
+                discover_products(seed, automatic=True)
+
+            def promise(row):
+                scores = (row.get("predictions") or {}).get("component_scores") or {}
+                profile = plan["request"]["profile"]
+                key = "CPU_render" if row.get("component") == "CPU" and profile == "cpu_render" else "CPU" if row.get("component") == "CPU" else "GPU_render" if profile == "gpu_render" else "GPU_compute"
+                value = scores.get(key)
+                return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) else 0
+
+            quality_rows = [row for row in plan.get("quality_searches", [])
+                if isinstance(row, dict) and row.get("component") in {"CPU", "GPU"}]
+            status["automatic_enrichment"]["quality_searches"] = []
+            for quality_plan in quality_rows[:2]:
+                if ((self._enrichment_budget is not None and self._enrichment_used() >= self._enrichment_budget)
+                        or getattr(self.commercial_search, "provider_blocked", False)):
+                    break
+                component = quality_plan["component"]
+                options = [row for row in retained_candidates + list(discovered_candidates.values()) if row.get("component") == component]
+                options.sort(key=lambda row: (-promise(row), eligible(row), -len(row.get("features") or {}), row.get("name", "")))
+                seed = options[0] if options else None
+                floor = quality_plan.get("min_price", 0)
+                prices = [offer.get("price") for offer in (seed or {}).get("offers", [])
+                    if isinstance(offer.get("price"), (int, float)) and not isinstance(offer.get("price"), bool)]
+                premium_seed = seed is not None and (not floor or max(prices, default=0) >= floor)
+                if not premium_seed:
+                    seed = {"id": f"quality:{component}", "component": component,
+                        "name": str(quality_plan.get("query") or FALLBACK_QUERIES[component]),
+                        "identifiers": {}, "features": {}, "offers": [], "predictions": {}}
+                status["automatic_enrichment"]["quality_searches"].append({"component": component,
+                    "candidate": seed["name"], "exact_candidate_query": bool(premium_seed)})
+                discover_products(seed, automatic=True,
+                    query_override=None if premium_seed else quality_plan.get("query"), quality=True)
+
+        self._checkpoint("finalizing")
+        records_by_id = {row["id"]: row for row in retained_candidates}
+        for identity, discovered in discovered_candidates.items():
+            previous = records_by_id.get(identity)
+            if previous:
+                current_urls = {offer.get("url") for offer in discovered["offers"]}
+                discovered["offers"].extend(offer for offer in previous["offers"] if offer.get("url") not in current_urls)
+            records_by_id[identity] = discovered
+        records = sorted(records_by_id.values(), key=lambda row: (row["component"], row["name"]))
+        if focus_fields:
+            resolved_ids = status["field_repair"].get("resolved_candidates", {})
+            status["field_repair"]["unresolved_fields"] = {
+                identity: unresolved_fields(records_by_id.get(resolved_ids.get(identity, identity), {}), fields)
+                for identity, fields in focus_fields.items()}
+        from Implementation.src.optimizer.nsga2_optimizer import candidate_readiness_report
+        readiness = candidate_readiness_report({"request": plan["request"], "candidates": records})
         counts = {
             component: sum(row["component"] == component for row in records)
             for component in REQUIRED_COMPONENTS
@@ -1500,11 +2336,15 @@ class CandidatePoolBuilder:
             {
                 "pool_id": pool_id,
                 "request": plan["request"],
+                "collection": {"provider_name": plan.get("provider_name"),
+                               "provider_mode": plan.get("provider_mode"),
+                               "dynamic_online_search": bool(plan.get("dynamic_online_search")),
+                               "include_saved_offers": bool(plan.get("include_saved_offers"))},
                 "created_at": status["created_at"],
                 "completed_at": datetime.now(UTC).isoformat(),
                 "candidates": records,
                 "candidate_counts": counts,
-                "ready_for_ea": False,
+                "ready_for_ea": readiness["ready"],
                 "blocking_requirements": [
                     "Resolve candidates whose compatibility specifications remain UNKNOWN.",
                     "Run the NSGA-II optimization endpoint; only COMPATIBLE combinations can become recommendations.",
@@ -1514,11 +2354,15 @@ class CandidatePoolBuilder:
         status.update(
             {
                 "status": "PARTIAL" if errors or any(not counts[c] for c in plan.get("target_components", REQUIRED_COMPONENTS)) else "COLLECTED",
+                "errors": errors,
                 "completed_at": datetime.now(UTC).isoformat(),
                 "candidate_counts": counts,
                 "candidate_total": len(records),
                 "compatibility_enrichment_required": missing_compatibility,
-                "ready_for_ea": False,
+                "ready_for_ea": readiness["ready"],
+                "ea_readiness": readiness,
+                "phase": "completed",
+                "retryable": bool(errors or not readiness["ready"]),
                 "next_step": (
                     "Run NSGA-II to check recorded constraints; review any remaining "
                     "unknown prices, stock, BIOS, and physical clearances."

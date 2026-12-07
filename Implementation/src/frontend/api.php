@@ -45,10 +45,16 @@ if ($_SERVER['REQUEST_METHOD'] !== $method) {
 }
 $backend = rtrim(getenv('PREDICTION_API_URL') ?: 'http://127.0.0.1:8000', '/');
 $parsed = parse_url($backend);
-if (!$parsed || ($parsed['scheme'] ?? '') !== 'http' ||
-    !in_array($parsed['host'] ?? '', ['127.0.0.1', 'localhost', '::1'], true) ||
-    isset($parsed['user']) || isset($parsed['pass']) || isset($parsed['query'])) {
-    fail_response(503, 'The local API connection is not configured correctly.');
+// PREDICTION_API_URL is server-side configuration, never user input. Local
+// development uses localhost HTTP; hosted deployments use an HTTPS backend
+// such as Railway. Reject credentials, query strings, and non-HTTP(S) URLs.
+$scheme = strtolower((string)($parsed['scheme'] ?? ''));
+$host = strtolower((string)($parsed['host'] ?? ''));
+$is_local_http = $scheme === 'http' && in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
+$is_hosted_https = $scheme === 'https' && $host !== '';
+if (!$parsed || (!$is_local_http && !$is_hosted_https) ||
+    isset($parsed['user']) || isset($parsed['pass']) || isset($parsed['query']) || isset($parsed['fragment'])) {
+    fail_response(503, 'The prediction API connection is not configured correctly.');
 }
 $parameters = [];
 foreach (['component', 'q', 'country', 'limit'] as $key) {
@@ -82,7 +88,7 @@ $context = stream_context_create(['http' => [
 ]]);
 $response = @file_get_contents($url, false, $context);
 if ($response === false) {
-    fail_response(503, 'The local prediction service is unavailable. Start the development services and try again.');
+    fail_response(503, 'The prediction service is unavailable. Check the backend deployment and try again.');
 }
 $status = 502;
 foreach ($http_response_header ?? [] as $line) {

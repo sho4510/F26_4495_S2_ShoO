@@ -1,8 +1,8 @@
 """Validate whether a structured set of PC parts can form a build.
 
 This module never infers compatibility from a product title. Missing or invalid
-specifications produce UNKNOWN checks, explicit mismatches produce FAIL checks,
-and only fully verified builds are marked ready for evolutionary optimization.
+specifications produce UNKNOWN checks and explicit mismatches produce FAIL checks.
+Exploratory optimization may retain clearly labeled unverified builds.
 """
 
 from __future__ import annotations
@@ -173,6 +173,31 @@ def _member_clause(
         f"{label} is supported." if passed else f"{label} is not supported.",
         evidence={actual_path: actual_token, allowed_path: sorted(allowed_tokens)},
     )
+
+
+def _cpu_support_clause(cpu: Mapping[str, Any], motherboard: Mapping[str, Any]) -> dict:
+    """A partial allowlist establishes support but cannot establish exclusion."""
+    actual = _token(cpu.get("model"))
+    unsupported = _tokens(motherboard.get("unsupported_cpu_models"))
+    if actual is not None and unsupported and actual in unsupported:
+        return _clause(
+            "socket.cpu_support", FAIL,
+            "The selected CPU is explicitly listed as unsupported.",
+            evidence={"CPU.model": actual, "Motherboard.unsupported_cpu_models": sorted(unsupported)},
+        )
+    result = _member_clause(
+        "socket.cpu_support", cpu.get("model"), "CPU.model",
+        motherboard.get("supported_cpu_models"), "Motherboard.supported_cpu_models",
+        "CPU model support",
+    )
+    if result["status"] == FAIL and motherboard.get("cpu_support_list_complete") is not True:
+        return _clause(
+            "socket.cpu_support", UNKNOWN,
+            "The CPU is absent from a partial support list; its support is unverified.",
+            missing=("Motherboard.complete_cpu_support_evidence",),
+            evidence=result["evidence"],
+        )
+    return result
 
 
 def _maximum_clause(
@@ -386,6 +411,7 @@ def validate_build(
     *,
     psu_headroom: float = 1.2,
     other_components_power_w: float = 100,
+    compatibility_policy: str = "strict",
 ) -> dict:
     """Return deterministic tri-state compatibility evidence for one PC build.
 
@@ -395,6 +421,8 @@ def validate_build(
     """
     if not isinstance(build, Mapping):
         raise TypeError("build must be a mapping")
+    if compatibility_policy not in {"strict", "exploratory"}:
+        raise ValueError("compatibility_policy must be 'strict' or 'exploratory'")
     if _number(psu_headroom) is None or psu_headroom < 1:
         raise ValueError("psu_headroom must be a finite number of at least 1")
     if _number(other_components_power_w, allow_zero=True) is None:
@@ -415,14 +443,7 @@ def validate_build(
             "Motherboard.socket",
             "CPU and motherboard sockets",
         ),
-        _member_clause(
-            "socket.cpu_support",
-            cpu.get("model"),
-            "CPU.model",
-            motherboard.get("supported_cpu_models"),
-            "Motherboard.supported_cpu_models",
-            "CPU model and motherboard BIOS support",
-        ),
+        _cpu_support_clause(cpu, motherboard),
     ]
     # A CPU appearing on a support list does not establish the BIOS installed
     # in a particular retail motherboard. Do not compare vendor-specific BIOS
@@ -643,8 +664,7 @@ def validate_build(
         warnings.append(
             "Cooler thermal ratings are not standardized; verify sustained temperatures for this specific CPU and case."
         )
-        cooling_checks.append(
-            _minimum_clause(
+        thermal_check = _minimum_clause(
                 "cooling.capacity",
                 cooler_capacity,
                 "Cooler.cooling_capacity_w",
@@ -652,7 +672,17 @@ def validate_build(
                 "CPU.tdp_w",
                 "Cooler capacity",
             )
-        )
+        if compatibility_policy == "exploratory" and thermal_check["status"] == FAIL:
+            warnings.append(
+                "The listed cooler rating is below CPU TDP, but ratings are not standardized; thermal suitability requires manual review."
+            )
+            thermal_check = _clause(
+                "cooling.capacity", UNKNOWN,
+                "The listed cooler rating is below CPU TDP; sustained cooling is unverified.",
+                missing=("Cooler.sustained_thermal_performance",),
+                evidence=thermal_check["evidence"],
+            )
+        cooling_checks.append(thermal_check)
     else:
         # Cooler TDP ratings are not standardized and many manufacturers do not
         # publish one.  Socket and physical clearance remain hard gates; absent
@@ -702,12 +732,33 @@ def validate_build(
             if clause["status"] == UNKNOWN
         }
     )
-    status = (
-        "INCOMPATIBLE" if failures else "UNVERIFIED" if missing_fields else "COMPATIBLE"
+    has_unknown = any(clause["status"] == UNKNOWN for clause in all_clauses)
+    status = "INCOMPATIBLE" if failures else "UNVERIFIED" if has_unknown else "COMPATIBLE"
+    core_missing = [name for name in REQUIRED_PARTS if not parts[name]]
+    for path, value in (
+        ("CPU.model", _token(cpu.get("model"))),
+        ("CPU.socket", _token(cpu.get("socket"))),
+        ("Motherboard.socket", _token(motherboard.get("socket"))),
+        ("Motherboard.memory_types", _tokens(motherboard.get("memory_types"))),
+        ("RAM.memory_type", _token(ram.get("memory_type"))),
+        ("PSU.wattage", _number(psu.get("wattage"))),
+        ("Cooler.supported_sockets", _tokens(cooler.get("supported_sockets"))),
+        ("Case.motherboard_form_factors", _tokens(case.get("motherboard_form_factors"))),
+    ):
+        if value is None:
+            core_missing.append(path)
+    conditional_allowed = (
+        compatibility_policy == "exploratory" and status == "UNVERIFIED" and not core_missing
     )
+    admissible = status == "COMPATIBLE" or conditional_allowed
     return {
         "status": status,
-        "ready_for_ea": status == "COMPATIBLE",
+        "is_compatible": status == "COMPATIBLE",
+        "ready_for_ea": admissible,
+        "admissible": admissible,
+        "conditional_allowed": conditional_allowed,
+        "core_missing_fields": core_missing,
+        "compatibility_policy": compatibility_policy,
         "compatibility": compatibility,
         "checks": checks,
         "failures": failures,
@@ -715,6 +766,7 @@ def validate_build(
         "warnings": warnings,
         "policy": {
             "unknown_is_compatible": False,
+            "compatibility_policy": compatibility_policy,
             "psu_headroom": float(psu_headroom),
             "other_components_power_w": float(other_components_power_w),
         },

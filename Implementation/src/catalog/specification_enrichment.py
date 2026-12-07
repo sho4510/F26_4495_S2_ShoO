@@ -180,6 +180,37 @@ def _gpu_slot_width(value: str) -> float | None:
     return float(match.group(1).replace(",", ".")) if match else None
 
 
+def _gpu_unit_value(value: str, units: Mapping[str, float], *, ignore_case: bool = False) -> float | None:
+    """Parse a single explicit measurement and convert it to the requested unit.
+
+    Case matters for bandwidth: GB/s is bytes, while Gb/s is bits. Multiple
+    distinct measurements (for example a clock range) remain ambiguous.
+    """
+    if re.search(r"\d(?:[\d,.]*)\s*[-–—]\s*\d", value):
+        return None
+    unit_pattern = "|".join(sorted((re.escape(unit) for unit in units), key=len, reverse=True))
+    pattern = rf"(?<![\w.,])(?P<number>\d+(?:,\d{{3}})*(?:\.\d+)?)\s*(?P<unit>{unit_pattern})(?![\w])"
+    flags = re.IGNORECASE if ignore_case else 0
+    converted = set()
+    for match in re.finditer(pattern, value, flags):
+        unit = match.group("unit")
+        factor = next((factor for name, factor in units.items() if name.casefold() == unit.casefold()), None) if ignore_case else units[unit]
+        number = float(match.group("number").replace(",", ""))
+        if factor is not None and math.isfinite(number) and number > 0:
+            converted.add(number * factor)
+    return next(iter(converted)) if len(converted) == 1 else None
+
+
+def _gpu_core_count(value: str) -> int | None:
+    """A core count must be a count, not a memory size or product model."""
+    match = re.fullmatch(
+        r"\s*(\d+(?:,\d{3})*)\s*(?:(?:cuda|shader|stream)\s+)?(?:cores?|processors?)?\s*",
+        value, re.IGNORECASE,
+    )
+    count = int(match.group(1).replace(",", "")) if match else 0
+    return count if count > 0 else None
+
+
 def _capacity_gb(value: str, *, require_unit: bool = False) -> float | None:
     """Parse one unambiguous advertised capacity."""
 
@@ -462,6 +493,21 @@ class SpecificationEnricher:
             _put(extracted, evidence, "module_count", _count(value(item)), item, source_url)
 
         elif component == "GPU":
+            item = pair(r"^(?:vram|video memory|gpu memory|graphics memory|graphics card memory|graphics card ram|memory size|video memory size|gpu memory size|graphics memory size)$")
+            _put(extracted, evidence, "vram_gb", _capacity_gb(value(item), require_unit=True), item, source_url)
+            item = pair(r"^(?:gpu |graphics |video )?memory bandwidth$")
+            _put(extracted, evidence, "bandwidth_gbs", _gpu_unit_value(value(item), {
+                "GB/s": 1.0, "GB/sec": 1.0, "GBps": 1.0,
+                "TB/s": 1000.0, "TB/sec": 1000.0, "TBps": 1000.0,
+                "Gb/s": 0.125, "Gbit/s": 0.125, "Gbps": 0.125,
+                "Tb/s": 125.0, "Tbit/s": 125.0, "Tbps": 125.0,
+            }), item, source_url)
+            item = pair(r"^(?:number of )?(?:cuda cores?|stream processors?|shader cores?|shaders?)$")
+            _put(extracted, evidence, "shaders", _gpu_core_count(value(item)), item, source_url)
+            item = pair(r"^(?:gpu|graphics|core|boost|gpu boost|graphics boost|gpu core|graphics core) clock(?: speed| frequency)?$")
+            _put(extracted, evidence, "gpu_clock_mhz", _gpu_unit_value(value(item), {"MHz": 1.0, "GHz": 1000.0}, ignore_case=True), item, source_url)
+            item = pair(r"^(?:fp32|single precision)(?: compute| performance| throughput| compute performance)?$")
+            _put(extracted, evidence, "fp32_tflops", _gpu_unit_value(value(item), {"TFLOPS": 1.0, "GFLOPS": 0.001}, ignore_case=True), item, source_url)
             item = pair(r"bus interface", r"interface")
             interface_match = re.search(
                 r"pci(?:e| express)(?:\s*(?:gen)?\s*\d(?:\.\d)?)?"
@@ -494,8 +540,10 @@ class SpecificationEnricher:
                 item,
                 source_url,
             )
-            item = pair(r"board power", r"graphics card power", r"^tdp$")
-            _put(extracted, evidence, "board_power_w", _number(value(item)), item, source_url)
+            item = pair(r"^board power$", r"^graphics card power$", r"^total board power$", r"^tdp$", r"^gpu tdp$")
+            gpu_power = _power_watts(value(item))
+            _put(extracted, evidence, "board_power_w", gpu_power, item, source_url)
+            _put(extracted, evidence, "tdp_w", gpu_power, item, source_url)
             item = pair(r"recommended (?:system )?(?:power|psu)")
             _put(extracted, evidence, "recommended_psu_w", _number(value(item)), item, source_url)
             item = pair(r"power connectors", r"supplementary power")
@@ -564,6 +612,9 @@ class SpecificationEnricher:
 
         # Never overwrite a local field with a lower-priority web field.
         merged = {**extracted, **fields}
+        # Evidence must describe the selected value; a skipped web value cannot
+        # become provenance for an existing catalog value.
+        evidence = {name: row for name, row in evidence.items() if name not in fields}
         for row in evidence.values():
             row["source_type"] = source_type
         missing = [name for name in REQUIRED_FIELDS.get(component, ()) if name not in merged]

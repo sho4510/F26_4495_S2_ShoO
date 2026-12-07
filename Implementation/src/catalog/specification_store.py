@@ -82,6 +82,57 @@ def has_exact_identity(identifiers: dict[str, object] | None) -> bool:
     )
 
 
+def sanitize_specifications(
+    component: str,
+    features: dict[str, object] | None,
+    evidence: dict[str, object] | None,
+    identifiers: dict[str, object] | None,
+) -> tuple[dict[str, object], dict[str, object], list[dict[str, str]]]:
+    """Reject evidenced lane widths wrongly stored as physical GPU thickness.
+
+    Returns copies and explanatory issues; it does not infer a replacement slot
+    width.  An exact catalog SKU is not proof that a separate seller offer is
+    that SKU, so callers must verify offer identity independently.
+    """
+    cleaned = dict(features or {})
+    sources = dict(evidence or {})
+    issues: list[dict[str, str]] = []
+    if component != "GPU":
+        return cleaned, sources, issues
+    slot_source = sources.get("slots")
+    if "slots" in cleaned and isinstance(slot_source, dict):
+        label = str(slot_source.get("source_label") or "")
+        value = str(slot_source.get("source_value") or "")
+        text = f"{label} {value}"
+        lane_width = re.search(r"\b(?:x\s*(?:1|4|8|16)|(?:1|4|8|16)\s*x)\b", text, re.I)
+        interface = re.search(r"\bpci(?:e|[ -]?express)\b", text, re.I)
+        physical_width = re.search(r"\b(\d+(?:[.,]\d+)?)\s*[- ]?slots?\b", value, re.I)
+        if lane_width and interface and not physical_width:
+            cleaned.pop("slots", None)
+            sources.pop("slots", None)
+            issues.append({
+                "field": "slots",
+                "code": "GPU_SLOT_WIDTH_IS_PCIE_LANES",
+                "message": "PCIe lane width does not establish physical graphics-card thickness; verify the exact board's slot width.",
+            })
+        elif physical_width and isinstance(cleaned["slots"], (int, float)) and not isinstance(cleaned["slots"], bool) and float(cleaned["slots"]) != float(physical_width.group(1).replace(",", ".")):
+            cleaned.pop("slots", None)
+            sources.pop("slots", None)
+            issues.append({
+                "field": "slots",
+                "code": "GPU_SLOT_WIDTH_EVIDENCE_MISMATCH",
+                "message": "The cached graphics-card slot width disagrees with its recorded evidence; verify it before use.",
+            })
+    ids = normalize_identifiers(identifiers)
+    if not (ids.get("gtin") or ids.get("brand") and ids.get("mpn")):
+        issues.append({
+            "field": "identifiers",
+            "code": "GPU_BOARD_IDENTITY_UNVERIFIED",
+            "message": "The exact GPU board variant requires independent GTIN or brand and MPN confirmation.",
+        })
+    return cleaned, sources, issues
+
+
 class SpecificationStore:
     """Small SQLite catalog shared by collection jobs and API processes."""
 
@@ -151,7 +202,7 @@ class SpecificationStore:
 
     @staticmethod
     def _public(row: sqlite3.Row) -> dict[str, Any]:
-        return {
+        result = {
             "spec_id": row["spec_id"],
             "component": row["component"],
             "identifiers": {
@@ -173,6 +224,10 @@ class SpecificationStore:
             "retrieved_at": row["retrieved_at"],
             "updated_at": row["updated_at"],
         }
+        result["features"], result["evidence"], result["sanitization_issues"] = sanitize_specifications(
+            result["component"], result["features"], result["evidence"], result["identifiers"]
+        )
+        return result
 
     def lookup(
         self, component: str, identifiers: dict[str, object] | None
@@ -243,6 +298,9 @@ class SpecificationStore:
                 "A provider product ID, GTIN, or brand with MPN/model is required"
             )
         evidence = dict(evidence or {})
+        features, evidence, incoming_issues = sanitize_specifications(
+            component, features, evidence, identifiers
+        )
         now = datetime.now(UTC).isoformat()
         retrieved_at = retrieved_at or now
         existing = self.lookup(component, identifiers)
@@ -343,6 +401,9 @@ class SpecificationStore:
         result = self.lookup(component, identifiers)
         if result is None:  # Defensive: the just-written exact identity must resolve.
             raise RuntimeError("Saved specification could not be resolved")
+        for issue in incoming_issues:
+            if issue not in result["sanitization_issues"]:
+                result["sanitization_issues"].append(issue)
         return result
 
     def search(

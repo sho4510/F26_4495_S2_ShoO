@@ -86,6 +86,27 @@ def _reference_url(item: dict, country: str, title: str) -> str:
     )
 
 
+def _filtered_result(
+    result: dict,
+    *,
+    min_price: float | None,
+    max_price: float | None,
+    sort_by: int | None,
+    limit: int,
+    cached: bool,
+) -> dict:
+    """Filter an unmodified cached response for one caller's search options."""
+    rows = [
+        row
+        for row in result["results"]
+        if (min_price is None or row["price"] >= min_price)
+        and (max_price is None or row["price"] <= max_price)
+    ]
+    if sort_by is not None:
+        rows.sort(key=lambda row: row["price"], reverse=sort_by == 2)
+    return {**result, "cached": cached, "results": rows[:limit]}
+
+
 class ScraperAPIShoppingClient:
     provider_name = "ScraperAPI Google Shopping"
     provider_mode = "scraperapi"
@@ -176,13 +197,10 @@ class ScraperAPIShoppingClient:
         cache_key = hashlib.sha256(
             json.dumps(
                 [
-                    "scraperapi_shopping_v2",
+                    "scraperapi_shopping_v3_unfiltered",
                     query,
                     component,
                     country,
-                    min_price,
-                    max_price,
-                    sort_by,
                 ],
                 ensure_ascii=False,
             ).encode()
@@ -192,11 +210,10 @@ class ScraperAPIShoppingClient:
             try:
                 saved = json.loads(path.read_text())
                 if 0 <= time.time() - saved["cached_at"] < self.cache_seconds:
-                    return {
-                        **saved["result"],
-                        "cached": True,
-                        "results": saved["result"]["results"][:limit],
-                    }
+                    return _filtered_result(
+                        saved["result"], min_price=min_price, max_price=max_price,
+                        sort_by=sort_by, limit=limit, cached=True,
+                    )
             except (OSError, ValueError, KeyError, TypeError):
                 pass
         if not self.configured:
@@ -283,7 +300,10 @@ class ScraperAPIShoppingClient:
                 item.get("price")
             )
             currency_source = "explicit"
-            if currency is None and country in {"ca", "us"} and "$" in str(item.get("price") or ""):
+            if currency is None and (
+                country in {"ca", "us"} and "$" in str(item.get("price") or "")
+                or country == "jp" and any(symbol in str(item.get("price") or "") for symbol in ("¥", "￥"))
+            ):
                 # The dollar sign is ambiguous. Keep the listing for review, but
                 # never allow this inferred currency to establish a build price.
                 currency, currency_source = expected_currency, "market_inferred_unverified"
@@ -294,8 +314,6 @@ class ScraperAPIShoppingClient:
                 or not math.isfinite(price)
                 or price <= 0
                 or currency != expected_currency
-                or (min_price is not None and price < min_price)
-                or (max_price is not None and price > max_price)
             ):
                 continue
             link = _reference_url(item, country, title)
@@ -334,10 +352,6 @@ class ScraperAPIShoppingClient:
                     "gtin": item.get("gtin") if isinstance(item.get("gtin"), str) else None,
                 }
             )
-            if len(results) >= 100:
-                break
-        if sort_by is not None:
-            results.sort(key=lambda row: row["price"], reverse=sort_by == 2)
         result = {
             "query": query,
             "component": component,
@@ -358,7 +372,10 @@ class ScraperAPIShoppingClient:
                 temporary.replace(path)
             except OSError:
                 pass
-        return {**result, "results": results[:limit]}
+        return _filtered_result(
+            result, min_price=min_price, max_price=max_price,
+            sort_by=sort_by, limit=limit, cached=False,
+        )
 
     def product_details(self, page_token: str, country: str = "ca") -> dict:
         raise SearchError(

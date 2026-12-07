@@ -6,6 +6,8 @@ import hashlib
 import json
 import math
 import os
+import re
+import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -72,8 +74,26 @@ def _scalar(item: dict, *names: str) -> str | None:
     return None
 
 
+def _redact_credentials(value: object, api_key: str | None) -> object:
+    """Keep provider metadata or legacy cached responses from exposing the key."""
+    if isinstance(value, dict):
+        return {
+            key: _redact_credentials(item, api_key)
+            for key, item in value.items()
+            if str(key).casefold() not in {"api_key", "apikey", "authorization"}
+        }
+    if isinstance(value, list):
+        return [_redact_credentials(item, api_key) for item in value]
+    if isinstance(value, str):
+        if api_key:
+            value = value.replace(api_key, "[REDACTED]")
+        return re.sub(r"(?i)((?:api_key|apikey|access_token|authorization)=)[^&#\s]+", r"\1[REDACTED]", value)
+    return value
+
+
 class SearchAPIClient:
     provider_name = "SearchAPI.io"
+    provider_mode = "searchapi"
 
     def __init__(
         self,
@@ -82,8 +102,14 @@ class SearchAPIClient:
         transport: httpx.BaseTransport | None = None,
         cache_seconds: int = 900,
     ):
-        self._api_key = api_key or os.getenv("SEARCHAPI_KEY")
+        self._api_key = api_key if api_key is not None else os.getenv("SEARCHAPI_KEY")
         self._blocked_error: tuple[str, str, int] | None = None
+        try:
+            self.request_limit = max(0, min(100, int(os.getenv("SEARCHAPI_MAX_CALLS", "16"))))
+        except ValueError:
+            self.request_limit = 0
+        self.request_attempts = 0
+        self._request_lock = threading.Lock()
         self.cache_dir, self.transport, self.cache_seconds = (
             cache_dir,
             transport,
@@ -98,15 +124,25 @@ class SearchAPIClient:
     def provider_blocked(self) -> bool:
         """Return whether authentication or quota stopped live requests."""
 
-        return self._blocked_error is not None
+        with self._request_lock:
+            return self._blocked_error is not None or self.request_attempts >= self.request_limit
 
-    def _raise_if_blocked(self) -> None:
-        if self._blocked_error is not None:
-            code, message, status_code = self._blocked_error
-            raise SearchError(code, message, status_code)
+    def _reserve_request(self) -> None:
+        """Reserve one new provider attempt after checking the cache."""
+        with self._request_lock:
+            if self._blocked_error is not None:
+                code, message, status_code = self._blocked_error
+                raise SearchError(code, message, status_code)
+            if self.request_attempts >= self.request_limit:
+                raise SearchError(
+                    "SEARCH_LIMIT_REACHED",
+                    "The SearchAPI request limit for this backend process has been reached. Cached results remain available.",
+                )
+            self.request_attempts += 1
 
     def _block_provider(self, code: str, message: str, status_code: int) -> None:
-        self._blocked_error = (code, message, status_code)
+        with self._request_lock:
+            self._blocked_error = (code, message, status_code)
 
     def search(
         self,
@@ -162,7 +198,7 @@ class SearchAPIClient:
         identity = hashlib.sha256(
             json.dumps(
                 [
-                    "searchapi_google_shopping_v1",
+                    "searchapi_google_shopping_v2_currency",
                     query,
                     component,
                     country,
@@ -178,10 +214,11 @@ class SearchAPIClient:
             try:
                 cached = json.loads(path.read_text())
                 if time.time() - cached["cached_at"] < self.cache_seconds:
+                    safe_result = _redact_credentials(cached["result"], self._api_key)
                     return {
-                        **cached["result"],
+                        **safe_result,
                         "cached": True,
-                        "results": cached["result"]["results"][:limit],
+                        "results": safe_result["results"][:limit],
                     }
             except (OSError, ValueError, KeyError, TypeError):
                 pass
@@ -190,7 +227,6 @@ class SearchAPIClient:
                 "SEARCH_NOT_CONFIGURED",
                 "Live search is unavailable. Local reference search and manual specifications are available.",
             )
-        self._raise_if_blocked()
         _domain, currency = MARKETS[country]
         currency_symbol = {"CAD": "C$", "USD": "$", "JPY": "¥"}[currency]
         provider_query = f"{query} {COMPONENT_TERMS[component]}"
@@ -208,7 +244,6 @@ class SearchAPIClient:
             "q": provider_query,
             "gl": country,
             "hl": "ja" if country == "jp" else "en",
-            "api_key": self._api_key,
         }
         if location is not None:
             params["location"] = location
@@ -216,6 +251,7 @@ class SearchAPIClient:
             params["sort_by"] = (
                 "price_low_to_high" if sort_by == 1 else "price_high_to_low"
             )
+        self._reserve_request()
         try:
             with httpx.Client(
                 timeout=httpx.Timeout(60, connect=10),
@@ -223,7 +259,8 @@ class SearchAPIClient:
                 follow_redirects=False,
             ) as client:
                 response = client.get(
-                    "https://www.searchapi.io/api/v1/search", params=params
+                    "https://www.searchapi.io/api/v1/search", params=params,
+                    headers={"Authorization": f"Bearer {self._api_key}"},
                 )
             if response.status_code in (401, 403):
                 message = "SearchAPI could not authenticate SEARCHAPI_KEY."
@@ -257,6 +294,7 @@ class SearchAPIClient:
             data = response.json()
             if not isinstance(data, dict):
                 raise TypeError("Invalid provider response")
+            data = _redact_credentials(data, self._api_key)
         except httpx.TimeoutException:
             raise SearchError(
                 "SEARCH_TIMEOUT",
@@ -313,6 +351,7 @@ class SearchAPIClient:
                 else None
             )
             price_text = str(item.get("price") or "Price unavailable")[:100]
+            currency_text = f"{item.get('currency') or ''} {price_text}".upper()
             explicit_currency = next(
                 (
                     code
@@ -323,12 +362,17 @@ class SearchAPIClient:
                         ("C$", "CAD"),
                         ("CAD", "CAD"),
                         ("JPY", "JPY"),
-                        ("¥", "JPY"),
+                        ("EUR", "EUR"),
+                        ("€", "EUR"),
+                        ("GBP", "GBP"),
+                        ("£", "GBP"),
                     )
-                    if token in price_text
+                    if token in currency_text
                 ),
                 None,
             )
+            if explicit_currency and explicit_currency != currency:
+                continue
             identifier = hashlib.sha256(json.dumps(signature).encode()).hexdigest()[:20]
 
             results.append(
@@ -351,7 +395,7 @@ class SearchAPIClient:
                     "currency": explicit_currency or currency,
                     "currency_source": "explicit"
                     if explicit_currency
-                    else "market_inferred",
+                    else "market_inferred_unverified",
                     "url": link,
                     "thumbnail": safe_url(item.get("thumbnail")),
                     "delivery": str(item.get("delivery") or "Not specified")[:200],
@@ -426,7 +470,7 @@ class SearchAPIClient:
             try:
                 cached = json.loads(path.read_text())
                 if time.time() - cached["cached_at"] < self.cache_seconds:
-                    return {**cached["result"], "cached": True}
+                    return {**_redact_credentials(cached["result"], self._api_key), "cached": True}
             except (OSError, ValueError, KeyError, TypeError):
                 pass
         if not self.configured:
@@ -434,15 +478,14 @@ class SearchAPIClient:
                 "SEARCH_NOT_CONFIGURED",
                 "Live product-detail lookup requires SEARCHAPI_KEY.",
             )
-        self._raise_if_blocked()
         _, _currency = MARKETS[country]
         params = {
             "engine": "google_product",
             "product_token": page_token,
             "gl": country,
             "hl": "ja" if country == "jp" else "en",
-            "api_key": self._api_key,
         }
+        self._reserve_request()
         try:
             with httpx.Client(
                 timeout=httpx.Timeout(60, connect=10),
@@ -450,7 +493,8 @@ class SearchAPIClient:
                 follow_redirects=False,
             ) as client:
                 response = client.get(
-                    "https://www.searchapi.io/api/v1/search", params=params
+                    "https://www.searchapi.io/api/v1/search", params=params,
+                    headers={"Authorization": f"Bearer {self._api_key}"},
                 )
             if response.status_code in (401, 403):
                 message = "SearchAPI could not authenticate product-detail access."
@@ -483,6 +527,7 @@ class SearchAPIClient:
             data = response.json()
             if not isinstance(data, dict):
                 raise TypeError("Invalid provider response")
+            data = _redact_credentials(data, self._api_key)
         except httpx.TimeoutException:
             raise SearchError(
                 "SEARCH_TIMEOUT",
