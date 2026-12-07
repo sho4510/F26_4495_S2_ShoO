@@ -22,6 +22,7 @@ $routes = [
     'pool_status' => ['/api/candidate-pools/{pool_id}', 'GET'],
     'pool_recollect' => ['/api/candidate-pools/{pool_id}/recollection', 'POST'],
     'pool_refresh' => ['/api/candidate-pools/{pool_id}/refresh', 'POST'],
+    'pool_cancel' => ['/api/candidate-pools/{pool_id}/cancel', 'POST'],
     'pool_optimize' => ['/api/candidate-pools/{pool_id}/optimization', 'POST'],
     'pool_optimization_status' => ['/api/candidate-pools/{pool_id}/optimization/status', 'GET'],
     'pool_optimization_result' => ['/api/candidate-pools/{pool_id}/optimization', 'GET'],
@@ -31,7 +32,7 @@ if (!is_string($action) || !isset($routes[$action])) {
     fail_response(404, 'Unknown API action.');
 }
 [$path, $method] = $routes[$action];
-if (in_array($action, ['pool_status', 'pool_recollect', 'pool_refresh', 'pool_optimize', 'pool_optimization_status', 'pool_optimization_result'], true)) {
+if (in_array($action, ['pool_status', 'pool_recollect', 'pool_refresh', 'pool_cancel', 'pool_optimize', 'pool_optimization_status', 'pool_optimization_result'], true)) {
     $poolId = $_GET['pool_id'] ?? '';
     if (!is_string($poolId) || !preg_match('/^pool_[0-9]{8}_[0-9a-f]{16}$/', $poolId)) {
         fail_response(422, 'Invalid candidate-pool ID.');
@@ -63,9 +64,17 @@ $body = $method === 'POST' ? file_get_contents('php://input', false, null, 0, 26
 if ($body !== false && strlen($body) > 262144) {
     fail_response(413, 'The build request is too large.');
 }
+$requestHeaders = "Accept: application/json\r\nContent-Type: application/json\r\nConnection: close\r\n";
+$requestKey = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? '';
+if ($requestKey !== '') {
+    if (!is_string($requestKey) || !preg_match('/^[A-Za-z0-9._-]{8,128}$/', $requestKey)) {
+        fail_response(422, 'Invalid Idempotency-Key.');
+    }
+    $requestHeaders .= "Idempotency-Key: " . $requestKey . "\r\n";
+}
 $context = stream_context_create(['http' => [
     'method' => $method,
-    'header' => "Accept: application/json\r\nContent-Type: application/json\r\nConnection: close\r\n",
+    'header' => $requestHeaders,
     'content' => $body ?: '',
     'timeout' => 35,
     'ignore_errors' => true,

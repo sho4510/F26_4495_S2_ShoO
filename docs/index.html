@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PC build finder · live search demo</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17221f;background:#f5f7f6;line-height:1.45}
+    *{box-sizing:border-box}body{margin:0}header{height:58px;background:#fff;border-bottom:1px solid #dfe5e2;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1050px)/2));font-size:14px;font-weight:700}.ready{color:#2a7657;font-weight:600}.ready:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2a9b64;margin-right:7px}.wrap{max-width:1050px;margin:0 auto;padding:38px 24px 64px}h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.04em;margin:0 0 7px}h2{margin:0;font-size:22px}p{margin:8px 0;color:#52605b}.intro{margin-bottom:24px}.banner{background:#eaf4ef;border:1px solid #b7d9c6;border-radius:10px;padding:14px 16px;margin:0 0 22px}.banner strong{color:#1e5c42}.meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;color:#46645a;font-size:13px}.meta span{background:#fff;border:1px solid #cfe3d7;border-radius:99px;padding:4px 9px}.summary{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:22px 0 12px}.summary p{font-size:13px;text-align:right}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid #d8e0dc;border-radius:10px;padding:18px;box-shadow:0 2px 8px #17352a0b}.label{font-weight:700;color:#1f5e45;font-size:14px}.topline{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:10px 0 4px}.price{font-size:26px;font-weight:750;letter-spacing:-.03em}.score{text-align:right;font-size:25px;font-weight:750}.muted{font-size:12px;color:#68756f}.note{font-size:12px;color:#68756f;margin:9px 0 14px}.specs{width:100%;border-collapse:collapse;font-size:13px}.specs th,.specs td{text-align:left;padding:7px 0;border-top:1px solid #edf0ee;vertical-align:top}.specs th{width:31%;font-weight:600;color:#68756f}.badge{display:inline-block;margin-top:14px;background:#fff1cf;color:#795b13;border-radius:4px;padding:4px 7px;font-size:12px}.details{margin-top:14px;border-top:1px solid #edf0ee;padding-top:10px}.details summary{cursor:pointer;font-size:13px;font-weight:650}.parts{margin:10px 0 0;padding-left:17px;font-size:12px;color:#596760}.parts li{margin:5px 0}.foot{margin-top:20px;font-size:12px;color:#68756f}.foot a{color:#236c50}.empty{background:#fff;border:1px solid #d8e0dc;border-radius:10px;padding:18px}@media(max-width:720px){header{padding:0 16px}.wrap{padding:28px 16px 50px}.grid{grid-template-columns:1fr}.summary{display:block}.summary p{text-align:left}.topline{align-items:center}}
+    .pin-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f7f6}.pin-card{width:min(420px,100%);background:#fff;border:1px solid #d8e0dc;border-radius:12px;padding:26px;box-shadow:0 8px 30px #17352a12}.pin-card h1{font-size:26px;letter-spacing:-.03em;margin:0 0 8px}.pin-card p{font-size:14px}.pin-form{display:flex;gap:8px;margin-top:18px}.pin-form input{flex:1;min-width:0;height:42px;padding:0 11px;border:1px solid #bfcac4;border-radius:6px;font-size:17px;letter-spacing:.18em}.pin-form button{height:42px;padding:0 15px;border:0;border-radius:6px;background:#245b45;color:#fff;font-weight:700}.pin-error{min-height:20px;color:#9a3d2f;font-size:13px;margin-top:8px}.pin-note{font-size:11px!important;color:#6b7771!important;border-top:1px solid #edf0ee;padding-top:12px;margin-top:18px}@media(max-width:720px){.pin-form{display:grid;grid-template-columns:1fr}.pin-form button{width:100%}}
+  </style>
+</head>
+<body>
+  <section id="pin-gate" class="pin-gate" aria-labelledby="pin-title">
+    <div class="pin-card">
+      <h1 id="pin-title">Private demo</h1>
+      <p>Enter the demo PIN supplied by the owner to view this read-only PC recommendation snapshot.</p>
+      <form id="pin-form" class="pin-form">
+        <input id="demo-pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit PIN" aria-label="Demo PIN" required>
+        <button type="submit">Open demo</button>
+      </form>
+      <p id="pin-error" class="pin-error" role="alert" aria-live="polite"></p>
+      <p class="pin-note">This is a lightweight convenience gate for the demo. It is not a security boundary and does not protect secrets or the local prediction backend.</p>
+    </div>
+  </section>
+  <header id="site-header" hidden><span>PC build finder</span><span class="ready">Demo ready</span></header>
+  <main id="demo-main" class="wrap" hidden>
+    <div class="intro"><h1>Find your next PC</h1><p>Read-only demonstration of the recommendation interface.</p></div>
+    <section class="banner" aria-label="demo scope">
+      <strong>Online candidate snapshot</strong>
+      <p>This demo shows a real ScraperAPI collection from Canada. It does not send new searches or expose the private prediction backend.</p>
+      <div class="meta"><span>CAD 3,500 budget</span><span>CPU + GPU compute</span><span>164 online candidates</span><span>1,279 builds evaluated</span></div>
+    </section>
+    <div class="summary"><div><h2>6 build options</h2><p>Higher performance index is better. Reference = 100.</p></div><p>All options are conditional and require compatibility review.</p></div>
+    <section id="builds" class="grid" aria-live="polite"></section>
+    <p class="foot">Source: ScraperAPI Google Shopping collection, pool <code>pool_20261205_0cc83993e4c91deb</code>. Prices, availability, and compatibility should be checked before purchase. The full dynamic system remains available on the developer machine.</p>
+  </main>
+  <script>
+    // Convenience gate for this read-only snapshot. This PIN is not a
+    // security control: the value is shipped to the browser in a static site.
+    const DEMO_PIN = "728614";
+    const gate = document.querySelector('#pin-gate');
+    const header = document.querySelector('#site-header');
+    const main = document.querySelector('#demo-main');
+    const pinForm = document.querySelector('#pin-form');
+    const pinInput = document.querySelector('#demo-pin');
+    const pinError = document.querySelector('#pin-error');
+    function openDemo() {
+      gate.hidden = true;
+      header.hidden = false;
+      main.hidden = false;
+      try { sessionStorage.setItem('pc-demo-unlocked', '1'); } catch {}
+    }
+    let alreadyUnlocked = false;
+    try { alreadyUnlocked = sessionStorage.getItem('pc-demo-unlocked') === '1'; } catch {}
+    if (alreadyUnlocked) openDemo();
+    pinForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (pinInput.value === DEMO_PIN) { pinError.textContent = ''; openDemo(); }
+      else { pinError.textContent = 'That PIN is not correct.'; pinInput.select(); }
+    });
+    const builds = [
+      {label:"Recommended",price:2152.42,score:543.4,cpu:"Intel Core i9 12900K",gpu:"GeForce RTX 3080",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia ATX-ES700WH 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Option 2",price:2681.24,score:443.8,cpu:"AMD Ryzen 9 5900XT",gpu:"GeForce RTX 5070",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Lower uncertainty",price:1632.50,score:305.5,cpu:"AMD Ryzen 7 5700X",gpu:"GeForce RTX 5060",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Option 4",price:1565.32,score:295.6,cpu:"Intel Core i5 12600K",gpu:"Radeon RX 6700 XT",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Lowest price",price:1404.05,score:250.0,cpu:"AMD Ryzen 5 5600X",gpu:"Radeon RX 6700 XT",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Alternative",price:2106.44,score:116.9,cpu:"AMD Ryzen 7 5700",gpu:"ASUS GeForce RTX 5060 Ti 8GB",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]}
+    ];
+    const esc = value => String(value).replace(/[&<>\"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+    document.querySelector('#builds').innerHTML = builds.map(build => `<article class="card"><div class="label">${esc(build.label)}</div><div class="topline"><div><div class="price">CA$${build.price.toLocaleString(undefined,{minimumFractionDigits:2})}</div><div class="muted">Estimated total</div></div><div class="score">${build.score.toLocaleString(undefined,{maximumFractionDigits:1})}<div class="muted">Performance index</div></div></div><div class="note">Online listing prices · availability and specifications are not fully confirmed.</div><table class="specs"><tr><th>CPU</th><td>${esc(build.cpu)}</td></tr><tr><th>GPU</th><td>${esc(build.gpu)}</td></tr><tr><th>RAM</th><td>${esc(build.ram)}</td></tr><tr><th>SSD</th><td>${esc(build.ssd)}</td></tr></table><span class="badge">Compatibility needs review</span><details class="details"><summary>View included parts</summary><ul class="parts">${build.parts.map(part=>`<li>${esc(part)}</li>`).join('')}</ul></details></article>`).join('');
+  </script>
+</body>
+</html>
