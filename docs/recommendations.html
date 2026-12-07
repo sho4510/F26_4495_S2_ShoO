@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PC Build Finder · Recommendations</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header"><div class="brand"><span class="brand-mark small">PC</span><span>PC Build Finder</span></div><span class="status">Snapshot ready</span></header>
+    <section class="hero"><div><p class="eyebrow">RECOMMENDATION SNAPSHOT</p><h1>Six PC builds to compare</h1><p>These candidates were generated from an online Canada collection and evaluated offline. They are not live offers.</p></div><a class="signout" href="index.html" id="signout">Lock demo</a></section>
+    <section class="summary-panel"><div><strong>Balanced compute · CAD 3,500 maximum</strong><p>Higher performance index is better. Reference = 100.</p></div><div class="summary-stats"><span>164 candidates</span><span>1,279 builds evaluated</span><span>Read-only</span></div></section>
+    <section id="builds" class="grid" aria-live="polite"></section>
+    <section class="notes"><strong>How to read this page</strong><br>Prices are search-listing estimates, not checkout prices. Compatibility is conditional and must be reviewed before purchase. This page does not call ScraperAPI or the private prediction backend.</section>
+    <p class="footer">Source pool: <code>pool_20261205_0cc83993e4c91deb</code>. For live collection and NSGA-II optimization, run the local FastAPI system.</p>
+  </main>
+  <script>
+    try { if (sessionStorage.getItem("pc-demo-access") !== "1") location.replace("index.html"); } catch { location.replace("index.html"); }
+    const builds = [
+      {label:"Recommended",price:2152.42,score:543.4,cpu:"Intel Core i9 12900K",gpu:"GeForce RTX 3080",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia ATX-ES700WH 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Option 2",price:2681.24,score:443.8,cpu:"AMD Ryzen 9 5900XT",gpu:"GeForce RTX 5070",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Lower uncertainty",price:1632.50,score:305.5,cpu:"AMD Ryzen 7 5700X",gpu:"GeForce RTX 5060",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Option 4",price:1565.32,score:295.6,cpu:"Intel Core i5 12600K",gpu:"Radeon RX 6700 XT",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Lowest price",price:1404.05,score:250.0,cpu:"AMD Ryzen 5 5600X",gpu:"Radeon RX 6700 XT",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]},
+      {label:"Alternative",price:2106.44,score:116.9,cpu:"AMD Ryzen 7 5700",gpu:"ASUS GeForce RTX 5060 Ti 8GB",ram:"16 GB DDR4",ssd:"500 GB M.2 NVMe",parts:["MSI PRO H610M-G DDR4 Motherboard","Apevia 700W PSU","Black ATX Mid-Tower PC Case","Arctic Freezer 36 CPU Cooler"]}
+    ];
+    const esc = value => String(value).replace(/[&<>\"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;"}[c]));
+    document.querySelector("#builds").innerHTML = builds.map(build => `<article class="card"><div class="card-top"><div><div class="label">${esc(build.label)}</div><div class="price">CA$${build.price.toLocaleString(undefined,{minimumFractionDigits:2})}</div><div class="muted">Estimated total</div></div><div class="score">${build.score.toLocaleString(undefined,{maximumFractionDigits:1})}<div class="muted">Performance index</div></div></div><div class="note">0 direct checkout prices verified · search-listing estimate may be stale.</div><table class="specs"><tr><th>CPU</th><td>${esc(build.cpu)}</td></tr><tr><th>GPU</th><td>${esc(build.gpu)}</td></tr><tr><th>RAM</th><td>${esc(build.ram)}</td></tr><tr><th>SSD</th><td>${esc(build.ssd)}</td></tr></table><span class="badge">Compatibility needs review</span><details class="details"><summary>View included parts</summary><ul class="parts">${build.parts.map(part=>`<li>${esc(part)}</li>`).join("")}</ul></details></article>`).join("");
+    document.querySelector("#signout").addEventListener("click", () => { try { sessionStorage.removeItem("pc-demo-access"); } catch {} });
+  </script>
+</body>
+</html>
