@@ -573,11 +573,22 @@ function renderOptimizationResult(result) {
     const id = result.highlights?.[key];
     if (id && !highlightLabels[id]) highlightLabels[id] = label;
   }
+  function buildConfidence(build) {
+    const verification = build.verification || {};
+    const clauses = Object.values(verification.checks || {}).flatMap(check => check.clauses || []);
+    const passed = clauses.filter(clause => clause.status === "PASS").length;
+    const failed = clauses.some(clause => clause.status === "FAIL");
+    const total = clauses.length;
+    const share = total ? passed / total : 0;
+    const level = failed ? "low" : verification.status === "COMPATIBLE" || share >= 0.8 ? "high" : share >= 0.4 ? "medium" : "low";
+    return {passed, total, level, share};
+  }
   function renderBuild(build, label) {
     const card = element("article", "recommendation-card");
     const verification = build.verification || {};
     const conditional = build.conditional === true || verification.status === "UNVERIFIED";
     const publicParts = Object.values(build.parts || {});
+    const confidence = buildConfidence(build);
     const verifiedPrices = publicParts.filter(part => part.current_price_verified === true).length;
     card.append(element("h4", "recommendation-label", label));
     const numbers = element("div", "build-summary");
@@ -615,7 +626,7 @@ function renderOptimizationResult(result) {
       const row = element("tr"); const heading = element("th", "", component); heading.scope = "row";
       row.append(heading, element("td", "", partLabel(component, part))); compact.append(row);
     }
-    card.append(compact, element("span", `compatibility-badge ${conditional ? "conditional" : verification.status === "COMPATIBLE" ? "checked" : "unknown"}`, conditional ? "Compatibility needs review" : verification.status === "COMPATIBLE" ? "Modeled compatibility checks passed" : "Compatibility not confirmed"));
+    card.append(compact, element("span", `compatibility-badge ${conditional ? "conditional" : verification.status === "COMPATIBLE" ? "checked" : "unknown"}`, conditional ? `Needs review · ${confidence.passed} of ${confidence.total} compatibility checks confirmed` : verification.status === "COMPATIBLE" ? "Modeled compatibility checks passed" : "Compatibility not confirmed"));
 
     const details = element("details", "card-details");
     details.append(element("summary", "", "View full build and checks"));
@@ -667,12 +678,30 @@ function renderOptimizationResult(result) {
     card.append(details);
     return card;
   }
+  const entries = [
+    ...result.recommendations.map((build, index) => ({build, label: highlightLabels[build.build_id] || (index === 0 ? "Recommended" : `Option ${index + 1}`)})),
+    ...(result.alternatives || []).map((build, index) => ({build, label: highlightLabels[build.build_id] || `Alternative ${index + 1}`}))
+  ].map(entry => ({...entry, confidence: buildConfidence(entry.build)}));
+  // Show the builds whose compatibility is best confirmed first; keep weakly confirmed ones out of the main view.
+  let reliable = entries.filter(entry => entry.confidence.level !== "low");
+  const noneConfirmed = reliable.length === 0;
+  if (noneConfirmed) reliable = [...entries].sort((a, b) => b.confidence.share - a.confidence.share).slice(0, 3);
+  const lowConfidence = entries.filter(entry => !reliable.includes(entry));
   const grid = element("div", "recommendation-grid");
-  result.recommendations.forEach((build, index) => grid.append(renderBuild(build, highlightLabels[build.build_id] || (index === 0 ? "Recommended" : `Option ${index + 1}`))));
-  if (result.alternatives?.length) {
-    result.alternatives.forEach((build, index) => grid.append(renderBuild(build, highlightLabels[build.build_id] || `Alternative ${index + 1}`)));
+  reliable.forEach(entry => grid.append(renderBuild(entry.build, entry.label)));
+  const reliabilityNote = noneConfirmed
+    ? "No build could be fully confirmed with the product data available. These are the three with the most compatibility checks confirmed; each still needs checking before purchase."
+    : "Builds are shown here when most of their compatibility checks were confirmed from product data.";
+  box.append(element("p", "review-note", reliabilityNote));
+  box.append(grid);
+  if (lowConfidence.length) {
+    const lower = element("details", "secondary-details lower-confidence");
+    lower.append(element("summary", "", `Lower-confidence builds (${lowConfidence.length}) · most compatibility checks unconfirmed`));
+    const lowerGrid = element("div", "recommendation-grid");
+    lowConfidence.forEach(entry => lowerGrid.append(renderBuild(entry.build, entry.label)));
+    lower.append(lowerGrid); box.append(lower);
   }
-  box.append(grid, element("p", "comparison-note", "Performance index: higher is better for your selected usage; reference = 100. Prices and compatibility still need checking before purchase."), diagnostics);
+  box.append(element("p", "comparison-note", "Performance index: higher is better for your selected usage; reference = 100. Prices and compatibility still need checking before purchase."), diagnostics);
 
 }
 function stoppedJob(status, stage, poolId) {
