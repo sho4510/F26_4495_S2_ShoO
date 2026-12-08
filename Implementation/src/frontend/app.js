@@ -559,7 +559,7 @@ function renderOptimizationResult(result) {
       const boardSocket = socketExample.evidence["Motherboard.socket"] || "unknown";
       box.append(element("p", "", `Example: CPU socket ${cpuSocket}; motherboard socket ${boardSocket}.`));
     }
-    box.append(refreshButton(null, result.pool_id || currentCandidatePoolId), element("small", "", "May use paid provider credits. A matching seller or complete specifications may still be unavailable."), diagnostics);
+    box.append(diagnostics);
     return;
   }
   updateSearchProgress("Recommendations ready", "Review the ranked builds below. Prices and compatibility notes remain visible on each card.", "done");
@@ -582,6 +582,52 @@ function renderOptimizationResult(result) {
     const share = total ? passed / total : 0;
     const level = failed ? "low" : verification.status === "COMPATIBLE" || share >= 0.8 ? "high" : share >= 0.4 ? "medium" : "low";
     return {passed, total, level, share};
+  }
+  const medianOf = values => { const v = [...values].sort((a, b) => a - b); const m = Math.floor(v.length / 2); return v.length ? (v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2) : null; };
+  const priceSamples = {};
+  [...(result.recommendations || []), ...(result.alternatives || [])].forEach(build => {
+    const seen = new Set();
+    Object.entries(build.parts || {}).forEach(([component, part]) => {
+      if (!Number.isFinite(part.price) || part.price <= 0 || seen.has(part.id)) return;
+      seen.add(part.id);
+      (priceSamples[component] ||= new Map()).set(part.id, part.price);
+    });
+  });
+  const priceMedians = {};
+  Object.entries(priceSamples).forEach(([component, map]) => { if (map.size >= 4) priceMedians[component] = medianOf([...map.values()]); });
+  function priceOutliers(build) {
+    return Object.entries(build.parts || {}).flatMap(([component, part]) => {
+      const median = priceMedians[component];
+      if (!median || !Number.isFinite(part.price)) return [];
+      const ratio = part.price / median;
+      if (ratio < 0.6) return [`${component} ${money(part.price, part.currency)} is ${Math.round((1 - ratio) * 100)}% below the median ${money(median, part.currency)} of the listings found, so the listing may be wrong`];
+      if (ratio > 1.6) return [`${component} ${money(part.price, part.currency)} is ${Math.round((ratio - 1) * 100)}% above the median ${money(median, part.currency)} of the listings found`];
+      return [];
+    });
+  }
+  function likelyFit(build) {
+    const name = component => String(build.parts?.[component]?.name || "").toLowerCase();
+    const socketOfCpu = text => {
+      let m = text.match(/\b(?:core\s*)?i[3579][ -]?(1[0-4])\d{3}/) || text.match(/core ultra\s*[3579]?\s*(2)\d{2}/);
+      if (m) { const g = Number(m[1]); return g === 2 ? "LGA1851" : g >= 12 ? "LGA1700" : g >= 10 ? "LGA1200" : null; }
+      m = text.match(/ryzen\s*[3579]\s*(\d)\d{3}/);
+      if (m) return Number(m[1]) >= 7 ? "AM5" : Number(m[1]) >= 3 ? "AM4" : null;
+      return null;
+    };
+    const socketOfBoard = text => {
+      if (/\b[zhb](610|660|760|690|670|770|790)\b/.test(text)) return "LGA1700";
+      if (/\b(x870|x670|b650|b850|a620|b840)/.test(text)) return "AM5";
+      if (/\b(x570|b550|a520|b450|x470|a320|b350|x370)\b/.test(text)) return "AM4";
+      if (/\b[zhb](490|470|590|560|510|410)\b/.test(text)) return "LGA1200";
+      return null;
+    };
+    const ddrOf = text => (text.match(/ddr\s?([45])/) || [])[1] || null;
+    const notes = [];
+    const cpu = socketOfCpu(name("CPU")), board = socketOfBoard(name("Motherboard"));
+    if (cpu && board) notes.push(cpu === board ? {ok: true, text: `CPU and motherboard both look like ${cpu}`} : {ok: false, text: `CPU looks like ${cpu} but the motherboard looks like ${board}`});
+    const ramGen = ddrOf(name("RAM")), boardGen = ddrOf(name("Motherboard"));
+    if (ramGen && boardGen) notes.push(ramGen === boardGen ? {ok: true, text: `RAM and motherboard are both DDR${ramGen}`} : {ok: false, text: `RAM is DDR${ramGen} but the motherboard is DDR${boardGen}`});
+    return notes;
   }
   function renderBuild(build, label) {
     const card = element("article", "recommendation-card");
@@ -607,6 +653,10 @@ function renderOptimizationResult(result) {
           : `${verifiedPrices} of ${publicParts.length} direct prices checked · the remaining prices are search estimates.`)
         : "All listed prices were checked recently · verify stock before purchase.";
     card.append(element("p", "estimate-note", priceNote));
+    const outliers = priceOutliers(build);
+    if (outliers.length) card.append(element("p", "review-note price-outlier", `Price check: ${outliers.join("; ")}.`));
+    const fit = likelyFit(build);
+    if (fit.length) card.append(element("p", fit.every(item => item.ok) ? "estimate-note" : "review-note", `${fit.every(item => item.ok) ? "Likely compatible (judged from product names, not confirmed)" : "Possible conflict (judged from product names)"}: ${fit.map(item => item.text).join("; ")}.`));
 
     const compact = element("table", "card-specs");
     compact.setAttribute("aria-label", `${label} key parts`);
@@ -671,10 +721,6 @@ function renderOptimizationResult(result) {
     breakdown.append(scores);
     if (Number.isFinite(build.equal_weight_sensitivity_score)) breakdown.append(element("p", "", `Equal-weight comparison index: ${formatNumber(build.equal_weight_sensitivity_score)}.`));
     details.append(breakdown);
-    const refreshNote = refreshDiscovery?.configured
-      ? `May use up to ${refreshDiscovery.max_attempts_this_process} ${refreshDiscovery.provider || "provider"} requests for this update${refreshDiscovery.requested_max_credits_per_attempt != null ? ` (requested maximum ${refreshDiscovery.requested_max_credits_per_attempt} credits each)` : ""}. Provider request limits and billing apply.`
-      : "Checks configured sources. Paid provider credits may be used; some information can remain unavailable.";
-    details.append(refreshButton(build.build_id, result.pool_id || currentCandidatePoolId), element("small", "estimate-note", refreshNote));
     card.append(details);
     return card;
   }
