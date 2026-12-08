@@ -587,9 +587,13 @@ function renderOptimizationResult(result) {
     performance.append(element("strong", "score-number", formatNumber(build.performance_score)), element("span", "", "Performance index"));
     numbers.append(price, performance); card.append(numbers);
     const priceNote = verifiedPrices === 0
-      ? "0 direct checkout prices verified · these are search-listing estimates and may be stale."
+      ? (onlinePool
+        ? "Live listing prices, fetched just now · not confirmed on the sellers' pages."
+        : "0 direct checkout prices verified · these are search-listing estimates and may be stale.")
       : verifiedPrices < publicParts.length
-        ? `${verifiedPrices} of ${publicParts.length} direct prices checked · the remaining prices are search estimates.`
+        ? (onlinePool
+          ? `${verifiedPrices} of ${publicParts.length} prices confirmed on the seller's page · the rest are live listing prices, fetched just now, not confirmed on the seller's page.`
+          : `${verifiedPrices} of ${publicParts.length} direct prices checked · the remaining prices are search estimates.`)
         : "All listed prices were checked recently · verify stock before purchase.";
     card.append(element("p", "estimate-note", priceNote));
 
@@ -630,7 +634,7 @@ function renderOptimizationResult(result) {
       }
       row.append(heading, product, element("td", "", money(part.price, build.currency))); parts.append(row);
       const observed = part.price_observed_at ? `${part.price_status || "unknown"} · ${new Date(part.price_observed_at).toLocaleDateString()}` : "date unknown";
-      priceDetails.append(element("li", "", `${component}: ${part.current_price_verified ? "current price checked" : "price unconfirmed"} · ${observed} · stock ${part.availability || "unknown"}.`));
+      priceDetails.append(element("li", "", `${component}: ${part.current_price_verified ? "current price checked" : (onlinePool ? "live listing price, not confirmed on the seller's page" : "price unconfirmed")} · ${observed} · stock ${part.availability || "unknown"}.`));
     });
     details.append(parts);
     const review = element("details", "secondary-details");
