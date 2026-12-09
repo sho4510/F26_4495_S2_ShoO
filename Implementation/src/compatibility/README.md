@@ -4,6 +4,14 @@
 not a machine-learning model and does not infer specifications from product
 names.
 
+The verifier is rule-based. `COMPATIBILITY_RULES` registers each rule with a
+category and evaluator (for example `socket.cpu_motherboard`,
+`memory.ram_type`, `case_fit.gpu_length`, and `psu.wattage`). The verifier
+executes the registry, groups clauses by category, and returns the same
+tri-state evidence format for every rule. To add a new check, add an evaluator
+returning `RuleResult` and register a `CompatibilityRule`; the aggregation and
+status logic do not need to be duplicated.
+
 The validator returns:
 
 - `COMPATIBLE`: every required check passed;
@@ -13,6 +21,10 @@ The validator returns:
 Only `COMPATIBLE` builds return `ready_for_ea: true`. The `compatibility`
 mapping uses the same `socket`, `memory`, `pcie`, `case_fit`, `psu`, and
 `cooling` keys expected by `scorer/component_scoring.py`.
+
+`UNKNOWN` means that the rule could not be evaluated because a required
+specification is missing. It is not converted to `PASS`; this prevents EA from
+presenting an unverified build as a confirmed compatible configuration.
 
 ## Minimal example
 

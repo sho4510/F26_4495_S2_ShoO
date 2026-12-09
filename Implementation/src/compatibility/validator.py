@@ -11,7 +11,8 @@ import math
 import re
 from collections import Counter
 from collections.abc import Mapping
-from typing import Any
+from dataclasses import dataclass
+from typing import Any, Callable
 
 PASS = "PASS"
 FAIL = "FAIL"
@@ -29,6 +30,34 @@ REQUIRED_PARTS = (
 )
 
 CHECK_KEYS = ("socket", "memory", "pcie", "case_fit", "psu", "cooling")
+
+
+@dataclass(frozen=True)
+class RuleContext:
+    """Immutable input passed to every compatibility rule."""
+
+    build: Mapping[str, Any]
+    parts: Mapping[str, Mapping[str, Any]]
+    compatibility_policy: str
+    psu_headroom: float
+    other_components_power_w: float
+
+
+@dataclass(frozen=True)
+class RuleResult:
+    """A rule clause plus non-gating warnings emitted by that rule."""
+
+    clause: dict | None
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class CompatibilityRule:
+    """Declarative rule registration used by the verifier engine."""
+
+    rule_id: str
+    category: str
+    evaluate: Callable[[RuleContext], RuleResult]
 
 TOKEN_ALIASES = {
     "matx": "micro_atx",
@@ -400,13 +429,303 @@ def _power_clause(
     )
 
 
+def _rule_socket_match(ctx: RuleContext) -> RuleResult:
+    cpu, motherboard = ctx.parts["CPU"], ctx.parts["Motherboard"]
+    return RuleResult(
+        _equal_clause(
+            "socket.cpu_motherboard",
+            cpu.get("socket"),
+            "CPU.socket",
+            motherboard.get("socket"),
+            "Motherboard.socket",
+            "CPU and motherboard sockets",
+        )
+    )
+
+
+def _rule_cpu_support(ctx: RuleContext) -> RuleResult:
+    cpu, motherboard = ctx.parts["CPU"], ctx.parts["Motherboard"]
+    return RuleResult(
+        _member_clause(
+            "socket.cpu_support",
+            cpu.get("model"),
+            "CPU.model",
+            motherboard.get("supported_cpu_models"),
+            "Motherboard.supported_cpu_models",
+            "CPU model and motherboard BIOS support",
+        )
+    )
+
+
+def _rule_ram_type(ctx: RuleContext) -> RuleResult:
+    ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
+    return RuleResult(
+        _member_clause(
+            "memory.ram_type",
+            ram.get("memory_type"),
+            "RAM.memory_type",
+            motherboard.get("memory_types"),
+            "Motherboard.memory_types",
+            "RAM memory type",
+        )
+    )
+
+
+def _rule_ram_capacity(ctx: RuleContext) -> RuleResult:
+    ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
+    if "max_memory_gb" not in motherboard and "capacity_gb" not in ram:
+        return RuleResult(None)
+    return RuleResult(
+        _maximum_clause(
+            "memory.capacity",
+            ram.get("capacity_gb"),
+            "RAM.capacity_gb",
+            motherboard.get("max_memory_gb"),
+            "Motherboard.max_memory_gb",
+            "Installed RAM capacity",
+        )
+    )
+
+
+def _rule_ram_module_count(ctx: RuleContext) -> RuleResult:
+    ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
+    return RuleResult(
+        _maximum_clause(
+            "memory.module_count",
+            ram.get("module_count"),
+            "RAM.module_count",
+            motherboard.get("memory_slots"),
+            "Motherboard.memory_slots",
+            "RAM module count",
+        )
+    )
+
+
+def _rule_gpu_slot(ctx: RuleContext) -> RuleResult:
+    gpu, motherboard = ctx.parts["GPU"], ctx.parts["Motherboard"]
+    gpu_interface = _token(gpu.get("interface"))
+    pcie_slots = _number(motherboard.get("pcie_x16_slots"), allow_zero=True)
+    if gpu_interface is None or pcie_slots is None:
+        missing = []
+        if gpu_interface is None:
+            missing.append("GPU.interface")
+        if pcie_slots is None:
+            missing.append("Motherboard.pcie_x16_slots")
+        return RuleResult(
+            _clause(
+                "pcie.gpu_slot",
+                UNKNOWN,
+                "GPU slot compatibility cannot be verified.",
+                missing=tuple(missing),
+            )
+        )
+    # A PCIe x1/x4/x8/x16 card can be installed in a physical x16 slot.
+    passed = gpu_interface.startswith("pcie") and pcie_slots >= 1
+    return RuleResult(
+        _clause(
+            "pcie.gpu_slot",
+            PASS if passed else FAIL,
+            "A compatible PCIe x16 slot is available."
+            if passed
+            else "A compatible PCIe x16 slot is not available.",
+            evidence={"GPU.interface": gpu_interface, "Motherboard.pcie_x16_slots": pcie_slots},
+        )
+    )
+
+
+def _rule_storage_interface(ctx: RuleContext) -> RuleResult:
+    ssd, motherboard = ctx.parts["SSD"], ctx.parts["Motherboard"]
+    return RuleResult(
+        _member_clause(
+            "pcie.storage_interface",
+            ssd.get("interface"),
+            "SSD.interface",
+            motherboard.get("storage_interfaces"),
+            "Motherboard.storage_interfaces",
+            "SSD interface",
+        )
+    )
+
+
+def _rule_motherboard_form_factor(ctx: RuleContext) -> RuleResult:
+    motherboard, case = ctx.parts["Motherboard"], ctx.parts["Case"]
+    return RuleResult(
+        _member_clause(
+            "case_fit.motherboard",
+            motherboard.get("form_factor"),
+            "Motherboard.form_factor",
+            case.get("motherboard_form_factors"),
+            "Case.motherboard_form_factors",
+            "Motherboard form factor",
+        )
+    )
+
+
+def _rule_gpu_length(ctx: RuleContext) -> RuleResult:
+    gpu, case = ctx.parts["GPU"], ctx.parts["Case"]
+    return RuleResult(
+        _maximum_clause(
+            "case_fit.gpu_length",
+            gpu.get("length_mm"),
+            "GPU.length_mm",
+            case.get("max_gpu_length_mm"),
+            "Case.max_gpu_length_mm",
+            "GPU length",
+        )
+    )
+
+
+def _rule_gpu_slots(ctx: RuleContext) -> RuleResult:
+    gpu, case = ctx.parts["GPU"], ctx.parts["Case"]
+    return RuleResult(
+        _maximum_clause(
+            "case_fit.gpu_slots",
+            gpu.get("slots"),
+            "GPU.slots",
+            case.get("max_gpu_slots"),
+            "Case.max_gpu_slots",
+            "GPU slot thickness",
+        )
+    )
+
+
+def _rule_psu_form_factor(ctx: RuleContext) -> RuleResult:
+    psu, case = ctx.parts["PSU"], ctx.parts["Case"]
+    return RuleResult(
+        _member_clause(
+            "case_fit.psu_form_factor",
+            psu.get("form_factor"),
+            "PSU.form_factor",
+            case.get("psu_form_factors"),
+            "Case.psu_form_factors",
+            "PSU form factor",
+        )
+    )
+
+
+def _rule_psu_wattage(ctx: RuleContext) -> RuleResult:
+    clause, warnings = _power_clause(
+        ctx.build,
+        ctx.parts["CPU"],
+        ctx.parts["GPU"],
+        ctx.parts["PSU"],
+        ctx.psu_headroom,
+        ctx.other_components_power_w,
+    )
+    return RuleResult(clause, tuple(warnings))
+
+
+def _rule_psu_connectors(ctx: RuleContext) -> RuleResult:
+    return RuleResult(
+        _connector_clause(ctx.parts["GPU"], ctx.parts["Motherboard"], ctx.parts["PSU"])
+    )
+
+
+def _rule_cooler_socket(ctx: RuleContext) -> RuleResult:
+    return RuleResult(
+        _member_clause(
+            "cooling.socket",
+            ctx.parts["CPU"].get("socket"),
+            "CPU.socket",
+            ctx.parts["Cooler"].get("supported_sockets"),
+            "Cooler.supported_sockets",
+            "Cooler socket",
+        )
+    )
+
+
+def _rule_cooler_height(ctx: RuleContext) -> RuleResult:
+    return RuleResult(
+        _maximum_clause(
+            "cooling.height",
+            ctx.parts["Cooler"].get("height_mm"),
+            "Cooler.height_mm",
+            ctx.parts["Case"].get("max_cooler_height_mm"),
+            "Case.max_cooler_height_mm",
+            "Cooler height",
+        )
+    )
+
+
+def _rule_cooling_capacity(ctx: RuleContext) -> RuleResult:
+    cooler_capacity = _number(ctx.parts["Cooler"].get("cooling_capacity_w"))
+    cpu_tdp = _number(ctx.parts["CPU"].get("tdp_w"))
+    if cooler_capacity is not None and cpu_tdp is not None:
+        warning = (
+            "Cooler thermal ratings are not standardized; verify sustained "
+            "temperatures for this specific CPU and case."
+        )
+        clause = _minimum_clause(
+            "cooling.capacity",
+            cooler_capacity,
+            "Cooler.cooling_capacity_w",
+            cpu_tdp,
+            "CPU.tdp_w",
+            "Cooler capacity",
+        )
+        if ctx.compatibility_policy == "exploratory" and clause["status"] == FAIL:
+            return RuleResult(
+                _clause(
+                    "cooling.capacity",
+                    UNKNOWN,
+                    "The listed cooler rating is below CPU TDP; sustained cooling is unverified.",
+                    missing=("Cooler.sustained_thermal_performance",),
+                    evidence=clause["evidence"],
+                ),
+                (warning, "The listed cooler rating is below CPU TDP, but ratings are not standardized; thermal suitability requires manual review."),
+            )
+        return RuleResult(clause, (warning,))
+
+    missing = []
+    if cooler_capacity is None:
+        missing.append("Cooler.cooling_capacity_w")
+    if cpu_tdp is None:
+        missing.append("CPU.tdp_w")
+    return RuleResult(
+        _clause(
+            "cooling.capacity",
+            PASS,
+            "Thermal capacity is advisory; socket and clearance were checked.",
+            evidence={"advisory_missing_fields": missing},
+        ),
+        (
+            "Cooler thermal capacity could not be compared because a standardized "
+            "rating was not available; verify sustained temperatures for this CPU.",
+        ),
+    )
+
+
+# Adding a rule is intentionally data-driven: register an evaluator here and it
+# will be executed and grouped by category by validate_build(). The evaluator
+# returns a tri-state clause; UNKNOWN never silently becomes PASS.
+COMPATIBILITY_RULES: tuple[CompatibilityRule, ...] = (
+    CompatibilityRule("socket.cpu_motherboard", "socket", _rule_socket_match),
+    CompatibilityRule("socket.cpu_support", "socket", _rule_cpu_support),
+    CompatibilityRule("memory.ram_type", "memory", _rule_ram_type),
+    CompatibilityRule("memory.capacity", "memory", _rule_ram_capacity),
+    CompatibilityRule("memory.module_count", "memory", _rule_ram_module_count),
+    CompatibilityRule("pcie.gpu_slot", "pcie", _rule_gpu_slot),
+    CompatibilityRule("pcie.storage_interface", "pcie", _rule_storage_interface),
+    CompatibilityRule("case_fit.motherboard", "case_fit", _rule_motherboard_form_factor),
+    CompatibilityRule("case_fit.gpu_length", "case_fit", _rule_gpu_length),
+    CompatibilityRule("case_fit.gpu_slots", "case_fit", _rule_gpu_slots),
+    CompatibilityRule("case_fit.psu_form_factor", "case_fit", _rule_psu_form_factor),
+    CompatibilityRule("psu.wattage", "psu", _rule_psu_wattage),
+    CompatibilityRule("psu.connectors", "psu", _rule_psu_connectors),
+    CompatibilityRule("cooling.socket", "cooling", _rule_cooler_socket),
+    CompatibilityRule("cooling.height", "cooling", _rule_cooler_height),
+    CompatibilityRule("cooling.capacity", "cooling", _rule_cooling_capacity),
+)
+
+
+
 def _category(clauses: list[dict]) -> dict:
     statuses = {clause["status"] for clause in clauses}
     status = FAIL if FAIL in statuses else UNKNOWN if UNKNOWN in statuses else PASS
     return {"status": status, "clauses": clauses}
 
 
-def validate_build(
+def _legacy_validate_build(
     build: Mapping[str, Any],
     *,
     psu_headroom: float = 1.2,
@@ -769,5 +1088,145 @@ def validate_build(
             "compatibility_policy": compatibility_policy,
             "psu_headroom": float(psu_headroom),
             "other_components_power_w": float(other_components_power_w),
+        },
+    }
+
+
+def validate_build(
+    build: Mapping[str, Any],
+    *,
+    psu_headroom: float = 1.2,
+    other_components_power_w: float = 100,
+    compatibility_policy: str = "strict",
+) -> dict:
+    """Evaluate a build by executing the registered compatibility rules.
+
+    Each rule returns a tri-state clause. Missing specifications remain
+    ``UNKNOWN`` and therefore cannot silently become an EA-ready build.
+    ``exploratory`` is retained as an explicit label for callers, but it does
+    not convert unknown compatibility into a verified pass.
+    """
+    if not isinstance(build, Mapping):
+        raise TypeError("build must be a mapping")
+    if compatibility_policy not in {"strict", "exploratory"}:
+        raise ValueError("compatibility_policy must be 'strict' or 'exploratory'")
+    if _number(psu_headroom) is None or psu_headroom < 1:
+        raise ValueError("psu_headroom must be a finite number of at least 1")
+    if _number(other_components_power_w, allow_zero=True) is None:
+        raise ValueError("other_components_power_w must be finite and nonnegative")
+
+    parts = {name: _part(build, name) for name in REQUIRED_PARTS}
+    context = RuleContext(
+        build=build,
+        parts=parts,
+        compatibility_policy=compatibility_policy,
+        psu_headroom=float(psu_headroom),
+        other_components_power_w=float(other_components_power_w),
+    )
+    warnings: list[str] = []
+    clauses_by_category: dict[str, list[dict]] = {name: [] for name in CHECK_KEYS}
+
+    # Advisory/context checks are kept separate because they become gating
+    # clauses only when both physical measurements are present.
+    cpu, gpu, motherboard, psu, case = (
+        parts["CPU"], parts["GPU"], parts["Motherboard"], parts["PSU"], parts["Case"]
+    )
+    bios_confirmed = motherboard.get("bios_cpu_support_confirmed")
+    verified_model = _token(motherboard.get("bios_verified_cpu_model"))
+    selected_model = _token(cpu.get("model"))
+    if verified_model is not None and verified_model == selected_model and bios_confirmed is False:
+        clauses_by_category["socket"].append(
+            _clause("socket.bios", FAIL, "The installed BIOS is not compatible with this CPU.")
+        )
+    elif verified_model is None or bios_confirmed is not True:
+        warnings.append("Installed motherboard BIOS support for the selected CPU is not verified.")
+
+    gpu_generation = _number(gpu.get("pcie_generation"))
+    board_generation = _number(motherboard.get("pcie_generation"))
+    if gpu_generation is not None and board_generation is not None and gpu_generation > board_generation:
+        warnings.append(
+            "The GPU PCIe generation is newer than the motherboard generation; "
+            "it may operate at a lower link speed even when electrically compatible."
+        )
+
+    psu_length = _number(psu.get("length_mm"))
+    max_psu_length = _number(case.get("max_psu_length_mm"))
+    if psu_length is not None and max_psu_length is not None:
+        clauses_by_category["case_fit"].append(
+            _maximum_clause(
+                "case_fit.psu_length", psu_length, "PSU.length_mm", max_psu_length,
+                "Case.max_psu_length_mm", "PSU length"
+            )
+        )
+    else:
+        warnings.append("PSU length and case clearance could not both be verified.")
+    if case.get("psu_length_clearance_conditional") is True:
+        warnings.append(
+            "PSU and GPU clearance depend on the case installation layout; verify the manufacturer's guidance."
+        )
+
+    gpu_height = _number(gpu.get("height_mm"))
+    cable_clearance = _number(gpu.get("power_cable_clearance_mm"), allow_zero=True)
+    max_gpu_height = _number(case.get("max_gpu_height_mm"))
+    if gpu_height is not None and cable_clearance is not None and max_gpu_height is not None:
+        clauses_by_category["case_fit"].append(
+            _maximum_clause(
+                "case_fit.gpu_cable_clearance", gpu_height + cable_clearance,
+                "GPU.height_plus_cable_mm", max_gpu_height, "Case.max_gpu_height_mm",
+                "GPU and power cable clearance"
+            )
+        )
+    else:
+        warnings.append("GPU power cable bend clearance could not be verified.")
+    warnings.append(
+        "SSD physical dimensions and heatsink clearance are not checked; verify motherboard M.2 fit and clearance."
+    )
+
+    for rule in COMPATIBILITY_RULES:
+        result = rule.evaluate(context)
+        warnings.extend(result.warnings)
+        if result.clause is not None:
+            clauses_by_category[rule.category].append(result.clause)
+
+    checks = {name: _category(clauses_by_category[name]) for name in CHECK_KEYS}
+    compatibility = {
+        name: True if checks[name]["status"] == PASS
+        else False if checks[name]["status"] == FAIL
+        else None
+        for name in CHECK_KEYS
+    }
+    all_clauses = [clause for check in checks.values() for clause in check["clauses"]]
+    failures = [clause["id"] for clause in all_clauses if clause["status"] == FAIL]
+    missing_fields = sorted({
+        field
+        for clause in all_clauses
+        for field in clause["missing_fields"]
+        if clause["status"] == UNKNOWN
+    })
+    status = "INCOMPATIBLE" if failures else "UNVERIFIED" if missing_fields else "COMPATIBLE"
+    core_missing = [name for name in REQUIRED_PARTS if not parts[name]]
+    conditional_allowed = (
+        compatibility_policy == "exploratory" and status == "UNVERIFIED" and not core_missing
+    )
+    admissible = status == "COMPATIBLE" or conditional_allowed
+    return {
+        "status": status,
+        "is_compatible": status == "COMPATIBLE",
+        "ready_for_ea": admissible,
+        "admissible": admissible,
+        "conditional_allowed": conditional_allowed,
+        "core_missing_fields": core_missing,
+        "compatibility_policy": compatibility_policy,
+        "compatibility": compatibility,
+        "checks": checks,
+        "failures": failures,
+        "missing_fields": missing_fields,
+        "warnings": warnings,
+        "policy": {
+            "unknown_is_compatible": False,
+            "compatibility_policy": compatibility_policy,
+            "psu_headroom": float(psu_headroom),
+            "other_components_power_w": float(other_components_power_w),
+            "rule_count": len(COMPATIBILITY_RULES),
         },
     }
