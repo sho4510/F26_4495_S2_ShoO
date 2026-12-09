@@ -31,6 +31,7 @@ from pymoo.util.nds.non_dominated_sorting import NonDominatedSorting
 from Implementation.src.compatibility.validator import (
     CHECK_KEYS,
     REQUIRED_PARTS,
+    validate_candidate,
     validate_build,
 )
 from Implementation.src.scorer.component_scoring import PROFILES, aggregate, relative_score, score_build
@@ -516,6 +517,15 @@ def prepare_candidates(
         candidate = _clean_candidate(candidate, selected_offer)
         if component not in grouped or not isinstance(candidate.get("features"), dict):
             continue
+        # Reject only explicit title/specification contradictions.  A title is
+        # never positive compatibility evidence, but a DDR5 title paired with
+        # a parsed DDR4 field (or NVMe title paired with SATA) is unsafe data
+        # and must not be allowed to form a plausible-looking build.
+        candidate_quality = validate_candidate(candidate)
+        candidate["candidate_quality"] = candidate_quality
+        if candidate_quality["status"] != "COMPATIBLE":
+            excluded[component] += 1
+            continue
         # In exploratory mode missing compatibility evidence is represented as
         # UNKNOWN by validate_build instead of removing the listing before the
         # build search. Strict mode remains fully documented only.
@@ -677,7 +687,8 @@ class WholePCProblem(ElementwiseProblem):
             "parts": {
                 component: candidate["features"]
                 for component, candidate in parts.items()
-            }
+            },
+            "candidate_metadata": parts,
         }
         verification = validate_build(verifier_input, compatibility_policy=self.compatibility_policy)
         gpu_offer = parts["GPU"].get("selected_offer", {})

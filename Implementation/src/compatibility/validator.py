@@ -59,6 +59,31 @@ class CompatibilityRule:
     category: str
     evaluate: Callable[[RuleContext], RuleResult]
 
+
+@dataclass(frozen=True)
+class CandidateRuleContext:
+    """Input passed to product-listing identity sanity rules.
+
+    These rules do not infer compatibility from a title.  They only reject an
+    explicit contradiction between a listing title and an independently
+    parsed specification (for example, a title saying DDR5 while the parsed
+    field says DDR4).  This prevents a malformed listing from forming a
+    seemingly valid build.
+    """
+
+    candidate: Mapping[str, Any]
+    component: str
+    name: str
+    features: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class CandidateRule:
+    """Declarative registration for candidate-level sanity checks."""
+
+    rule_id: str
+    evaluate: Callable[[CandidateRuleContext], dict | None]
+
 TOKEN_ALIASES = {
     "matx": "micro_atx",
     "microatx": "micro_atx",
@@ -107,6 +132,192 @@ def _number(value: object, *, allow_zero: bool = False) -> float | None:
 
 def _mapping(value: object) -> Mapping[str, Any]:
     return value if isinstance(value, Mapping) else {}
+
+
+def _candidate_title(context: CandidateRuleContext) -> str:
+    """Return the strongest available listing title for contradiction checks."""
+
+    values = [context.name]
+    for offer in context.candidate.get("offers", ()):
+        if isinstance(offer, Mapping) and offer.get("title"):
+            values.append(str(offer["title"]))
+    return " ".join(values).casefold()
+
+
+def _explicit_ddr(title: str) -> str | None:
+    generations = set(re.findall(r"\bddr\s*([2345])\b", title.casefold()))
+    return f"ddr{next(iter(generations))}" if len(generations) == 1 else None
+
+
+def _feature_ddr(features: Mapping[str, Any]) -> str | None:
+    generations = set()
+    for field in ("memory_type", "generation"):
+        token = _token(features.get(field))
+        if token and re.fullmatch(r"ddr[2345]", token):
+            generations.add(token)
+    return next(iter(generations)) if len(generations) == 1 else None
+
+
+def _rule_candidate_memory_generation(
+    context: CandidateRuleContext,
+) -> dict | None:
+    if context.component != "RAM":
+        return None
+    title_generation = _explicit_ddr(_candidate_title(context))
+    parsed_generations = {
+        token
+        for field in ("memory_type", "generation")
+        if (token := _token(context.features.get(field)))
+        and re.fullmatch(r"ddr[2345]", token)
+    }
+    if len(parsed_generations) > 1:
+        return _clause(
+            "identity.ram_generation",
+            FAIL,
+            "The parsed RAM memory type and generation contradict each other.",
+            evidence={"RAM.parsed_generations": sorted(parsed_generations)},
+        )
+    feature_generation = _feature_ddr(context.features)
+    if title_generation and feature_generation and title_generation != feature_generation:
+        return _clause(
+            "identity.ram_generation",
+            FAIL,
+            "The RAM title and parsed memory generation contradict each other.",
+            evidence={
+                "RAM.title_generation": title_generation,
+                "RAM.feature_generation": feature_generation,
+            },
+        )
+    return None
+
+
+def _explicit_socket(title: str) -> str | None:
+    sockets = set(
+        re.findall(r"\b(?:am[45]|lga\s*\d{4}|tr4|strx4)\b", title.casefold())
+    )
+    normalized = {_token(value.replace(" ", "")) for value in sockets}
+    normalized.discard(None)
+    return next(iter(normalized)) if len(normalized) == 1 else None
+
+
+def _rule_candidate_socket(
+    context: CandidateRuleContext,
+) -> dict | None:
+    if context.component not in {"CPU", "Motherboard", "Cooler"}:
+        return None
+    title_socket = _explicit_socket(_candidate_title(context))
+    if not title_socket:
+        return None
+    feature_socket = _token(context.features.get("socket"))
+    if feature_socket is None and context.component == "Cooler":
+        supported = _tokens(context.features.get("supported_sockets"))
+        if supported and len(supported) == 1:
+            feature_socket = next(iter(supported))
+    if feature_socket and title_socket != feature_socket:
+        return _clause(
+            "identity.socket",
+            FAIL,
+            "The listing title and parsed socket specification contradict each other.",
+            evidence={
+                f"{context.component}.title_socket": title_socket,
+                f"{context.component}.feature_socket": feature_socket,
+            },
+        )
+    return None
+
+
+def _rule_candidate_storage_interface(
+    context: CandidateRuleContext,
+) -> dict | None:
+    if context.component != "SSD":
+        return None
+    title = _candidate_title(context)
+    interface = _token(context.features.get("interface"))
+    if not interface:
+        return None
+    title_nvme = bool(re.search(r"\bnvme\b", title))
+    title_sata = bool(re.search(r"\bsata\b", title))
+    feature_nvme = interface in {"m2_nvme", "nvme", "pcie_nvme"}
+    feature_sata = interface == "sata"
+    if (title_nvme and feature_sata) or (title_sata and feature_nvme):
+        return _clause(
+            "identity.storage_interface",
+            FAIL,
+            "The SSD title and parsed storage interface contradict each other.",
+            evidence={
+                "SSD.title_nvme": title_nvme,
+                "SSD.title_sata": title_sata,
+                "SSD.feature_interface": interface,
+            },
+        )
+    return None
+
+
+def _rule_candidate_psu_wattage(
+    context: CandidateRuleContext,
+) -> dict | None:
+    if context.component != "PSU":
+        return None
+    feature_wattage = _number(context.features.get("wattage"))
+    if feature_wattage is None:
+        return None
+    title_wattages = {
+        int(value)
+        for value in re.findall(r"(?<!\d)(\d{3,4})\s*w(?:att)?\b", _candidate_title(context))
+    }
+    if len(title_wattages) == 1:
+        title_wattage = next(iter(title_wattages))
+        if title_wattage != int(feature_wattage):
+            return _clause(
+                "identity.psu_wattage",
+                FAIL,
+                "The PSU title and parsed wattage contradict each other.",
+                evidence={
+                    "PSU.title_wattage": title_wattage,
+                    "PSU.feature_wattage": feature_wattage,
+                },
+            )
+    return None
+
+
+CANDIDATE_RULES: tuple[CandidateRule, ...] = (
+    CandidateRule("identity.ram_generation", _rule_candidate_memory_generation),
+    CandidateRule("identity.socket", _rule_candidate_socket),
+    CandidateRule("identity.storage_interface", _rule_candidate_storage_interface),
+    CandidateRule("identity.psu_wattage", _rule_candidate_psu_wattage),
+)
+
+
+def validate_candidate(candidate: Mapping[str, Any]) -> dict:
+    """Reject explicit listing/specification contradictions before combinations.
+
+    A title is never used as positive compatibility evidence.  If a title and
+    a structured field disagree, however, the candidate is unsafe to combine
+    and is marked ``INCOMPATIBLE`` at the data-quality layer.
+    """
+
+    if not isinstance(candidate, Mapping):
+        raise TypeError("candidate must be a mapping")
+    component = str(candidate.get("component") or "")
+    features = _mapping(candidate.get("features"))
+    context = CandidateRuleContext(
+        candidate=candidate,
+        component=component,
+        name=str(candidate.get("name") or ""),
+        features=features,
+    )
+    clauses = [
+        clause
+        for rule in CANDIDATE_RULES
+        if (clause := rule.evaluate(context)) is not None
+    ]
+    failures = [clause["id"] for clause in clauses if clause["status"] == FAIL]
+    return {
+        "status": "INCOMPATIBLE" if failures else "COMPATIBLE",
+        "failures": failures,
+        "clauses": clauses,
+        "rule_count": len(CANDIDATE_RULES),
+    }
 
 
 def _part(build: Mapping[str, Any], name: str) -> Mapping[str, Any]:
@@ -1197,6 +1408,21 @@ def validate_build(
     }
     all_clauses = [clause for check in checks.values() for clause in check["clauses"]]
     failures = [clause["id"] for clause in all_clauses if clause["status"] == FAIL]
+    candidate_quality: dict[str, dict] = {}
+    candidate_failures: list[str] = []
+    metadata = build.get("candidate_metadata")
+    if isinstance(metadata, Mapping):
+        for component, candidate in metadata.items():
+            if not isinstance(candidate, Mapping):
+                continue
+            quality = validate_candidate(candidate)
+            candidate_quality[str(component)] = quality
+            for clause in quality["clauses"]:
+                if clause["status"] == FAIL:
+                    candidate_failures.append(
+                        f"candidate.{component}.{clause['id']}"
+                    )
+    failures.extend(candidate_failures)
     missing_fields = sorted({
         field
         for clause in all_clauses
@@ -1220,6 +1446,8 @@ def validate_build(
         "compatibility": compatibility,
         "checks": checks,
         "failures": failures,
+        "candidate_quality": candidate_quality,
+        "candidate_failures": candidate_failures,
         "missing_fields": missing_fields,
         "warnings": warnings,
         "policy": {
@@ -1228,5 +1456,6 @@ def validate_build(
             "psu_headroom": float(psu_headroom),
             "other_components_power_w": float(other_components_power_w),
             "rule_count": len(COMPATIBILITY_RULES),
+            "candidate_rule_count": len(CANDIDATE_RULES),
         },
     }

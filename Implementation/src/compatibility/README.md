@@ -2,7 +2,10 @@
 
 `validator.py` applies deterministic rules to one structured PC build. It is
 not a machine-learning model and does not infer specifications from product
-names.
+names. Before a listing enters a combination, `validate_candidate()` also
+rejects explicit contradictions between a listing title and parsed fields
+(for example, a `DDR5` title with a `DDR4` field, or an `NVMe` title with a
+`SATA` field). A title is never used as positive evidence.
 
 The verifier is rule-based. `COMPATIBILITY_RULES` registers each rule with a
 category and evaluator (for example `socket.cpu_motherboard`,
@@ -21,6 +24,11 @@ The validator returns:
 Only `COMPATIBLE` builds return `ready_for_ea: true`. The `compatibility`
 mapping uses the same `socket`, `memory`, `pcie`, `case_fit`, `psu`, and
 `cooling` keys expected by `scorer/component_scoring.py`.
+
+Candidate-level contradictions are reported in `candidate_quality` and
+`candidate_failures`. The NSGA-II preparation step excludes those listings,
+so a malformed product record cannot be paired with otherwise compatible
+parts and appear as a recommendation.
 
 `UNKNOWN` means that the rule could not be evaluated because a required
 specification is missing. It is not converted to `PASS`; this prevents EA from
