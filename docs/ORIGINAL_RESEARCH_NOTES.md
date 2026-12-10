@@ -1,3 +1,8 @@
+# Original research notes (historical)
+
+These early notes preserve proposed ideas and do not describe the final system.
+See [the application overview](../Implementation/README.md) for current behavior.
+
 research topic might be recommendation system using neural network trained thorough EA(evolutional algorithm RL) to customize PC.
 
 steps

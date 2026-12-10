@@ -60,9 +60,10 @@ before redistributing the repository publicly.
 
 ## Environment
 
-The release does not include a dependency lock or requirements file. Use a
-Python environment that already provides the packages imported by the training,
-inference, API, and optimization modules.
+Runtime dependencies are listed in `requirements.txt`. Training and some
+comparison scripts also need additional research packages (for example PyTorch,
+scikit-learn, and Matplotlib) that are not all included in the runtime list.
+The runtime requirements pin direct dependencies, not a complete transitive lock.
 
 ## Rebuild the selected CatBoost models
 
