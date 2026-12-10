@@ -1047,6 +1047,15 @@ def create_app(
                         status.update(status=workflow["status"], phase=workflow.get("phase"),
                             refinement=workflow.get("refinement"), pipeline_running=True,
                             effective_pool_id=workflow.get("effective_pool_id"))
+                        if workflow["status"] == "REFINING" and workflow.get("effective_pool_id"):
+                            try:
+                                child_status = application.state.pool_store.read_status(workflow["effective_pool_id"])
+                                status["refinement_activity"] = {
+                                    key: child_status.get(key)
+                                    for key in ("status", "current_activity", "activity_log")
+                                }
+                            except (FileNotFoundError, ValueError):
+                                pass
                         if workflow["status"] not in ACTIVE_WORKFLOW_STATES:
                             status.update(message=workflow.get("message"), retryable=True,
                                 result_available=workflow.get("result_available", False), pipeline_running=False)

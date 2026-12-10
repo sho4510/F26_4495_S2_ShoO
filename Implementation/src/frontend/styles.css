@@ -50,6 +50,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .flow-note{margin:12px 0 0;color:#58616b;font-size:12px}
 .flow-progress{margin-top:12px;padding:14px 0 2px}
 .flow-progress-heading{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:13px}
+.flow-title{display:flex;align-items:center;gap:9px;min-width:0}
+.loading-spinner{display:none;width:16px;height:16px;flex:none;border:2px solid #c6d8cc;border-top-color:#28684a;border-radius:50%;animation:loading-spin .8s linear infinite}
+.flow-progress.working .loading-spinner,.flow-progress.active .loading-spinner{display:inline-block}
+@keyframes loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none;border-top-color:#28684a;border-right-color:#28684a}}
 .flow-progress-heading span{color:#526057;font-variant-numeric:tabular-nums}
 .progress-track{height:8px;margin-top:8px;background:#e5e9e6;border-radius:99px;overflow:hidden}
 .progress-track span{display:block;height:100%;width:0;background:#28684a;border-radius:inherit;transition:width .35s ease}
@@ -60,6 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .pipeline-flow li{font-size:11px;border-radius:3px;border-color:#dedede}
 .pool-status{background:#fafafa;border-color:#e2e2e2;font-size:12px;overflow-wrap:anywhere}
 .pool-status .button{font-size:12px}.pool-status p{margin:6px 0}
+.live-activity{margin-top:12px;padding:2px 12px 10px;border:1px solid #dbe7df;border-radius:6px;background:#fbfdfb;overflow-wrap:anywhere}
 .activity-current{margin:10px 0;padding:10px 12px;background:#f0f6f2;border-left:3px solid #28684a;border-radius:3px}
 .activity-current strong{display:block;font-size:12px}.activity-current p{margin:3px 0 5px;font-size:13px;color:#23352b}
 .activity-current small{display:block;color:#58616b;margin-top:2px}.activity-source{display:inline-block;margin-top:4px;font-size:11px}

@@ -1010,7 +1010,8 @@ class CandidatePoolBuilder:
         def publish_activity(kind: str, message: str, *, component: str | None = None,
                              query: str | None = None, url: str | None = None,
                              result_count: int | None = None,
-                             fields_added: int | None = None) -> None:
+                             fields_added: int | None = None,
+                             fields: list[str] | None = None) -> None:
             """Publish a user-safe description of the current external work.
 
             Only search text and source URLs are exposed. Credentials, request
@@ -1022,9 +1023,12 @@ class CandidatePoolBuilder:
                 "message": message,
                 "component": component,
                 "query": str(query)[:180] if query else None,
-                "url": safe_url(url) if url else None,
+                # Product URLs can contain tracking tokens or credentials in a
+                # query string. Show the source path only in public status.
+                "url": urlparse(safe_url(url))._replace(query="", fragment="").geturl() if url and safe_url(url) else None,
                 "result_count": result_count,
                 "fields_added": fields_added,
+                "fields": sorted(fields or [])[:20],
                 "started_at": datetime.now(UTC).isoformat(),
             }
             status["current_activity"] = activity
@@ -1152,9 +1156,11 @@ class CandidatePoolBuilder:
             query = str(query)[:160]
             requested_fields = focus_fields.get(candidate.get("id"), [])
             try:
+                publish_activity("search", f"Looking for {component} product pages", component=component, query=query)
                 response = commercial_call(self.commercial_search.discover, query, component,
                     plan["request"]["country"], 5, location=plan["request"].get("location"))
                 items = [row for row in response.get("results", []) if isinstance(row, dict)]
+                publish_activity("search_complete", f"Found {len(items)} possible {component} listings", component=component, query=query, result_count=len(items))
                 attempted = set(candidate.get("discovery_attempted_asins") or [])
                 items.sort(key=lambda row: row.get("asin") in attempted)
                 seen, no_progress = set(), dict(candidate.get("discovery_no_progress") or {})
@@ -1171,6 +1177,7 @@ class CandidatePoolBuilder:
                     self._checkpoint("enriching")
                     status["commercial_fallback"]["detail_requests"] += 1
                     status["api_calls"]["product_detail_requests"] += 1
+                    publish_activity("product_detail", f"Checking a {component} listing", component=component, url=lead.get("url"))
                     detail = commercial_call(self.commercial_search.product_details, asin, plan["request"]["country"])
                     attempted.add(asin)
                     candidate["discovery_attempted_asins"] = sorted(attempted)[:20]
@@ -1192,6 +1199,7 @@ class CandidatePoolBuilder:
                         scrape_counts[component] += 1
                         status["scraper"]["attempts"] += 1
                         try:
+                            publish_activity("specification_page", f"Reading {component} product specifications", component=component, url=detail["source_url"])
                             scraped = self._operation("product_page", self.specification_scraper.scrape,
                                 component, detail["source_url"], page_ids,
                                 (discovered or {}).get("features", {}),
@@ -1203,6 +1211,7 @@ class CandidatePoolBuilder:
                                 "details": {**detail.get("details", {}), **scraped["identifiers"]}}
                             discovered = self._discovered_candidate(candidate, lead, page_detail, plan["request"], scraped)
                         except SpecificationScrapeError as exc:
+                            publish_activity("error", f"Could not read the {component} product page", component=component, url=detail.get("source_url"))
                             status["scraper"]["failures"] += 1
                             status["scraper_errors"].append({"component": component,
                                 "candidate": candidate["name"], "code": exc.code, "message": str(exc)})
@@ -1217,6 +1226,7 @@ class CandidatePoolBuilder:
                     status["commercial_fallback"]["matched_products"] += 1
                     added_fields = len(set(discovered["features"]) - set(candidate.get("features", {})))
                     status["scraper"]["fields_added"] += added_fields
+                    publish_activity("specification_complete", f"Found {added_fields} additional {component} specification fields", component=component, url=detail.get("source_url"), fields_added=added_fields, fields=list(set(discovered["features"]) - set(candidate.get("features", {}))))
                     previous = discovered_candidates.get(discovered["id"])
                     if previous is not None:
                         current_urls = {offer.get("url") for offer in discovered["offers"]}
@@ -1244,6 +1254,7 @@ class CandidatePoolBuilder:
                     no_progress[asin] = detail.get("fetched_at")
                     candidate["discovery_no_progress"] = no_progress
             except SearchError as exc:
+                publish_activity("error", f"Could not complete the {component} product search", component=component)
                 record_error({"component": component, "stage": "automatic_enrichment" if automatic else "commercial_fallback",
                     "code": exc.code, "message": str(exc)})
                 status["refresh_report"].append({"component": component, "candidate": candidate["name"],
@@ -1268,6 +1279,7 @@ class CandidatePoolBuilder:
             query = f"{hint} {country_label} {component}"[:160]
             tried_urls = set(page_urls_attempted)
             try:
+                publish_activity("search", f"Looking for {component} source pages", component=component, query=query)
                 response = commercial_call(self.commercial_search.discover_pages,
                     query, component, plan["request"]["country"], 3)
                 for lead in response.get("results", []):
@@ -1281,6 +1293,7 @@ class CandidatePoolBuilder:
                     scrape_counts[component] += 1
                     status["scraper"]["attempts"] += 1
                     try:
+                        publish_activity("specification_page", f"Reading {component} product specifications", component=component, url=source_url)
                         if hasattr(self.specification_scraper, "discover_product"):
                             scraped = self._operation("product_page", self.specification_scraper.discover_product,
                                 component, source_url, force_refresh=False,
@@ -1319,6 +1332,7 @@ class CandidatePoolBuilder:
                             status["field_repair"].setdefault("unresolved_fields", {})[candidate["id"]] = []
                             return True
                     except SpecificationScrapeError as exc:
+                        publish_activity("error", f"Could not read the {component} product page", component=component, url=source_url)
                         status["scraper"]["failures"] += 1
                         status["scraper_errors"].append({"component": component, "candidate": candidate["name"],
                             "code": exc.code, "message": str(exc), "source_url": source_url})
@@ -1477,6 +1491,7 @@ class CandidatePoolBuilder:
                     result_count=len(response["results"]),
                 )
             except SearchError as exc:
+                publish_activity("error", f"Could not complete the {item_plan['component']} listing search", component=item_plan["component"], query=item_plan["query"])
                 if exc.provider_attempted:
                     status["api_calls"]["provider_request_attempts"] += 1
                     status["api_calls"]["new_provider_calls"] += 1
@@ -1582,6 +1597,7 @@ class CandidatePoolBuilder:
                     "limit": 20,
                 }
                 status["api_calls"]["fallback_search_requests"] += 1
+                publish_activity("search", f"Searching more {component} listings", component=component, query=fallback_plan["query"])
                 try:
                     response = self._operation("searching", self.search.search,
                         fallback_plan["query"],
@@ -1669,6 +1685,7 @@ class CandidatePoolBuilder:
             self.store.write_status(pool_id, status)
         for dependency_index, dependency_plan in enumerate(dependency_plans, start=1):
             status["api_calls"]["dependency_search_requests"] += 1
+            publish_activity("search", f"Searching {dependency_plan['component']} for the selected CPU", component=dependency_plan["component"], query=dependency_plan["query"])
             try:
                 response = self._operation("searching", self.search.search,
                     dependency_plan["query"],
@@ -1694,6 +1711,7 @@ class CandidatePoolBuilder:
                         )
                     retain_listing(dependency_plan, listing)
             except SearchError as exc:
+                publish_activity("error", f"Could not complete the {dependency_plan['component']} listing search", component=dependency_plan["component"], query=dependency_plan["query"])
                 status["api_calls"]["dependency_search_failures"] += 1
                 if exc.provider_attempted:
                     status["api_calls"]["provider_request_attempts"] += 1
@@ -2023,6 +2041,7 @@ class CandidatePoolBuilder:
                             component=component,
                             url=scrape_url,
                             fields_added=len(set(scraped["features"]) - before),
+                            fields=list(set(scraped["features"]) - before),
                         )
                         update = scraped.get("offer_update")
                         price_applied = False
@@ -2067,6 +2086,7 @@ class CandidatePoolBuilder:
                                 }
                             )
                     except SpecificationScrapeError as exc:
+                        publish_activity("error", f"Could not read the {component} product page", component=component, url=scrape_url)
                         status["scraper"]["failures"] += 1
                         if len(status["scraper_errors"]) < 20:
                             status["scraper_errors"].append(

@@ -111,6 +111,7 @@ function renderFlowProgress(stage = currentFlowStage, stateName = "working", tit
   const label = title || FLOW_LABELS[safeStage];
   box.hidden = false;
   box.className = `flow-progress ${stateName}`;
+  box.setAttribute("aria-busy", String(stateName === "working"));
   $("flow-progress-title").textContent = label;
   $("flow-progress-percent").textContent = `${Math.round(value)}%`;
   $("flow-progress-message").textContent = message || "";
@@ -364,6 +365,44 @@ function renderPoolPlan(plan) {
   $("pool-start").hidden = true; $("pool-start").textContent = "Resume search";
   setPipelineStage("collect");
 }
+function renderLiveActivity(data) {
+  const activityPanel = $("live-activity");
+  const currentActivity = $("live-current");
+  currentActivity.replaceChildren();
+  const activity = data.current_activity;
+  activityPanel.hidden = !activity?.message;
+  if (activity && activity.message) {
+    const current = element("div", "activity-current");
+    current.append(element("strong", "", ["QUEUED", "COLLECTING"].includes(data.status) ? "Live search activity" : "Last search activity"), element("p", "", activity.message));
+    if (activity.component) current.append(element("small", "", `Component: ${activity.component}`));
+    if (activity.query) current.append(element("small", "", `Search: ${activity.query}`));
+    if (activity.result_count != null) current.append(element("small", "", `Listings returned: ${activity.result_count}`));
+    if (activity.fields_added != null) current.append(element("small", "", `Specification fields added: ${activity.fields_added}`));
+    if (Array.isArray(activity.fields) && activity.fields.length) current.append(element("small", "", `Fields: ${activity.fields.map(name => String(name).replaceAll("_", " ")).join(", ")}`));
+    const link = safeLink(activity.url);
+    if (link) {
+      const source = element("a", "activity-source", "Open source page ↗");
+      source.href = link; source.target = "_blank"; source.rel = "noopener noreferrer";
+      current.append(source);
+    }
+    currentActivity.append(current);
+  }
+  const details = $("live-history");
+  const list = $("live-history-list");
+  list.replaceChildren();
+  details.hidden = !(Array.isArray(data.activity_log) && data.activity_log.length > 1);
+  if (!details.hidden) data.activity_log.slice(-8).reverse().forEach(row => {
+    const item = element("li", "", row.message || row.kind || "Activity");
+    if (row.query) item.append(element("small", "", ` · ${row.query}`));
+    const link = safeLink(row.url);
+    if (link) {
+      const source = element("a", "activity-source", " page");
+      source.href = link; source.target = "_blank"; source.rel = "noopener noreferrer";
+      item.append(source);
+    }
+    list.append(item);
+  });
+}
 function renderPoolStatus(data) {
   const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
   const progress = data.progress || {completed_searches: 0, total_searches: 0};
@@ -383,8 +422,8 @@ function renderPoolStatus(data) {
   if (["QUEUED", "COLLECTING"].includes(data.status)) {
     const stage = data.stage || (progress.total_searches > 0 ? "searches" : "starting");
     const detail = data.stage_progress || {};
-    const total = Math.max(1, Number(detail.total || progress.total_searches || 1));
-    const completed = Math.max(0, Math.min(Number(detail.completed || progress.completed_searches || 0), total));
+    const total = Math.max(1, Number(detail.total ?? progress.total_searches ?? 1));
+    const completed = Math.max(0, Math.min(Number(detail.completed ?? progress.completed_searches ?? 0), total));
     const ratio = completed / total;
     const ranges = {
       searches: [8, 22, "collect"],
@@ -404,41 +443,7 @@ function renderPoolStatus(data) {
       ? `${providerName}: local lookups ${calls.completed_search_requests || 0}; commercial search calls 0. Product-page fallback may use ScraperAPI credits if configured.`
       : `${providerName} attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${maximumCalls}.`)
   );
-  const activity = data.current_activity;
-  if (activity && activity.message) {
-    const current = element("div", "activity-current");
-    const heading = element("strong", "", "Current activity");
-    const message = element("p", "", activity.message);
-    current.append(heading, message);
-    if (activity.component) current.append(element("small", "", `Component: ${activity.component}`));
-    if (activity.query) current.append(element("small", "", `Search: ${activity.query}`));
-    if (activity.result_count !== null && activity.result_count !== undefined) current.append(element("small", "", `Listings returned: ${activity.result_count}`));
-    if (activity.fields_added !== null && activity.fields_added !== undefined) current.append(element("small", "", `Specification fields added: ${activity.fields_added}`));
-    const link = safeLink(activity.url);
-    if (link) {
-      const source = element("a", "activity-source", "Open source page ↗");
-      source.href = link; source.target = "_blank"; source.rel = "noopener noreferrer";
-      current.append(source);
-    }
-    box.append(current);
-  }
-  if (Array.isArray(data.activity_log) && data.activity_log.length > 1) {
-    const details = element("details", "activity-history");
-    details.append(element("summary", "", "Recent search activity"));
-    const list = element("ol");
-    data.activity_log.slice(-8).reverse().forEach(row => {
-      const item = element("li", "", row.message || row.kind || "Activity");
-      if (row.query) item.append(element("small", "", ` · ${row.query}`));
-      const link = safeLink(row.url);
-      if (link) {
-        const source = element("a", "activity-source", " page");
-        source.href = link; source.target = "_blank"; source.rel = "noopener noreferrer";
-        item.append(source);
-      }
-      list.append(item);
-    });
-    details.append(list); box.append(details);
-  }
+  renderLiveActivity(data);
   if (data.candidate_total !== undefined) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));
@@ -824,6 +829,7 @@ async function pollOptimization(poolId, revision = recommendationRevision, failu
     const status = await api("pool_optimization_status", {pool_id: poolId});
     if (revision !== recommendationRevision || currentCandidatePoolId !== poolId) return;
     if (status.request) workingRequest = status.request;
+    if (status.refinement_activity) renderLiveActivity(status.refinement_activity);
     const box = $("pool-status"); box.replaceChildren(); box.hidden = false;
     box.append(element("strong", "", status.status === "REFINING" ? "Checking targeted product details" : status.status), element("p", "", status.status === "REFINING" ? "The system is checking missing or suspect specifications before evaluating the builds again. Previous recommendations remain visible." : status.status === "OPTIMIZING" ? "Generating and checking PC builds…" : `${status.evaluated_unique_builds || 0} unique builds evaluated.`));
     appendRefinementStatus(box, status.refinement);
@@ -1276,7 +1282,7 @@ for (const id of ["pool-budget", "pool-country", "pool-location", "pool-profile"
     lockRefreshButtons(false);
     $("pool-start").disabled = false; $("pool-start").textContent = "Start candidate collection";
     $("pool-plan-button").disabled = false; $("pool-recollect").disabled = false; $("pool-optimize").disabled = false;
-    $("pool-status").hidden = true; updateSearchProgress();
+    $("pool-status").hidden = true; $("live-activity").hidden = true; updateSearchProgress();
     if (previousStillRunning) notify("The previous job will be cancelled before a new search starts. Completed recommendations remain visible with their original criteria.");
     candidatePoolPlan = null; candidatePoolRequest = null; currentCandidatePoolId = null; $("pool-start").hidden = true; $("pool-recollect").hidden = true; $("pool-optimize").hidden = true; $("pool-plan").hidden = true;
     showResultContext(Boolean(displayedResult)); syncJobUrl();

@@ -391,18 +391,32 @@ class SpecificationScraper:
         self.scraperapi_attempts = 0
         self.scraperapi_blocked = False
         self._scraperapi_lock = threading.Lock()
+        # Reuse robots rules only within this scraper instance and briefly;
+        # still check each path separately against the parsed rules.
+        self._robots_cache: dict[str, tuple[float, RobotFileParser | None]] = {}
+        self._robots_cache_lock = threading.Lock()
 
     def _robots_allowed(self, client: httpx.Client, url: str) -> bool:
         parsed = urlparse(url)
         robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+        with self._robots_cache_lock:
+            cached = self._robots_cache.get(robots_url)
+        if cached and time.monotonic() - cached[0] < 300:
+            return cached[1] is None or cached[1].can_fetch(USER_AGENT, url)
         try:
             response = client.get(robots_url)
             if response.status_code >= 400:
-                return response.status_code == 404
+                if response.status_code == 404:
+                    with self._robots_cache_lock:
+                        self._robots_cache[robots_url] = (time.monotonic(), None)
+                    return True
+                return False
             if len(response.content) > 256_000:
                 return False
             robot = RobotFileParser(robots_url)
             robot.parse(response.text.splitlines())
+            with self._robots_cache_lock:
+                self._robots_cache[robots_url] = (time.monotonic(), robot)
             return robot.can_fetch(USER_AGENT, url)
         except httpx.HTTPError:
             return False

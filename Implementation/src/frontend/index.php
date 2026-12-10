@@ -49,9 +49,16 @@ header('X-Content-Type-Options: nosniff');
     <button type="button" class="button primary" id="pool-start" hidden>Resume search</button>
     <div id="search-progress" class="search-progress" role="status" aria-live="polite" hidden></div>
     <section id="flow-progress" class="flow-progress" hidden aria-label="Recommendation progress" aria-live="polite">
-      <div class="flow-progress-heading"><strong id="flow-progress-title">Preparing search…</strong><span id="flow-progress-percent">0%</span></div>
+      <div class="flow-progress-heading"><div class="flow-title"><span class="loading-spinner" aria-hidden="true"></span><strong id="flow-progress-title">Preparing search…</strong></div><span id="flow-progress-percent">0%</span></div>
       <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Recommendation progress"><span id="flow-progress-bar"></span></div>
       <p id="flow-progress-message"></p>
+    </section>
+    <section id="live-activity" class="live-activity" aria-label="Live search activity" hidden>
+      <div id="live-current"></div>
+      <details class="activity-history" id="live-history" hidden>
+        <summary>Recent activity</summary>
+        <ol id="live-history-list"></ol>
+      </details>
     </section>
     <div id="notice" class="notice" role="status" hidden></div>
     <details class="search-actions">
