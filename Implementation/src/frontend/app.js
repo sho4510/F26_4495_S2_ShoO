@@ -729,7 +729,7 @@ function renderOptimizationResult(result) {
       const row = element("tr"); const heading = element("th", "", component); heading.scope = "row";
       row.append(heading, element("td", "", partLabel(component, part))); compact.append(row);
     }
-    card.append(compact, element("span", `compatibility-badge ${conditional ? "conditional" : verification.status === "COMPATIBLE" ? "checked" : "unknown"}`, conditional ? `Unverified · ${confidence.passed} of ${confidence.total} checks confirmed` : verification.status === "COMPATIBLE" ? "Modeled compatibility checks passed" : "Compatibility not confirmed"));
+    card.append(compact, element("span", `compatibility-badge ${conditional ? "conditional" : verification.status === "COMPATIBLE" ? "checked" : "unknown"}`, conditional ? `Unverified · ${confidence.passed} of ${confidence.total} modeled checks passed` : verification.status === "COMPATIBLE" ? "Modeled compatibility checks passed" : "Compatibility not confirmed"));
 
     const details = element("details", "card-details");
     details.append(element("summary", "", "View full build and checks"));
@@ -789,13 +789,13 @@ function renderOptimizationResult(result) {
   const grid = element("div", "recommendation-grid");
   reliable.forEach(entry => grid.append(renderBuild(entry.build, entry.label)));
   const reliabilityNote = noneConfirmed
-    ? "No build could be fully confirmed with the product data available. These are the three with the most compatibility checks confirmed; each still needs checking before purchase."
-    : "Builds are shown here when most of their compatibility checks were confirmed from product data.";
+    ? "No build could be fully checked with the product data available. These have the most modeled checks passed; each still needs review before purchase."
+    : "Modeled check coverage helps order the builds; it is not a probability or a guarantee of compatibility.";
   box.append(element("p", "review-note", reliabilityNote));
   box.append(grid);
   if (lowConfidence.length) {
     const lower = element("details", "secondary-details lower-confidence");
-    lower.append(element("summary", "", `Lower-confidence builds (${lowConfidence.length}) · most compatibility checks unconfirmed`));
+    lower.append(element("summary", "", `Less information available (${lowConfidence.length}) · most modeled checks unverified`));
     const lowerGrid = element("div", "recommendation-grid");
     lowConfidence.forEach(entry => lowerGrid.append(renderBuild(entry.build, entry.label)));
     lower.append(lowerGrid); box.append(lower);

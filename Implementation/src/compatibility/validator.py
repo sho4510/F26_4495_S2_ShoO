@@ -164,7 +164,11 @@ def _memory_type_tokens(value: object) -> set[str] | None:
 
 
 def _storage_interface_tokens(value: object) -> set[str] | None:
-    """Normalize storage labels that combine several interfaces in one value."""
+    """Keep M.2 form factors distinct from the storage protocols they carry.
+
+    A bare M.2 label does not establish whether a slot supports SATA, NVMe,
+    or both.  Ordinary SATA connectors do not establish M.2 SATA support.
+    """
 
     values = [value] if isinstance(value, str) else value
     if not isinstance(values, (list, tuple, set, frozenset)):
@@ -172,13 +176,31 @@ def _storage_interface_tokens(value: object) -> set[str] | None:
     result: set[str] = set()
     for item in values:
         text = str(item or "").casefold()
-        if "nvme" in text or "pcie" in text and "ssd" in text:
-            result.add("m2_nvme")
-        if "sata" in text:
-            result.add("sata")
-        if "m.2" in text or "m2" in text:
+        m2_pattern = r"(?<![a-z0-9])m[.\s_-]*2(?![a-z0-9])"
+        is_m2 = bool(re.search(m2_pattern, text))
+        is_nvme = "nvme" in text
+        is_sata = "sata" in text
+        if is_nvme:
+            # NVMe is also used by non-M.2 drives (for example U.2). An
+            # unqualified NVMe label does not prove an M.2 physical fit.
+            if is_m2 and (not is_sata or re.search(m2_pattern + r"[.\s_-]*nvme", text)):
+                result.add("m2_nvme")
+            else:
+                result.add("nvme_unspecified")
+        if is_sata:
+            if not is_m2:
+                result.add("sata")
+            elif re.search(m2_pattern + r"[.\s_-]*sata", text):
+                result.add("m2_sata")
+            else:
+                # "M.2 NVMe / SATA" may refer to SATA ports rather than
+                # M.2 SATA support. Do not invent an explicit capability.
+                result.add("ambiguous_sata")
+        if is_m2 and not (is_nvme or is_sata):
             result.add("m2")
-        if not any(token in text for token in ("nvme", "pcie", "sata", "m.2", "m2")):
+        if "pcie" in text and not (is_nvme or is_sata or is_m2):
+            result.add("pcie_unspecified")
+        elif not (is_nvme or is_sata or is_m2):
             token = _token(item)
             if token:
                 result.add(token)
@@ -963,7 +985,24 @@ def _rule_storage_interface(ctx: RuleContext) -> RuleResult:
             "SSD interface cannot be verified because required specifications are missing.",
             missing=missing,
         ))
-    passed = bool(actual & allowed)
+    # A bare M.2 connector is an unknown protocol, not a positive match with
+    # either NVMe or M.2 SATA.  Explicit common protocols are still sufficient
+    # when a list also contains an unspecified M.2 slot.
+    unresolved = {"m2", "ambiguous_sata", "pcie_unspecified", "nvme_unspecified"}
+    passed = bool((actual & allowed) - unresolved)
+    if not passed and (actual & unresolved or allowed & unresolved):
+        missing = tuple(path for values, path in (
+            (actual, "SSD.interface"), (allowed, "Motherboard.storage_interfaces")
+        ) if values & unresolved)
+        return RuleResult(_clause(
+            "pcie.storage_interface", UNKNOWN,
+            "The storage interface does not clearly specify the form factor and protocol.",
+            missing=missing,
+            evidence={
+                "SSD.interface": sorted(actual),
+                "Motherboard.storage_interfaces": sorted(allowed),
+            },
+        ))
     return RuleResult(_clause(
         "pcie.storage_interface",
         PASS if passed else FAIL,
@@ -993,14 +1032,31 @@ def _rule_ram_speed(ctx: RuleContext) -> RuleResult:
     ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
     if ram.get("speed_mt_s") is None and motherboard.get("max_memory_speed_mt_s") is None:
         return RuleResult(None)
-    return RuleResult(_maximum_clause(
+    clause = _maximum_clause(
         "memory.speed",
         ram.get("speed_mt_s"),
         "RAM.speed_mt_s",
         motherboard.get("max_memory_speed_mt_s"),
         "Motherboard.max_memory_speed_mt_s",
-        "RAM speed",
-    ))
+        "Rated RAM speed",
+    )
+    if clause["status"] == FAIL:
+        # A module's advertised speed is not its actual configured speed.
+        # A faster kit may run at a slower supported speed, but we cannot
+        # guarantee that its profiles or timings work on this system.
+        return RuleResult(
+            _clause(
+                "memory.speed",
+                UNKNOWN,
+                "The RAM's rated speed exceeds the motherboard's stated maximum; "
+                "a lower operating speed may work but is not verified.",
+                missing=("RAM.verified_operating_speed_and_profile",),
+                evidence=clause["evidence"],
+            ),
+            ("RAM may need to run below its rated speed; verify the actual "
+             "operating speed and memory profile for the CPU and motherboard.",),
+        )
+    return RuleResult(clause)
 
 
 def _rule_storage_form_factor(ctx: RuleContext) -> RuleResult:
@@ -1157,9 +1213,9 @@ def _rule_cooling_capacity(ctx: RuleContext) -> RuleResult:
     return RuleResult(
         _clause(
             "cooling.capacity",
-            PASS,
-            "Thermal capacity is advisory; socket and clearance were checked.",
-            evidence={"advisory_missing_fields": missing},
+            UNKNOWN,
+            "Cooler thermal capacity cannot be compared because the required specifications are missing.",
+            missing=tuple(missing),
         ),
         (
             "Cooler thermal capacity could not be compared because a standardized "
@@ -1610,11 +1666,14 @@ def validate_build(
     bios_confirmed = motherboard.get("bios_cpu_support_confirmed")
     verified_model = _token(motherboard.get("bios_verified_cpu_model"))
     selected_model = _token(cpu.get("model"))
-    if verified_model is not None and verified_model == selected_model and bios_confirmed is False:
+    bios_for_selected_cpu = (
+        verified_model is not None and verified_model == selected_model
+    )
+    if bios_for_selected_cpu and bios_confirmed is False:
         clauses_by_category["socket"].append(
             _clause("socket.bios", FAIL, "The installed BIOS is not compatible with this CPU.")
         )
-    elif verified_model is None or bios_confirmed is not True:
+    elif not bios_for_selected_cpu or bios_confirmed is not True:
         warnings.append("Installed motherboard BIOS support for the selected CPU is not verified.")
 
     gpu_generation = _number(gpu.get("pcie_generation"))
