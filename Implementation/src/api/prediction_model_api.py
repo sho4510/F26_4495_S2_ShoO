@@ -605,7 +605,8 @@ def create_app(
             "specification_storage": "postgresql" if database_url and specification_db is None and pool_root is None else "sqlite",
             "specification_import": {
                 name: {"source_records": item["source_records"], "inserted": item["inserted"],
-                       "already_identical": item["already_identical"], "conflicts": len(item["conflicts"])}
+                       "already_identical": item["already_identical"], "conflicts": len(item["conflicts"]),
+                       "archived": item["archived"], "already_archived": item["already_archived"]}
                 for name, item in application.state.specification_bootstrap.items()
             },
         }

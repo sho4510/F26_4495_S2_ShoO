@@ -31,6 +31,8 @@ unknown or multi-variant values remain unknown.
 - `migrate_sqlite_to_postgres.py`: Read-only SQLite snapshot migration that
   preserves identifiers, fields, provenance and timestamps; conflicting
   records are reported rather than merged or overwritten.
+- `capture_railway_catalog.py`: Captures the running Railway app's SQLite
+  catalog through authenticated Railway SSH without restarting the service.
 - `specification_bootstrap.py`: Initializes the PostgreSQL catalog from an
   optional private migration snapshot and the bundled SQLite seed.
 - `specification_enrichment.py`: Converts structured provider fields into the
@@ -52,6 +54,9 @@ in the environment and run `python -m Implementation.src.catalog.migrate_sqlite_
 After reviewing any conflicts, run the command without `--dry-run`. A conflict
 aborts the import by default; `--skip-conflicts` imports only nonconflicting
 records and reports those skipped. Avoid putting credentials in shell history.
+Every committed migration also archives the original rows and their source
+label. Conflicts remain in the archive for review; archived records are not
+used as compatibility facts until separately reviewed.
 
 Supported source precedence is:
 

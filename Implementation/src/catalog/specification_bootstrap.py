@@ -6,6 +6,7 @@ import base64
 import gzip
 import json
 import os
+import re
 from pathlib import Path
 
 import psycopg
@@ -33,15 +34,27 @@ def bootstrap_catalog(database_url: str, bundled_sqlite: Path) -> dict:
         if not all(chunks):
             raise ValueError("Specification snapshot is incomplete")
         try:
-            rows = json.loads(gzip.decompress(base64.b64decode("".join(chunks), validate=True)))
+            payload = json.loads(gzip.decompress(base64.b64decode("".join(chunks), validate=True)))
         except (ValueError, OSError, EOFError):
             raise ValueError("Specification snapshot cannot be decoded") from None
-        if not isinstance(rows, list) or len(rows) > 100_000:
+        snapshots = ([{"origin": "imported_snapshot", "records": payload}]
+                     if isinstance(payload, list) else payload.get("snapshots")
+                     if isinstance(payload, dict) else None)
+        if (not isinstance(snapshots, list) or not snapshots or len(snapshots) > 10
+                or any(not isinstance(item, dict) or not isinstance(item.get("origin"), str)
+                       or not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", item["origin"])
+                       or not isinstance(item.get("records"), list) for item in snapshots)
+                or len({item["origin"] for item in snapshots}) != len(snapshots)
+                or sum(len(item["records"]) for item in snapshots) > 100_000):
             raise ValueError("Invalid specification snapshot records")
-        with psycopg.connect(database_url, connect_timeout=10) as connection:
-            results["snapshot"] = migrate_rows(connection, rows, skip_conflicts=True)
+        for item in snapshots:
+            with psycopg.connect(database_url, connect_timeout=10) as connection:
+                name = "snapshot" if item["origin"] == "imported_snapshot" else "snapshot_" + item["origin"]
+                results[name] = migrate_rows(connection, item["records"], skip_conflicts=True,
+                                             origin=item["origin"])
     if bundled_sqlite.is_file():
         rows = read_snapshot(bundled_sqlite)
         with psycopg.connect(database_url, connect_timeout=10) as connection:
-            results["bundled"] = migrate_rows(connection, rows, skip_conflicts=True)
+            results["bundled"] = migrate_rows(connection, rows, skip_conflicts=True,
+                                              origin="bundled_seed")
     return results

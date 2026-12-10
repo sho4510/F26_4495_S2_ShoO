@@ -4,6 +4,7 @@ import json
 import os
 import uuid
 
+import psycopg
 import pytest
 
 from Implementation.src.catalog.migrate_sqlite_to_postgres import read_snapshot
@@ -44,3 +45,35 @@ def test_incomplete_snapshot_fails_explicitly(tmp_path, monkeypatch):
     monkeypatch.delenv("SPECIFICATION_SNAPSHOT_PART_2", raising=False)
     with pytest.raises(ValueError, match="incomplete"):
         bootstrap_catalog("postgresql://not-used", tmp_path / "missing.sqlite3")
+
+
+def test_two_snapshot_origins_archive_conflicts_without_overwriting(tmp_path, monkeypatch):
+    url = os.getenv("SPECIFICATION_POSTGRES_TEST_URL")
+    if not url:
+        pytest.skip("Set SPECIFICATION_POSTGRES_TEST_URL to a disposable test database")
+    suffix = uuid.uuid4().hex
+    source = tmp_path / "source.sqlite3"
+    store = SpecificationStore(source)
+    ids = {"brand": "test-" + suffix, "mpn": "sku-" + suffix}
+    store.upsert("CPU", ids, {"socket": "AM5"}, source_type="manufacturer")
+    local_row = read_snapshot(source)[0]
+    railway_row = dict(local_row, features_json='{"socket":"AM4"}')
+    payload = {"snapshots": [
+        {"origin": "local", "records": [local_row]},
+        {"origin": "railway", "records": [railway_row]},
+    ]}
+    encoded = base64.b64encode(gzip.compress(json.dumps(payload).encode())).decode()
+    monkeypatch.setenv("SPECIFICATION_SNAPSHOT_PARTS", "1")
+    monkeypatch.setenv("SPECIFICATION_SNAPSHOT_PART_1", encoded)
+    target = PostgresSpecificationStore(url)
+    result = bootstrap_catalog(url, tmp_path / "missing.sqlite3")
+    assert result["snapshot_local"]["inserted"] == 1
+    assert len(result["snapshot_railway"]["conflicts"]) == 1
+    assert target.lookup("CPU", ids)["features"]["socket"] == "AM5"
+    with psycopg.connect(url) as connection:
+        archived = connection.execute(
+            "SELECT origin, row_json FROM component_specification_archive "
+            "WHERE source_spec_id = %s ORDER BY origin", (local_row["spec_id"],),
+        ).fetchall()
+    assert [row[0] for row in archived] == ["local", "railway"]
+    assert json.loads(archived[1][1])["features_json"] == railway_row["features_json"]
