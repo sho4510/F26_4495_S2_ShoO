@@ -6,5 +6,6 @@ COPY Implementation/requirements.txt Implementation/requirements.txt
 RUN pip install --no-cache-dir -r Implementation/requirements.txt
 COPY . .
 RUN python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_verified_specs.json \
- && python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_research_20261130.json
+ && python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_research_20261130.json \
+ && python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_specs_20261210.json
 CMD ["sh", "start.sh"]

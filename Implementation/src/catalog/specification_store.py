@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from Implementation.src.catalog.storage_interface import storage_interfaces
 
@@ -109,6 +111,43 @@ def sanitize_specifications(
     cleaned = dict(features or {})
     sources = dict(evidence or {})
     issues: list[dict[str, str]] = []
+    if component == "RAM" and cleaned.get("capacity_gb") == 32:
+        source = sources.get("capacity_gb")
+        url = str(source.get("source_url") or "") if isinstance(source, dict) else ""
+        try:
+            parsed = urlsplit(url)
+            hostname, path = (parsed.hostname or "").casefold(), parsed.path
+        except ValueError:
+            hostname, path = "", ""
+        # This exact manufacturer page describes a 16 GB kit, while the
+        # observation claims 32 GB. It is not evidence that this unidentified
+        # listing is the 16 GB SKU either: leave its capacity unknown.
+        if hostname in {"corsair.com", "www.corsair.com"} and re.match(
+            r"^/us/en/p/memory/cmw16gx4m2c3200c16(?:/|$)", path, re.I
+        ):
+            cleaned.pop("capacity_gb", None)
+            sources.pop("capacity_gb", None)
+            issues.append({
+                "field": "capacity_gb",
+                "code": "RAM_CAPACITY_SOURCE_CONFLICT",
+                "message": "The recorded capacity conflicts with the cited manufacturer SKU; verify the exact kit and capacity.",
+            })
+    if component == "Case":
+        # These values describe space *inside* a desktop PC enclosure.
+        # More than two metres indicates corrupt units or a bad extraction;
+        # do not try to guess the intended value from the source text.
+        for field in ("max_gpu_length_mm", "max_cooler_height_mm", "max_psu_length_mm"):
+            value = cleaned.get(field)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and (
+                not math.isfinite(value) or value > 2000
+            ):
+                cleaned.pop(field, None)
+                sources.pop(field, None)
+                issues.append({
+                    "field": field,
+                    "code": "CASE_CLEARANCE_IMPLAUSIBLE",
+                    "message": "The recorded case clearance is non-finite or over 2,000 mm; verify the actual specification and units.",
+                })
     if component in {"Motherboard", "SSD"}:
         field = "storage_interfaces" if component == "Motherboard" else "interface"
         source = sources.get(field)
