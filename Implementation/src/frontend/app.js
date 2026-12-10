@@ -380,10 +380,23 @@ function renderPoolStatus(data) {
     if (data.ea_readiness?.ready) updateSearchProgress("Parts found", "Next, we compare builds within your budget.");
     else updateSearchProgress("More information needed", `Not enough usable parts${data.ea_readiness?.missing_components?.length ? `: ${data.ea_readiness.missing_components.join(", ")}` : ""}. See Search details below.`, "attention");
   }
-  if (["QUEUED", "COLLECTING"].includes(data.status) && progress.total_searches > 0) {
-    const completed = Math.max(0, Math.min(progress.completed_searches || 0, progress.total_searches));
-    const percent = 8 + (completed / progress.total_searches) * 22;
-    renderFlowProgress("collect", "working", data.refresh_only ? "Updating online parts" : "Collecting online parts", `${completed} of ${progress.total_searches} searches completed.`, percent);
+  if (["QUEUED", "COLLECTING"].includes(data.status)) {
+    const stage = data.stage || (progress.total_searches > 0 ? "searches" : "starting");
+    const detail = data.stage_progress || {};
+    const total = Math.max(1, Number(detail.total || progress.total_searches || 1));
+    const completed = Math.max(0, Math.min(Number(detail.completed || progress.completed_searches || 0), total));
+    const ratio = completed / total;
+    const ranges = {
+      searches: [8, 22, "collect"],
+      fallback_searches: [30, 8, "collect"],
+      specifications: [38, 14, "verify"],
+      starting: [5, 3, "plan"]
+    };
+    const [base, span, flowStage] = ranges[stage] || ranges.searches;
+    const label = detail.label || (data.refresh_only ? "Updating online parts" : "Collecting online parts");
+    const message = detail.total ? `${completed} of ${total} steps completed.` : "Preparing the next step…";
+    updateSearchProgress(label, message, "working");
+    renderFlowProgress(flowStage, "working", label, message, base + ratio * span);
   }
   box.append(
     element("strong", "", data.refresh_only ? `${data.status} · checking component information` : `${data.status} · ${progress.completed_searches}/${progress.total_searches} searches`),

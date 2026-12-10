@@ -903,6 +903,12 @@ class CandidatePoolBuilder:
             "deadline_at": self.job_control.deadline_at,
             "phase": "starting", "request": plan.get("request", {}),
             "retryable": False,
+            "stage": "starting",
+            "stage_progress": {
+                "completed": 0,
+                "total": len(plan.get("searches", [])),
+                "label": "Preparing searches",
+            },
         })
         try:
             self._checkpoint("starting")
@@ -955,6 +961,13 @@ class CandidatePoolBuilder:
         self._enrichment_budget = max(0, min(MAX_COMMERCIAL_REFRESH_REQUESTS, int(cap))) if cap is not None and (plan.get("commercial_fallback") or "enrichment_remaining" in plan) else None
         self._page_proxy_limit = int(getattr(self.specification_scraper, "scraperapi_limit", 0))
         status["status"] = "COLLECTING"
+        status["phase"] = "searching"
+        status["stage"] = "searches"
+        status["stage_progress"] = {
+            "completed": 0,
+            "total": len(plan.get("searches", [])),
+            "label": "Searching component listings",
+        }
         self.store.write_status(pool_id, status)
         candidates: dict[tuple[str, str], dict] = {}
         self._partial_candidates = candidates
@@ -1431,6 +1444,11 @@ class CandidatePoolBuilder:
                 "completed_searches": index,
                 "total_searches": len(plan["searches"]),
             }
+            status["stage_progress"] = {
+                "completed": index,
+                "total": len(plan["searches"]),
+                "label": "Searching component listings",
+            }
             status["api_calls"]["completed_search_requests"] = index
             status["errors"] = errors
             self.store.write_status(pool_id, status)
@@ -1673,7 +1691,20 @@ class CandidatePoolBuilder:
             ),
         )
         discovered_candidates = {}
-        for candidate in ordered_candidates:
+        status["phase"] = "enriching"
+        status["stage"] = "specifications"
+        status["stage_progress"] = {
+            "completed": 0,
+            "total": len(ordered_candidates),
+            "label": "Checking cached and product-page specifications",
+        }
+        self.store.write_status(pool_id, status)
+        for candidate_index, candidate in enumerate(ordered_candidates, start=1):
+            status["stage_progress"] = {
+                "completed": candidate_index - 1,
+                "total": len(ordered_candidates),
+                "label": "Checking cached and product-page specifications",
+            }
             self._checkpoint("checking_specifications")
             if (
                 plan.get("refresh_only")
@@ -2243,6 +2274,12 @@ class CandidatePoolBuilder:
                     candidate["component"], candidate["features"]
                 )
             retained_candidates.append(candidate)
+            status["stage_progress"] = {
+                "completed": candidate_index,
+                "total": len(ordered_candidates),
+                "label": "Checking cached and product-page specifications",
+            }
+            self.store.write_status(pool_id, status)
 
         terminal_key_error = any(row.get("code") in {"SEARCH_AUTHENTICATION_FAILED", "SEARCH_QUOTA_EXCEEDED"} for row in errors)
         if plan.get("automatic_enrichment") and terminal_key_error:
@@ -2362,6 +2399,12 @@ class CandidatePoolBuilder:
                 "ready_for_ea": readiness["ready"],
                 "ea_readiness": readiness,
                 "phase": "completed",
+                "stage": "complete",
+                "stage_progress": {
+                    "completed": 1,
+                    "total": 1,
+                    "label": "Candidate collection complete",
+                },
                 "retryable": bool(errors or not readiness["ready"]),
                 "next_step": (
                     "Run NSGA-II to check recorded constraints; review any remaining "
