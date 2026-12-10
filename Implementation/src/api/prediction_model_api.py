@@ -5,8 +5,12 @@ Run: python -m uvicorn Implementation.src.api.prediction_model_api:app
 
 from __future__ import annotations
 
+import logging
 import math
 import os
+import re
+import sys
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -14,7 +18,7 @@ from typing import Literal
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -59,6 +63,24 @@ CatalogComponent = Literal[
     "CPU", "GPU", "Motherboard", "RAM", "SSD", "PSU", "Case", "Cooler"
 ]
 Country = Literal["ca", "us", "jp"]
+
+io_log = logging.getLogger("api.io")
+if not io_log.handlers:
+    _handler = logging.StreamHandler(sys.stdout)
+    _handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    io_log.addHandler(_handler)
+    io_log.setLevel(logging.INFO)
+    io_log.propagate = False
+IO_LOG_LIMIT = int(os.getenv("API_IO_LOG_LIMIT", "2000"))
+_SECRET = re.compile(r'("[^"]*(?:key|token|secret|password|authorization)[^"]*"\s*:\s*)"[^"]*"', re.I)
+
+
+def _io_text(raw: bytes) -> str:
+    text = _SECRET.sub(r'\1"***"', raw.decode("utf-8", "replace"))
+    text = " ".join(text.split())
+    if len(text) > IO_LOG_LIMIT:
+        text = f"{text[:IO_LOG_LIMIT]}...[truncated {len(text) - IO_LOG_LIMIT} chars]"
+    return text or "-"
 
 
 class Capacities(BaseModel):
@@ -499,6 +521,27 @@ def create_app(
             specification_scraper=job_specification_scraper(),
             commercial_search=job_search_client(application.state.scraperapi_refresh) if plan.get("commercial_fallback") else None,
             job_control=control)
+
+    @application.middleware("http")
+    async def log_api_io(request: Request, call_next):
+        # Log input and output of API calls (not health checks) to stdout so
+        # they show in Railway deploy logs. Disable with API_IO_LOG=0.
+        path = request.url.path
+        if not path.startswith("/api/") or path == "/api/health" or not env_flag("API_IO_LOG", True):
+            return await call_next(request)
+        started = time.perf_counter()
+        body = await request.body()
+        response = await call_next(request)
+        out = b"".join([chunk async for chunk in response.body_iterator])
+        query = f"?{request.url.query}" if request.url.query else ""
+        io_log.info(
+            "API %s %s%s status=%s %dms\n  input:  %s\n  output: %s",
+            request.method, path, query, response.status_code,
+            (time.perf_counter() - started) * 1000, _io_text(body), _io_text(out),
+        )
+        headers = {k: v for k, v in response.headers.items() if k.lower() != "content-length"}
+        return Response(out, status_code=response.status_code, headers=headers,
+                        media_type=response.media_type)
 
     @application.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: RequestValidationError):
