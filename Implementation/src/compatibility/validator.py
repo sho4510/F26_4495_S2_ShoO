@@ -990,10 +990,15 @@ def _rule_storage_interface(ctx: RuleContext) -> RuleResult:
     # when a list also contains an unspecified M.2 slot.
     unresolved = {"m2", "ambiguous_sata", "pcie_unspecified", "nvme_unspecified"}
     passed = bool((actual & allowed) - unresolved)
-    if not passed and (actual & unresolved or allowed & unresolved):
+    # Separate SATA ports plus an M.2 NVMe slot do not establish whether
+    # that M.2 slot also accepts SATA drives.
+    m2_sata_ambiguous = "m2_sata" in actual and {"m2_nvme", "sata"} <= allowed
+    if not passed and (actual & unresolved or allowed & unresolved or m2_sata_ambiguous):
         missing = tuple(path for values, path in (
             (actual, "SSD.interface"), (allowed, "Motherboard.storage_interfaces")
         ) if values & unresolved)
+        if m2_sata_ambiguous and "Motherboard.storage_interfaces" not in missing:
+            missing += ("Motherboard.storage_interfaces",)
         return RuleResult(_clause(
             "pcie.storage_interface", UNKNOWN,
             "The storage interface does not clearly specify the form factor and protocol.",

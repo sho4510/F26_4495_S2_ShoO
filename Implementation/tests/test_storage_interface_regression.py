@@ -20,7 +20,7 @@ from Implementation.src.compatibility.validator import validate_build
         ("M.2 NVMe", ["M.2 NVMe / SATA"], "PASS"),
         ("M.2 SATA", ["M.2 SATA / NVMe"], "PASS"),
         ("M.2 NVMe", ["M.2 SATA / NVMe"], "UNKNOWN"),
-        ("M.2 SATA", ["M.2 NVMe", "SATA"], "FAIL"),
+        ("M.2 SATA", ["M.2 NVMe", "SATA"], "UNKNOWN"),
         ("U.2 NVMe", ["M.2 NVMe"], "UNKNOWN"),
         ("NVMe", ["M.2 NVMe"], "UNKNOWN"),
         ("M.2 NVMe", ["NVMe"], "UNKNOWN"),
