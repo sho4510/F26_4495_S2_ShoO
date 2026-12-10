@@ -1,19 +1,10 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const PARTS = ["CPU", "GPU", "RAM", "SSD", "HDD"];
-const PART_NAMES = {CPU: "Processor", GPU: "Graphics card", RAM: "Memory", SSD: "Solid-state drive", HDD: "Hard drive"};
-const CAPACITIES = {ram_gb: "Memory", vram_gb: "GPU memory", storage_gb: "Storage"};
-const CHECKS = {socket: "CPU socket / BIOS", memory: "Memory compatibility", pcie: "PCIe / M.2 support", case_fit: "Case / physical fit", psu: "Power supply / cables", cooling: "Cooling capacity"};
-const METRICS = {cpu_single: "CPU · Cinebench single", cpu_multi: "CPU · Cinebench multi", cpu_render: "CPU · Blender scene", gpu_compute: "GPU · Geekbench compute", gpu_render: "GPU · Blender scene", ram_read: "RAM · read", ram_write: "RAM · write", ram_latency: "RAM · latency", ssd_diskmark: "SSD · Disk Mark", hdd_diskmark: "HDD · Disk Mark"};
-const PROFILE_TEXT = {balanced_compute: "CPU and GPU compute, equally weighted. Memory and storage capacity are prerequisites.", cpu_compute: "CPU single-thread and multi-thread performance. This is not a universal application score.", cpu_render: "CPU Cycles rendering for the selected Blender scene and software conditions.", gpu_render: "GPU Cycles rendering for the selected scene. Current model errors are high.", full_components_experimental: "An experimental index including RAM and SSD performance. These predictions have important limitations."};
 const PROFILE_LABELS = {balanced_compute: "CPU + GPU compute", cpu_compute: "CPU processing", cpu_render: "CPU rendering", gpu_render: "GPU rendering", full_components_experimental: "All components (experimental)"};
 const COUNTRY_LABELS = {ca: "Canada", us: "United States", jp: "Japan"};
 const COUNTRY_CURRENCY = {ca: "CAD", us: "USD", jp: "JPY"};
 const COMPATIBILITY_POLICY_LABELS = {exploratory: "Explore more builds", strict: "Require complete specifications"};
-const state = {metadata: null, active: "GPU", features: {}, conditions: {}, available: {}, required: {ram_gb: 16, vram_gb: 0, storage_gb: 500}, compatibility: Object.fromEntries(Object.keys(CHECKS).map(k => [k, null])), selections: {}, example_only: false, profile: "balanced_compute"};
-let pendingPrediction = false;
-let buildRevision = 0;
 let candidatePoolPlan = null;
 let candidatePoolRequest = null;
 let poolPollTimer = null;
@@ -1014,258 +1005,6 @@ async function startCandidatePool() {
     if (pendingStart) showPendingStartRecovery();
   } finally {if (operation && startingRequest === operation) startingRequest = null;}
 }
-function markChanged(resetChecks = true) {
-  buildRevision += 1;
-  if (resetChecks) {state.example_only = false; $("example-label").hidden = true;}
-  if (resetChecks) state.compatibility = Object.fromEntries(Object.keys(CHECKS).map(k => [k, null]));
-  $("total-score").textContent = "—";
-  $("total-status").textContent = "Build updated. Evaluate again to refresh the results.";
-  $("metric-rows").replaceChildren();
-  $("component-results").replaceChildren();
-  $("prediction-notes").hidden = true;
-  $("prediction-section").hidden = true;
-  renderScoreCards();
-}
-function renderParts() {
-  $("build-parts").replaceChildren();
-  for (const part of PARTS) {
-    const selected = state.selections[part];
-    const hasFeatures = Object.values(state.features[part] || {}).some(v => v !== null && v !== "");
-    const button = element("button", `build-part${state.active === part ? " active" : ""}`);
-    button.type = "button";
-    button.setAttribute("aria-label", `Edit ${part} specifications`);
-    button.append(element("span", "part-icon", part));
-    const copy = element("span", "part-copy");
-    copy.append(element("strong", "", PART_NAMES[part]), element("span", "", selected?.title || (hasFeatures ? "Manual specifications" : "Add a component")));
-    button.append(copy, element("span", "part-tail", hasFeatures ? "✓" : "+"));
-    button.addEventListener("click", () => {
-      state.active = part;
-      $("advanced-details").open = true;
-      renderEditor();
-      renderParts();
-    });
-    $("build-parts").append(button);
-  }
-  const totals = {};
-  for (const selection of Object.values(state.selections)) {
-    if (typeof selection.price === "number") totals[selection.currency] = (totals[selection.currency] || 0) + selection.price;
-  }
-  $("build-price").textContent = Object.entries(totals).map(([currency, amount]) => money(amount, currency)).join(" + ") || "—";
-  const known = Object.values(state.selections).filter(s => typeof s.price === "number").length;
-  $("price-note").textContent = known ? `${known} listing price${known === 1 ? "" : "s"} known. Different currencies are kept separate.` : "Choose listings to see their advertised prices.";
-}
-function renderEditor() {
-  if (!state.metadata) return;
-  $("component-tabs").replaceChildren();
-  for (const part of PARTS) {
-    const button = element("button", `tab${part === state.active ? " active" : ""}`, part);
-    button.type = "button"; button.setAttribute("role", "tab"); button.setAttribute("aria-selected", String(part === state.active));
-    button.addEventListener("click", () => {state.active = part; renderEditor(); renderParts();});
-    $("component-tabs").append(button);
-  }
-  const part = state.active;
-  $("editor-title").textContent = `${part} specifications`;
-  $("editor-source").textContent = state.selections[part]?.title ? `Review these inputs for ${state.selections[part].title}.` : "Choose a reference model or enter physical specifications. Unknown fields may stay blank.";
-  $("feature-fields").replaceChildren();
-  for (const field of state.metadata.fields[part]) {
-    const container = element("div", "feature-field");
-    const label = element("label", "", field.label); label.htmlFor = `feature-${part}-${field.name}`;
-    if (!["text", "count", "generation"].includes(field.unit)) label.append(element("span", "", field.unit));
-    let input;
-    if (field.type === "select") {
-      input = element("select"); input.append(new Option("Not specified", ""));
-      field.options.forEach(value => input.append(new Option(value, value)));
-    } else {
-      input = element("input"); input.type = field.type === "number" ? "number" : "text";
-      if (field.type === "number") {input.min = "0"; input.step = "any";} else input.maxLength = 160;
-      input.placeholder = "Not specified";
-    }
-    input.id = `feature-${part}-${field.name}`;
-    input.value = state.features[part]?.[field.name] ?? "";
-    input.addEventListener("change", () => {
-      state.features[part] ||= {};
-      if (input.value === "") delete state.features[part][field.name];
-      else state.features[part][field.name] = field.type === "number" ? Number(input.value) : input.value;
-      state.selections[part] = {title: "Manual specifications"};
-      syncCapacity(part); markChanged(); renderRequirements(); renderParts();
-    });
-    container.append(label, input); $("feature-fields").append(container);
-  }
-  renderConditions();
-}
-function renderConditions() {
-  $("condition-fields").replaceChildren();
-  for (const metric of ["gpu_compute", "cpu_render", "gpu_render"]) {
-    const label = element("label", "condition-field", METRICS[metric]);
-    const select = element("select"); select.id = `condition-${metric}`;
-    select.append(new Option("Select benchmark conditions", ""));
-    const options = state.metadata.conditions[metric];
-    options.forEach((option, index) => {
-      const node = new Option(option.label, String(index));
-      if (state.conditions[metric]?.context === option.context && state.conditions[metric]?.os === option.os) node.selected = true;
-      select.append(node);
-    });
-    select.addEventListener("change", () => {
-      if (select.value === "") delete state.conditions[metric];
-      else {const {label: ignored, ...condition} = options[Number(select.value)]; state.conditions[metric] = condition;}
-      markChanged(false);
-    });
-    label.append(select); $("condition-fields").append(label);
-  }
-}
-function syncCapacity(part) {
-  const f = state.features[part] || {};
-  if (part === "RAM") state.available.ram_gb = f.capacity_gb ?? null;
-  if (part === "GPU") state.available.vram_gb = f.vram_gb ?? null;
-  if (part === "SSD" || part === "HDD") {
-    const drives = [state.features.SSD?.capacity_reported, state.features.HDD?.capacity_reported].filter(v => typeof v === "number");
-    state.available.storage_gb = drives.length ? drives.reduce((a, b) => a + b, 0) : null;
-  }
-}
-function renderRequirements() {
-  $("capacity-fields").replaceChildren();
-  for (const [key, name] of Object.entries(CAPACITIES)) {
-    const row = element("div", "capacity-row"); row.append(element("span", "", name));
-    for (const section of ["available", "required"]) {
-      const input = element("input"); input.type = "number"; input.min = "0"; input.step = "any";
-      input.id = `${section}-${key}`; input.value = state[section][key] ?? "";
-      input.setAttribute("aria-label", `${name} ${section} capacity in GB`);
-      input.addEventListener("change", () => {state[section][key] = input.value === "" ? null : Number(input.value); markChanged(false);});
-      row.append(input);
-    }
-    $("capacity-fields").append(row);
-  }
-  $("compatibility-fields").replaceChildren();
-  for (const [key, name] of Object.entries(CHECKS)) {
-    const label = element("label", "", name); const select = element("select");
-    select.id = `check-${key}`;
-    select.append(new Option("Not checked", ""), new Option("Verified · pass", "true"), new Option("Does not fit · fail", "false"));
-    select.value = state.compatibility[key] === null || state.compatibility[key] === undefined ? "" : String(state.compatibility[key]);
-    select.addEventListener("change", () => {state.compatibility[key] = select.value === "" ? null : select.value === "true"; markChanged(false);});
-    label.append(select); $("compatibility-fields").append(label);
-  }
-}
-function applyPart(part, features, selection) {
-  state.features[part] = {...features}; state.selections[part] = selection; state.active = part;
-  $("advanced-details").open = true;
-  syncCapacity(part); markChanged(); renderEditor(); renderParts(); renderRequirements();
-  notify(Object.keys(features).length ? `${part} added. Review the reference specifications and verify compatibility before evaluating.` : `${part} listing added. Enter its specifications or select a matching local reference model.`);
-}
-function renderListings(data, local = false) {
-  $("search-results").replaceChildren();
-  if (!data.results.length) {
-    const box = element("div", "search-empty"); box.append(element("h3", "", "No matching results"), element("p", "", "Try a model number, another market, or enter specifications manually.")); $("search-results").append(box); return;
-  }
-  for (const item of data.results) {
-    const card = element("article", "product-card");
-    if (!local && safeLink(item.thumbnail)) {
-      const imageBox = element("div", "product-image"); const img = element("img"); img.src = safeLink(item.thumbnail); img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
-      img.addEventListener("error", () => imageBox.remove()); imageBox.append(img); card.append(imageBox);
-    }
-    card.append(element("p", "merchant", local ? "LOCAL REFERENCE · REVIEW SPECS" : item.merchant), element("h3", "", local ? item.label : item.title));
-    if (!local) card.append(element("div", "product-price", ["market_inferred_unverified", "market_inferred"].includes(item.currency_source) ? `${item.price_text} · currency unverified` : item.price !== null ? money(item.price, item.currency) : item.price_text));
-    const match = local ? {candidate: item, status: "REVIEW_REFERENCE"} : item.specification_match;
-    const message = match?.candidate ? `Reference: ${match.candidate.name}` : match?.status === "SYSTEM_OR_BUNDLE" ? "System or bundle · review the listing" : "Specifications needed";
-    card.append(element("div", "match-status", message));
-    if (!local && safeLink(item.url)) {
-      const link = element("a", "product-link", item.source_url_type === "search_reference" ? "View search ↗" : "View listing ↗"); link.href = safeLink(item.url); link.target = "_blank"; link.rel = "noopener noreferrer"; card.append(link);
-    }
-    const button = element("button", "button secondary", local ? "Use reference specs +" : match?.candidate ? "Add & review specs +" : "Add & enter specs +"); button.type = "button";
-    if (match?.status === "SYSTEM_OR_BUNDLE") {button.disabled = true; button.textContent = "System / bundle listing";}
-    button.addEventListener("click", () => applyPart(data.component, match?.candidate?.features || {}, local ? {title: item.label} : {title: item.title, price: item.price, currency: item.currency, url: item.url, merchant: item.merchant}));
-    card.append(button); $("search-results").append(card);
-  }
-}
-async function search(local = false) {
-  const query = $("search-query").value.trim();
-  if (query.length < 2) {notify("Enter at least two characters to search.", true); return;}
-  const component = $("search-component").value;
-  $("search-button").disabled = true; $("local-search").disabled = true;
-  $("search-summary").textContent = local ? "Finding local reference specifications…" : "Searching the configured candidate inventory…";
-  notify("");
-  try {
-    const data = await api(local ? "catalog" : "search", {component, q: query, country: $("search-country").value, limit: local ? 12 : 8});
-    renderListings(data, local);
-    $("search-summary").textContent = local ? `${data.results.length} reference candidates. These specifications still require review.` : `${data.results.length} listings · ${data.source}${data.cached ? " · cached" : ""} · ${new Date(data.fetched_at).toLocaleString()}`;
-  } catch (error) {notify(error.message, true); $("search-summary").textContent = "Search unavailable. Local references and manual specifications remain available.";}
-  finally {$("search-button").disabled = false; $("local-search").disabled = false;}
-}
-function renderScoreCards(result = null) {
-  $("component-results").replaceChildren();
-  const gpu = state.profile === "gpu_render" ? "GPU_render" : "GPU_compute";
-  const cpu = state.profile === "cpu_render" ? "CPU_render" : "CPU";
-  for (const [name, key, description] of [["CPU", cpu, cpu === "CPU_render" ? "Blender scene" : "Cinebench single + multi"], ["GPU", gpu, gpu === "GPU_render" ? "Blender scene" : "Geekbench compute"], ["RAM", "RAM", "Read, write & inverse latency"], ["SSD", "SSD", "Disk Mark · experimental"]]) {
-    const value = result?.component_scores?.[key];
-    const card = element("div", "component-result"); card.append(element("span", "result-part", name), element("strong", "", formatNumber(value)), element("small", "", description));
-    const bar = element("div", "result-bar"); const fill = element("span"); fill.style.width = `${typeof value === "number" ? Math.min(100, value / 3) : 0}%`; bar.append(fill); card.append(bar); $("component-results").append(card);
-  }
-}
-function renderResult(result) {
-  $("prediction-section").hidden = false;
-  $("total-score").textContent = formatNumber(result.total_performance_score);
-  const messages = {EXPERIMENTAL_SCORE: "Reference 100 · recommendation index, not measured whole-PC speed.", UNVERIFIED_CONSTRAINTS: "Score pending: verify compatibility and capacity below.", INFEASIBLE: "This build does not meet the specified requirements.", INSUFFICIENT_PERFORMANCE_DATA: "Score pending: provide the missing component specifications or benchmark conditions.", INCONSISTENT_REFERENCE_SET: "The predictions use different reference sets."};
-  const totalInterval = result.total_performance_interval_90;
-  const intervalText = totalInterval && Number.isFinite(totalInterval.lower) && Number.isFinite(totalInterval.upper)
-    ? ` Experimental 90% plausible interval: ${formatNumber(totalInterval.lower)}–${formatNumber(totalInterval.upper)}.`
-    : "";
-  $("total-status").textContent = (messages[result.status] || result.status) + intervalText;
-  $("result-release").textContent = `${result.model_release} · FIXED REFERENCE 100`;
-  $("score-weights").replaceChildren();
-  for (const [metric, weight] of Object.entries(result.weights)) $("score-weights").append(element("span", "weight-pill", `${METRICS[metric] || metric} ${Math.round(weight * 100)}%`));
-  renderScoreCards(result);
-  $("metric-rows").replaceChildren();
-  for (const [metric, prediction] of Object.entries(result.component_predictions)) {
-    const row = element("tr");
-    const status = prediction.status === "EXPERIMENTAL_PREDICTION" ? "Model estimate" : prediction.reason || prediction.status.replaceAll("_", " ").toLowerCase();
-    const uncertainty = prediction.uncertainty;
-    const predictedValue = uncertainty && Number.isFinite(uncertainty.lower) && Number.isFinite(uncertainty.upper)
-      ? `${formatNumber(prediction.value, 2)} (90%: ${formatNumber(uncertainty.lower, 2)}–${formatNumber(uncertainty.upper, 2)})`
-      : formatNumber(prediction.value, 2);
-    const uncertaintyStatus = uncertainty
-      ? `${status} · ${uncertainty.scope || "global"} calibration${Number.isFinite(uncertainty.audit_coverage) ? ` · audit coverage ${Math.round(uncertainty.audit_coverage * 100)}%` : ""}`
-      : status;
-    [METRICS[metric] || metric, predictedValue, prediction.unit === "source_native_unverified" ? "Source unit unverified" : prediction.unit || "—", formatNumber(result.metric_scores[metric]), uncertaintyStatus].forEach(value => row.append(element("td", "", value)));
-    $("metric-rows").append(row);
-  }
-  if (!Object.keys(result.component_predictions).length) {const row = element("tr"); const cell = element("td", "", "No physical specifications have been supplied."); cell.colSpan = 5; row.append(cell); $("metric-rows").append(row);}
-  const notes = [];
-  if (result.example_only) notes.push("Illustrative build: these are hypothetical specifications and assumed compatibility, not a measured PC.");
-  if (result.unverified_constraints.length) notes.push(`Not yet verified: ${result.unverified_constraints.map(k => CHECKS[k] || k.replace("capacity:", "")).join(", ")}.`);
-  if (result.failed_constraints.length) notes.push(`Requirements not met: ${result.failed_constraints.map(k => CHECKS[k] || k.replace("capacity:", "")).join(", ")}.`);
-  if (result.missing_weighted_metrics.length) notes.push(`Missing performance inputs: ${result.missing_weighted_metrics.map(k => METRICS[k]).join(", ")}.`);
-  if (Number.isFinite(result.equal_weight_sensitivity_score)) notes.push(`Equal-weight sensitivity score: ${formatNumber(result.equal_weight_sensitivity_score)}. The primary score keeps the selected workload weights.`);
-  if (Object.keys(result.component_predictions).some(k => k.startsWith("ram_"))) notes.push("RAM target units and host-platform effects remain unverified. SSD and Blender predictions also have high errors; review the evidence table.");
-  if (totalInterval) notes.push("The 90% range is an experimental retrospective conformal interval. It is not a guarantee for a new architecture or a changed data distribution.");
-  for (const warning of result.warnings) {
-    if (warning.includes("outside_training_range")) notes.push("Some specifications are outside the training range. Extrapolation accuracy is not established.");
-    if (warning.includes("unseen_category")) notes.push("Some hardware categories were not present in training. Their accuracy is not established.");
-  }
-  $("prediction-notes").replaceChildren(); const list = element("ul"); [...new Set(notes)].forEach(note => list.append(element("li", "", note))); $("prediction-notes").append(list); $("prediction-notes").hidden = notes.length === 0;
-  $("prediction-section").scrollIntoView({behavior: "smooth", block: "start"});
-}
-function payload() {
-  return {profile: state.profile, features: state.features, conditions: state.conditions, available: state.available, required: state.required, compatibility: state.compatibility, selections: state.selections, example_only: state.example_only};
-}
-async function evaluate() {
-  if (pendingPrediction) return;
-  pendingPrediction = true; $("evaluate").disabled = true; $("evaluate").textContent = "Evaluating models…"; notify("");
-  const revision = buildRevision;
-  try {
-    const result = await api("predict", {}, payload());
-    if (revision === buildRevision) renderResult(result);
-    else notify("The build changed while models were evaluating. Evaluate again for the updated specifications.");
-  } catch (error) {notify(error.message, true);}
-  finally {pendingPrediction = false; $("evaluate").disabled = !state.metadata; $("evaluate").textContent = "Predict performance";}
-}
-function renderEvidence() {
-  $("evidence-rows").replaceChildren();
-  for (const evidence of state.metadata.quality_evidence) {
-    const row = element("tr");
-    [evidence.component, evidence.target, `${formatNumber(evidence.validation_MAPE)}%`, `${formatNumber(evidence.MAPE)}%`, `${evidence.models_min}–${evidence.models_max}`].forEach((value, index) => row.append(element("td", index === 3 && evidence.MAPE > 40 ? "error-high" : "", value)));
-    $("evidence-rows").append(row);
-  }
-}
-$("search-form").addEventListener("submit", event => {event.preventDefault(); search();});
 $("pool-form").addEventListener("submit", event => {event.preventDefault(); planCandidatePool();});
 $("pool-start").addEventListener("click", startCandidatePool);
 $("pool-recollect").addEventListener("click", () => startRecollection(currentCandidatePoolId));
@@ -1289,23 +1028,6 @@ for (const id of ["pool-budget", "pool-country", "pool-location", "pool-profile"
     setPipelineStage("plan");
   });
 }
-$("local-search").addEventListener("click", () => search(true));
-$("evaluate").addEventListener("click", evaluate);
-$("manual-part").addEventListener("click", () => {state.selections[state.active] = {title: "Manual specifications"}; markChanged(); renderParts(); renderRequirements(); $("feature-fields").querySelector("input,select")?.focus();});
-$("profile").addEventListener("change", () => {state.profile = $("profile").value; $("profile-description").textContent = PROFILE_TEXT[state.profile]; markChanged(false);});
-$("load-example").addEventListener("click", async () => {
-  $("load-example").disabled = true;
-  try {
-    const example = await api("example");
-    buildRevision += 1;
-    for (const key of ["features", "conditions", "available", "required", "compatibility", "example_only"]) state[key] = example[key];
-    state.selections = Object.fromEntries(PARTS.map(part => [part, {title: `Example ${part} · hypothetical specs`}]));
-    $("example-label").hidden = false; renderEditor(); renderParts(); renderRequirements(); notify("Example specifications loaded. These do not describe a measured or verified PC.");
-    await evaluate();
-  } catch (error) {notify(error.message, true);} finally {$("load-example").disabled = false;}
-});
-$("clear-build").addEventListener("click", () => {state.features = {}; state.conditions = {gpu_compute: {context: "OpenCL"}}; state.available = {}; state.selections = {}; markChanged(); renderEditor(); renderParts(); renderRequirements();});
-$("export-build").addEventListener("click", event => {event.preventDefault(); const url = URL.createObjectURL(new Blob([JSON.stringify(payload(), null, 2)], {type: "application/json"})); const link = element("a"); link.href = url; link.download = "partscope-build.json"; link.click(); URL.revokeObjectURL(url);});
 async function initialize(attempt = 0) {
   if (!pendingCancellation) {
     try {
@@ -1314,20 +1036,15 @@ async function initialize(attempt = 0) {
     } catch {}
   }
   const initialRevision = recommendationRevision;
-  renderParts(); renderRequirements(); renderScoreCards();
   try {
     const [health, metadata] = await Promise.all([api("health"), api("model")]);
     commercialFallbackAvailable = Boolean(health.commercial_search_configured);
     refreshDiscovery = health.refresh_discovery || null;
-    state.metadata = metadata; state.conditions = {gpu_compute: {context: "OpenCL"}};
-    $("profile").replaceChildren(...metadata.profiles.map(profile => new Option(profile.label, profile.id)));
     $("pool-profile").replaceChildren(...metadata.profiles.map(profile => new Option(PROFILE_LABELS[profile.id] || profile.label, profile.id)));
     $("pool-profile").value = "balanced_compute";
-    $("profile").disabled = false; $("profile-description").textContent = PROFILE_TEXT[state.profile]; $("evaluate").disabled = false;
     $("status-dot").className = "status-dot online";
     $("service-status").textContent = "Ready";
     $("service-status").title = `${metadata.model_count} models ready${health.search_configured ? ` · ${health.search_provider || "live search"} enabled` : " · local specs available"}`;
-    renderEditor(); renderEvidence();
     const parameters = new URLSearchParams(window.location.search);
     const savedPool = parameters.get("pool"), savedJob = parameters.get("job");
     const savedStage = parameters.get("stage") === "optimization" ? "optimization" : "collection";
