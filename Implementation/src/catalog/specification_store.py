@@ -33,6 +33,12 @@ SOURCE_PRIORITY = {
     # Retained so previously persisted evidence remains readable.
     "serpapi_immersive_product": 50,
     "retailer": 30,
+    # ScraperAPI returns retailer/product-page evidence.  Keep it below a
+    # manufacturer or manually verified value, but above an unclassified
+    # source so a successful enrichment can actually fill missing fields.
+    "scraperapi_amazon_product": 40,
+    "scraperapi_google_product": 40,
+    "scraperapi_product": 40,
 }
 
 
@@ -274,6 +280,47 @@ class SpecificationStore:
                         return record
         return None
 
+    def _lookup_merge_target(
+        self, component: str, identifiers: dict[str, str]
+    ) -> dict | None:
+        """Find the row that a new observation must merge into.
+
+        ``lookup`` deliberately rejects conflicting identifiers because it is
+        used to prove that a candidate matches a catalog item.  Persistence has
+        a different job: SQLite also has a unique ``(component, brand, mpn)``
+        key, so two observations of the same SKU (for example one with a
+        provider id and one with a GTIN) must be merged rather than causing the
+        entire collection job to fail.  We only merge on explicit identifiers;
+        a free-form title is never enough.
+        """
+        clauses: list[tuple[str, tuple[object, ...]]] = []
+        if identifiers.get("gtin"):
+            clauses.append(("gtin = ?", (identifiers["gtin"],)))
+        if identifiers.get("provider_product_id"):
+            clauses.append(
+                ("provider_product_id = ?", (identifiers["provider_product_id"],))
+            )
+        brand_key = _key(identifiers.get("brand"))
+        mpn_key = _key(identifiers.get("mpn"))
+        if brand_key and mpn_key:
+            clauses.append(
+                ("brand_key = ? AND mpn_key = ?", (brand_key, mpn_key))
+            )
+        model_key = _key(identifiers.get("model"))
+        if brand_key and model_key:
+            clauses.append(
+                ("brand_key = ? AND model_key = ?", (brand_key, model_key))
+            )
+        with self._connect() as connection:
+            for clause, parameters in clauses:
+                row = connection.execute(
+                    f"SELECT * FROM component_specifications WHERE component = ? AND {clause} LIMIT 1",
+                    (component, *parameters),
+                ).fetchone()
+                if row is not None:
+                    return self._public(row)
+        return None
+
     @staticmethod
     def _priority(source_type: object) -> int:
         return SOURCE_PRIORITY.get(str(source_type or ""), 0)
@@ -297,13 +344,20 @@ class SpecificationStore:
             raise ValueError(
                 "A provider product ID, GTIN, or brand with MPN/model is required"
             )
+        incoming_identifiers = dict(identifiers)
         evidence = dict(evidence or {})
         features, evidence, incoming_issues = sanitize_specifications(
             component, features, evidence, identifiers
         )
         now = datetime.now(UTC).isoformat()
         retrieved_at = retrieved_at or now
+        # Use the strict resolver first.  If a record is already present under
+        # the unique brand+MPN key but carries a different provider id/GTIN,
+        # fall back to the persistence resolver so refresh jobs remain
+        # idempotent and do not die on SQLite UNIQUE constraints.
         existing = self.lookup(component, identifiers)
+        if existing is None:
+            existing = self._lookup_merge_target(component, identifiers)
 
         merged_features = dict(existing["features"] if existing else {})
         merged_evidence = dict(existing["evidence"] if existing else {})
@@ -323,7 +377,13 @@ class SpecificationStore:
                 merged_evidence[name] = field_evidence
 
         previous_identifiers = existing["identifiers"] if existing else {}
-        identifiers = {**previous_identifiers, **identifiers}
+        # Do not replace an established explicit identifier with a conflicting
+        # observation.  Fill only missing fields; the row's primary identity is
+        # preserved while evidence from both observations is retained.
+        identifiers = dict(previous_identifiers)
+        for name, value in incoming_identifiers.items():
+            if value and name not in identifiers:
+                identifiers[name] = value
         identity = (
             identifiers.get("gtin")
             or identifiers.get("provider_product_id")
