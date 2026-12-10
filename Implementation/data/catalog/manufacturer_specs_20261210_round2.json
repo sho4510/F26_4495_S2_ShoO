@@ -1,0 +1,648 @@
+{
+  "created_at": "2026-12-10",
+  "notes": [
+    "Incomplete by design; omitted properties are not verified. Model alias identity evidence is distinct from manufacturer field evidence.",
+    "Existing erroneous records require independent removal; absence from this manifest does not delete a stored value."
+  ],
+  "records": [
+    {
+      "component": "GPU",
+      "identifiers": {
+        "brand": "ASUS",
+        "mpn": "PRIME-RX9070XT-O16G"
+      },
+      "features": {
+        "interface": "PCIe",
+        "pcie_generation": 5,
+        "vram_gb": 16,
+        "length_mm": 312,
+        "slots": 2.5,
+        "recommended_psu_w": 750,
+        "required_power_connectors": {
+          "PCIe 8-pin": 3
+        }
+      },
+      "evidence": {
+        "interface": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "vram_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Video Memory",
+          "source_value": "16GB"
+        },
+        "length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Dimensions",
+          "source_value": "312 x 130 x 50 mm"
+        },
+        "slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Slot",
+          "source_value": "2.5 Slot"
+        },
+        "recommended_psu_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Recommended PSU",
+          "source_value": "750W"
+        },
+        "required_power_connectors": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+          "source_label": "Power Connectors",
+          "source_value": "3 x 8-pin"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/prime/prime-rx9070xt-o16g/techspec/",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "GPU",
+      "identifiers": {
+        "brand": "ASUS",
+        "mpn": "DUAL-RTX5060TI-O8G"
+      },
+      "features": {
+        "interface": "PCIe",
+        "pcie_generation": 5,
+        "vram_gb": 8,
+        "length_mm": 229,
+        "slots": 2.5,
+        "recommended_psu_w": 550,
+        "required_power_connectors": {
+          "PCIe 8-pin": 1
+        }
+      },
+      "evidence": {
+        "interface": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "vram_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Video Memory",
+          "source_value": "8GB"
+        },
+        "length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Dimensions",
+          "source_value": "229 x 120 x 50 mm"
+        },
+        "slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Slot",
+          "source_value": "2.5 Slot"
+        },
+        "recommended_psu_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Recommended PSU",
+          "source_value": "550W"
+        },
+        "required_power_connectors": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+          "source_label": "Power Connectors",
+          "source_value": "1 x 8-pin"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/us/motherboards-components/graphics-cards/dual/dual-rtx5060ti-o8g/techspec/",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "GPU",
+      "identifiers": {
+        "brand": "ASUS",
+        "mpn": "TUF-RTX5070-O12G-GAMING"
+      },
+      "features": {
+        "interface": "PCIe",
+        "pcie_generation": 5,
+        "vram_gb": 12,
+        "length_mm": 329,
+        "slots": 3.125,
+        "recommended_psu_w": 750,
+        "power_connector_note": "One 16-pin GPU connector; a 1-to-2 adapter is included."
+      },
+      "evidence": {
+        "interface": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "vram_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Video Memory",
+          "source_value": "12GB"
+        },
+        "length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Dimensions",
+          "source_value": "329 x 140 x 62.5 mm"
+        },
+        "slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Slot",
+          "source_value": "3.125 Slot"
+        },
+        "recommended_psu_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Recommended PSU",
+          "source_value": "750W"
+        },
+        "power_connector_note": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+          "source_label": "Power Connectors and Accessories",
+          "source_value": "1 x 16-pin; 1 x Adapter Cable (1 to 2)"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/ea/motherboards-components/graphics-cards/tuf-gaming/tuf-rtx5070-o12g-gaming/techspec/",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "brand": "MSI",
+        "mpn": "PROH610MGD4"
+      },
+      "features": {
+        "socket": "LGA1700",
+        "memory_types": [
+          "DDR4"
+        ],
+        "memory_slots": 2,
+        "max_memory_gb": 64,
+        "form_factor": "Micro-ATX",
+        "pcie_x16_slots": 1,
+        "pcie_generation": 4,
+        "required_power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 1
+        }
+      },
+      "evidence": {
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "CPU socket",
+          "source_value": "LGA1700"
+        },
+        "memory_types": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "2x DDR4 memory slots, support up to 64GB"
+        },
+        "memory_slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "2x DDR4 memory slots, support up to 64GB"
+        },
+        "max_memory_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "2x DDR4 memory slots, support up to 64GB"
+        },
+        "form_factor": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Form Factor",
+          "source_value": "mATX Form Factor"
+        },
+        "pcie_x16_slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Expansion Slot",
+          "source_value": "1x PCIe x16 slot (From CPU), supports up to PCIe 4.0 x16"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Expansion Slot",
+          "source_value": "1x PCIe x16 slot (From CPU), supports up to PCIe 4.0 x16"
+        },
+        "required_power_connectors": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+          "source_label": "Internal Connectors",
+          "source_value": "1x 24-pin ATX main power connector; 1x 8-pin ATX 12V power connector"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/Specification",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "Retailer identifies PROH610MGD4 as MSI PRO H610M-G DDR4; manufacturer specifications are linked separately.",
+        "source_urls": [
+          "https://www.bhphotovideo.com/c/product/1687333-REG/msi_pro_h610m_g_ddr4_motherboard.html/overview",
+          "https://www.barcodesinc.com/msi/part-proh610mgd4.htm"
+        ]
+      }
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "brand": "MSI",
+        "mpn": "PROB760PWIFID4"
+      },
+      "features": {
+        "socket": "LGA1700",
+        "memory_types": [
+          "DDR4"
+        ],
+        "memory_slots": 4,
+        "max_memory_gb": 128,
+        "form_factor": "ATX",
+        "pcie_generation": 4,
+        "power_connector_layout": "24-pin ATX; 8-pin CPU; 4-pin CPU"
+      },
+      "evidence": {
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+          "source_label": "CPU socket",
+          "source_value": "LGA1700"
+        },
+        "memory_types": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "4x DDR4 memory slots, support up to 128GB"
+        },
+        "memory_slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "4x DDR4 memory slots, support up to 128GB"
+        },
+        "max_memory_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "4x DDR4 memory slots, support up to 128GB"
+        },
+        "form_factor": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+          "source_label": "Form Factor",
+          "source_value": "ATX Form Factor"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+          "source_label": "Expansion Slot",
+          "source_value": "PCI_E1 Gen PCIe 4.0 supports up to x16 (From CPU)"
+        },
+        "power_connector_layout": {
+          "source_type": "manufacturer",
+          "source_url": "https://download.msi.com/archive/mnu_exe/mb/PROB760-PWIFIDDR4.pdf",
+          "source_label": "ATX_PWR1 and CPU_PWR1/2",
+          "source_value": "24-pin ATX, 8-pin CPU and 4-pin CPU connectors; whether the additional 4-pin is mandatory is not established."
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.msi.com/Motherboard/PRO-B760-P-WIFI-DDR4/Specification",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "MSI Official Store on Best Buy identifies model PROB760PWIFID4 as MSI PRO B760-P WIFI DDR4; Micro Center corroborates retailer identifier.",
+        "source_urls": [
+          "https://www.bestbuy.ca/en-ca/product/msi-pro-b760-p-wifi-ddr4-proseries-motherboard-supports-12th-13th-gen-intel-cpu-lga-1700-ddr4-pcie-4-0-m-2-2-5gbps-lan-usb-3-2-gen2-wi-fi-6e-atx/16657503",
+          "https://www.microcenter.com/support/662290/msi-b760-p-pro-wifi-ddr4-intel-lga-1700-atx-motherboard"
+        ]
+      }
+    },
+    {
+      "component": "Case",
+      "identifiers": {
+        "brand": "NZXT",
+        "mpn": "CC-H61FB-R1"
+      },
+      "features": {
+        "motherboard_form_factors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "psu_form_factors": [
+          "ATX"
+        ],
+        "max_gpu_length_mm": 365,
+        "max_cooler_height_mm": 163,
+        "max_psu_length_mm": 200
+      },
+      "evidence": {
+        "motherboard_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "Motherboard Support",
+          "source_value": "ATX, Micro-ATX, Mini-ITX"
+        },
+        "psu_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "Power Supply Type",
+          "source_value": "ATX"
+        },
+        "max_gpu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "GPU Clearance",
+          "source_value": "Up to 365mm"
+        },
+        "max_cooler_height_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "CPU Cooler Clearance",
+          "source_value": "Up to 163mm"
+        },
+        "max_psu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "PSU Clearance",
+          "source_value": "Up to 200mm"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "NZXT official 2023 H6 Flow support article distinguishes the four exact RGB and non-RGB SKUs.",
+        "source_urls": [
+          "https://support.nzxt.com/hc/en-us/articles/40183529624347-H6-Flow-2023-Specs?sku=CC-H61FW-01"
+        ]
+      }
+    },
+    {
+      "component": "Case",
+      "identifiers": {
+        "brand": "NZXT",
+        "mpn": "CC-H61FW-R1"
+      },
+      "features": {
+        "motherboard_form_factors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "psu_form_factors": [
+          "ATX"
+        ],
+        "max_gpu_length_mm": 365,
+        "max_cooler_height_mm": 163,
+        "max_psu_length_mm": 200
+      },
+      "evidence": {
+        "motherboard_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "Motherboard Support",
+          "source_value": "ATX, Micro-ATX, Mini-ITX"
+        },
+        "psu_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "Power Supply Type",
+          "source_value": "ATX"
+        },
+        "max_gpu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "GPU Clearance",
+          "source_value": "Up to 365mm"
+        },
+        "max_cooler_height_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "CPU Cooler Clearance",
+          "source_value": "Up to 163mm"
+        },
+        "max_psu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+          "source_label": "PSU Clearance",
+          "source_value": "Up to 200mm"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://nzxt.com/en-intl/products/h6-flow-rgb?variant=1",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "NZXT official 2023 H6 Flow support article distinguishes the four exact RGB and non-RGB SKUs.",
+        "source_urls": [
+          "https://support.nzxt.com/hc/en-us/articles/40183529624347-H6-Flow-2023-Specs?sku=CC-H61FW-01"
+        ]
+      }
+    },
+    {
+      "component": "Case",
+      "identifiers": {
+        "brand": "NZXT",
+        "mpn": "CC-H61FB-01"
+      },
+      "features": {
+        "motherboard_form_factors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "psu_form_factors": [
+          "ATX"
+        ],
+        "max_gpu_length_mm": 365,
+        "max_cooler_height_mm": 163,
+        "max_psu_length_mm": 200
+      },
+      "evidence": {
+        "motherboard_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "Motherboard Support",
+          "source_value": "ATX, Micro-ATX, Mini-ITX"
+        },
+        "psu_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "Power Supply Type",
+          "source_value": "ATX"
+        },
+        "max_gpu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "GPU Clearance",
+          "source_value": "Up to 365mm"
+        },
+        "max_cooler_height_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "CPU Cooler Clearance",
+          "source_value": "Up to 163mm"
+        },
+        "max_psu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "PSU Clearance",
+          "source_value": "Up to 200mm"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "NZXT official 2023 H6 Flow support article distinguishes the four exact RGB and non-RGB SKUs.",
+        "source_urls": [
+          "https://support.nzxt.com/hc/en-us/articles/40183529624347-H6-Flow-2023-Specs?sku=CC-H61FW-01"
+        ]
+      }
+    },
+    {
+      "component": "Case",
+      "identifiers": {
+        "brand": "NZXT",
+        "mpn": "CC-H61FW-01"
+      },
+      "features": {
+        "motherboard_form_factors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "psu_form_factors": [
+          "ATX"
+        ],
+        "max_gpu_length_mm": 365,
+        "max_cooler_height_mm": 163,
+        "max_psu_length_mm": 200
+      },
+      "evidence": {
+        "motherboard_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "Motherboard Support",
+          "source_value": "ATX, Micro-ATX, Mini-ITX"
+        },
+        "psu_form_factors": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "Power Supply Type",
+          "source_value": "ATX"
+        },
+        "max_gpu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "GPU Clearance",
+          "source_value": "Up to 365mm"
+        },
+        "max_cooler_height_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "CPU Cooler Clearance",
+          "source_value": "Up to 163mm"
+        },
+        "max_psu_length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+          "source_label": "PSU Clearance",
+          "source_value": "Up to 200mm"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://nzxt.com/products/h6-flow?pt=0",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "NZXT official 2023 H6 Flow support article distinguishes the four exact RGB and non-RGB SKUs.",
+        "source_urls": [
+          "https://support.nzxt.com/hc/en-us/articles/40183529624347-H6-Flow-2023-Specs?sku=CC-H61FW-01"
+        ]
+      }
+    },
+    {
+      "component": "CPU",
+      "identifiers": {
+        "brand": "Intel",
+        "mpn": "BX8071513400"
+      },
+      "features": {
+        "model": "Intel Core i5-13400",
+        "socket": "LGA1700",
+        "tdp_w": 65,
+        "max_turbo_power_w": 148
+      },
+      "evidence": {
+        "model": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/230495/intel-core-i513400-processor-20m-cache-up-to-4-60-ghz/specifications.html",
+          "source_label": "Processor Number",
+          "source_value": "i5-13400"
+        },
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/230495/intel-core-i513400-processor-20m-cache-up-to-4-60-ghz/specifications.html",
+          "source_label": "Sockets Supported",
+          "source_value": "FCLGA1700"
+        },
+        "tdp_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/230495/intel-core-i513400-processor-20m-cache-up-to-4-60-ghz/specifications.html",
+          "source_label": "Processor Base Power",
+          "source_value": "65 W"
+        },
+        "max_turbo_power_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/230495/intel-core-i513400-processor-20m-cache-up-to-4-60-ghz/specifications.html",
+          "source_label": "Maximum Turbo Power",
+          "source_value": "148 W"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.intel.com/content/www/us/en/products/sku/230495/intel-core-i513400-processor-20m-cache-up-to-4-60-ghz/specifications.html",
+      "status": "PARTIAL_SPECIFICATIONS",
+      "identity_evidence": {
+        "description": "Intel official ordering page links boxed ordering code to i5-13400.",
+        "source_urls": [
+          "https://www.intel.com/content/www/us/en/products/sku/230495/intel-core-i513400-processor-20m-cache-up-to-4-60-ghz/ordering.html"
+        ]
+      }
+    }
+  ]
+}

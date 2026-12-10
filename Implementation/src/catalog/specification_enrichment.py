@@ -452,8 +452,26 @@ class SpecificationEnricher:
             _put(extracted, evidence, "pcie_generation", _number(value(item)), item, source_url)
             item = pair(r"storage interface", r"storage connectors", r"m 2.*sata")
             _put(extracted, evidence, "storage_interfaces", _storage_interfaces(value(item)), item, source_url)
-            item = pair(r"power connectors", r"power connector")
-            _put(extracted, evidence, "required_power_connectors", _connectors(value(item)), item, source_url)
+            # A listing's "main power connector" (usually 24-pin) alone is
+            # not the complete set of motherboard power requirements. Only
+            # accept a combined connector specification that also identifies
+            # CPU power; otherwise the compatibility check must remain UNKNOWN.
+            item = pair(r"^power connectors$", r"^power connector$",
+                        r"^motherboard power connectors$", r"^internal power connectors$")
+            connector_text = value(item)
+            connectors = _connectors(connector_text)
+            if "ATX 24-pin" in connectors and "EPS 8-pin" not in connectors:
+                # Motherboard manuals commonly put the 8-pin count before the
+                # CPU/EPS designation (e.g. "8-pin CPU_PWR" / "8-pin ATX 12V").
+                cpu_eight = re.search(
+                    r"(?<!\d)(?:(\d+)\s*[x×]\s*)?8\s*[- ]?pin\s*"
+                    r"(?:cpu(?:_pwr)?|eps|atx\s*12v|\+12v)\b",
+                    connector_text, re.IGNORECASE,
+                )
+                if cpu_eight:
+                    connectors["EPS 8-pin"] = int(cpu_eight.group(1) or 1)
+            if "ATX 24-pin" in connectors and "EPS 8-pin" in connectors:
+                _put(extracted, evidence, "required_power_connectors", connectors, item, source_url)
 
         elif component == "RAM":
             item = pair(r"memory type", r"ram type", r"^type$")
@@ -584,7 +602,8 @@ class SpecificationEnricher:
             _put(extracted, evidence, "psu_form_factors", _form_factors(value(item)), item, source_url)
             item = pair(r"max(?:imum)? gpu length", r"graphics card clearance")
             _put(extracted, evidence, "max_gpu_length_mm", _unit_number(value(item), "mm"), item, source_url)
-            item = pair(r"max(?:imum)? gpu slots", r"expansion slots")
+            # Total expansion slots do not specify the maximum GPU thickness.
+            item = pair(r"max(?:imum)? gpu slots", r"max(?:imum)? graphics card slots")
             _put(extracted, evidence, "max_gpu_slots", _number(value(item)), item, source_url)
             item = pair(r"max(?:imum)? (?:cpu )?cooler height", r"cooler clearance")
             _put(extracted, evidence, "max_cooler_height_mm", _unit_number(value(item), "mm"), item, source_url)

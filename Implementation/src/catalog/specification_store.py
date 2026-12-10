@@ -113,6 +113,37 @@ def sanitize_specifications(
     cleaned = dict(features or {})
     sources = dict(evidence or {})
     issues: list[dict[str, str]] = []
+    if component == "Motherboard" and "required_power_connectors" in cleaned:
+        field = "required_power_connectors"
+        connectors = cleaned[field]
+        source = sources.get(field)
+        label = re.sub(r"[^a-z0-9]+", " ", str(source.get("source_label") or "").casefold()).strip() if isinstance(source, dict) else ""
+        value = str(source.get("source_value") or "") if isinstance(source, dict) else ""
+        counts = {
+            re.sub(r"[^a-z0-9]+", "", str(key).casefold()): count
+            for key, count in connectors.items()
+        } if isinstance(connectors, dict) else {}
+        main = any("24" in key and isinstance(count, (int, float)) and not isinstance(count, bool) and count > 0
+                   for key, count in counts.items())
+        cpu = any(("eps" in key or "cpu" in key or "atx12v" in key)
+                  and ("8" in key or "4" in key)
+                  and isinstance(count, (int, float)) and not isinstance(count, bool) and count > 0
+                  for key, count in counts.items())
+        # A main-connector-only label/value cannot substantiate CPU/EPS power,
+        # even if a previously assembled map appears to contain it.
+        source_incomplete = bool(value) and not re.search(
+            r"(?<!\d)(?:4|8)\s*[- ]?pin|(?<!\d)4\s*\+\s*4\s*[- ]?pin",
+            value, re.IGNORECASE,
+        )
+        main_only_label = bool(re.search(r"\bmain\s+power\s+connector", label))
+        if not main or not cpu or source_incomplete or main_only_label:
+            cleaned.pop(field, None)
+            sources.pop(field, None)
+            issues.append({
+                "field": field,
+                "code": "MOTHERBOARD_POWER_CONNECTORS_INCOMPLETE",
+                "message": "The source does not establish the complete motherboard and CPU power connector requirements; verify both.",
+            })
     if component == "RAM" and cleaned.get("capacity_gb") == 32:
         source = sources.get("capacity_gb")
         url = str(source.get("source_url") or "") if isinstance(source, dict) else ""
@@ -135,6 +166,16 @@ def sanitize_specifications(
                 "message": "The recorded capacity conflicts with the cited manufacturer SKU; verify the exact kit and capacity.",
             })
     if component == "Case":
+        slot_source = sources.get("max_gpu_slots")
+        slot_label = re.sub(r"[^a-z0-9]+", " ", str(slot_source.get("source_label") or "").casefold()).strip() if isinstance(slot_source, dict) else ""
+        if "max_gpu_slots" in cleaned and re.search(r"\bexpansion\s+slots?\b", slot_label):
+            cleaned.pop("max_gpu_slots", None)
+            sources.pop("max_gpu_slots", None)
+            issues.append({
+                "field": "max_gpu_slots",
+                "code": "CASE_EXPANSION_SLOTS_NOT_GPU_CLEARANCE",
+                "message": "The case expansion-slot count does not establish maximum GPU thickness; verify GPU clearance.",
+            })
         # These values describe space *inside* a desktop PC enclosure.
         # More than two metres indicates corrupt units or a bad extraction;
         # do not try to guess the intended value from the source text.
