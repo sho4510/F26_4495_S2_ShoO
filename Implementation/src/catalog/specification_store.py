@@ -37,6 +37,7 @@ class SpecificationIdentityConflict(ValueError):
 SOURCE_PRIORITY = {
     "manual_verified": 100,
     "manufacturer": 90,
+    # Preserve priority for records previously saved by the retired provider.
     "searchapi_google_product": 50,
     # Retained so previously persisted evidence remains readable.
     "serpapi_immersive_product": 50,
@@ -47,6 +48,7 @@ SOURCE_PRIORITY = {
     "scraperapi_amazon_product": 40,
     "scraperapi_google_product": 40,
     "scraperapi_product": 40,
+    "provider_product": 0,
 }
 
 

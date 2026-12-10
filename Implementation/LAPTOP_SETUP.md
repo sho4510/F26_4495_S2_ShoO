@@ -89,11 +89,9 @@ provide the web page at its root URL.
 
 The default provider is the custom local candidate inventory. Its initial
 collection reuses saved candidate snapshots and the SQLite specification
-catalog, so it does not need an API key and consumes no commercial search
-credits. If `SEARCHAPI_KEY` is configured, missing categories and refreshes
-may automatically use the bounded commercial fallback, up to 16 requests per
-run. You may make the
-setting explicit in `.env` at the repository root:
+catalog, so initial collection does not need an API key. If a ScraperAPI key
+is configured, optional product-page or refresh operations may consume credits.
+You may make the setting explicit in `.env` at the repository root:
 
 ```dotenv
 CANDIDATE_PROVIDER=local
@@ -101,18 +99,6 @@ CANDIDATE_PROVIDER=local
 
 Local mode cannot discover products that have never been collected, and saved
 prices may be old. Confirm price and stock on the merchant website.
-
-For optional fresh discovery through SearchAPI.io, set:
-
-```dotenv
-CANDIDATE_PROVIDER=searchapi
-SEARCHAPI_KEY=replace_with_your_actual_private_key
-```
-
-Restart the FastAPI backend after changing the key. Do not commit `.env` or
-share the key. The old `SERPAPI_KEY` variable is no longer used. A configured
-but invalid key produces authentication errors; an account with no remaining
-searches produces quota errors.
 
 ## Optional ScraperAPI product-page fallback
 
@@ -138,11 +124,10 @@ Separate page requests are capped
 at 10 credits each and 10 attempts per backend process by default. Restarting
 the backend resets the attempt counter. `/api/health` reports that counter,
 not your account balance. Other backend processes each have their own limit.
-The SearchAPI fallback remains separate and may consume SearchAPI quota if its
-key is configured. Never commit `.env` or share either key.
-For a refresh, `allow_commercial: false` disables both SearchAPI and the
-ScraperAPI product-page fallback. Set `CANDIDATE_PROVIDER=local` to use saved
-inventory instead of live Shopping discovery.
+Never commit `.env` or share the key. For a refresh,
+`allow_commercial: false` disables the commercial fallback. Set
+`CANDIDATE_PROVIDER=local` to use saved inventory instead of live Shopping
+discovery.
 
 ## Connection checks
 

@@ -159,15 +159,8 @@ PY
 
 The expected result is `INCOMPATIBLE`, with `socket.cpu_motherboard` among the
 failures. This synthetic input only tests a rule; it does not establish that a
-complete build works. For more regression checks, install `pytest` in the
-development environment and run:
-
-```bash
-PYTHONPATH="$PWD" python -m pytest -c /dev/null -p no:cacheprovider --import-mode=importlib -q \
-  Implementation/tests/test_bios_compatibility_regression.py \
-  Implementation/tests/test_storage_interface_regression.py \
-  Implementation/tests/test_cooling_capacity_regression.py
-```
+complete build works. The current main branch does not include the earlier
+automated regression suite.
 
 These examples do not initiate shopping searches or require an API key. A
 successful health check or rule test is not a complete online recommendation

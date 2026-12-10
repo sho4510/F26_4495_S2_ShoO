@@ -76,11 +76,12 @@ used as compatibility facts until separately reviewed.
 Supported source precedence is:
 
 ```text
-manual_verified > manufacturer > searchapi_google_product > retailer
+manual_verified > manufacturer > historical searchapi_google_product > scraperapi_product > retailer
 ```
 
 A lower-priority source may add a missing field but cannot overwrite a field
-from a higher-priority source.
+from a higher-priority source. `searchapi_google_product` is retained only as
+a provenance label for historical records, not as an active search provider.
 
 ## Read-only API
 

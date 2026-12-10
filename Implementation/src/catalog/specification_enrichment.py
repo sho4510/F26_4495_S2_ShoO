@@ -312,7 +312,7 @@ def _put(
         return
     fields[name] = value
     evidence[name] = {
-        "source_type": "searchapi_google_product",
+        "source_type": "provider_product",
         "source_url": source_url,
         "source_label": pair[0] if pair else None,
         "source_value": pair[1] if pair else None,
@@ -384,7 +384,7 @@ class SpecificationEnricher:
         *,
         source_url: str | None = None,
         known_model: str | None = None,
-        source_type: str = "searchapi_google_product",
+        source_type: str = "provider_product",
     ) -> dict:
         fields = dict(current or {})
         extracted: dict[str, object] = {}

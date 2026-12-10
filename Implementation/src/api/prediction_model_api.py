@@ -27,12 +27,11 @@ from pydantic import (
 from Implementation.src.api.local_candidate_client import LocalCandidateClient
 from Implementation.src.api.job_registry import JobRegistry, now
 from Implementation.src.api.recommendation_workflow import RecommendationWorkflow, ACTIVE_WORKFLOW_STATES, refinement_focus
-from Implementation.src.api.searchapi_client import SearchAPIClient, SearchError
+from Implementation.src.api.provider_common import SearchError
 from Implementation.src.api.scraperapi_shopping_client import ScraperAPIShoppingClient
 from Implementation.src.api.scraperapi_amazon_client import ScraperAPIAmazonClient
 from Implementation.src.api.scraperapi_amazon_refresh import ScraperAPIAmazonRefreshClient
 from Implementation.src.candidates.candidate_pool import (
-    FALLBACK_QUERIES,
     MAX_COMMERCIAL_REFRESH_REQUESTS,
     CandidatePoolBuilder,
     CandidatePoolStore,
@@ -265,12 +264,10 @@ def create_app(
     application.state.model_error = None
     resolved_pool_root = pool_root or IMPLEMENTATION / "data/candidate_pools"
     provider_mode = os.getenv("CANDIDATE_PROVIDER", "local").strip().casefold()
+    if provider_mode not in {"local", "scraperapi", "scraperapi_amazon"}:
+        raise ValueError("Unsupported CANDIDATE_PROVIDER; choose local, scraperapi, or scraperapi_amazon.")
     if search is not None:
         application.state.search = search
-    elif provider_mode == "searchapi":
-        application.state.search = SearchAPIClient(
-            cache_dir=IMPLEMENTATION / "data/cache/shopping"
-        )
     elif provider_mode == "scraperapi":
         application.state.search = ScraperAPIShoppingClient(
             cache_dir=IMPLEMENTATION / "data/cache/scraperapi_shopping",
@@ -315,21 +312,10 @@ def create_app(
         specification_scraper
         or SpecificationScraper(
             IMPLEMENTATION / "data/cache/specifications",
-            enable_scraperapi=provider_mode != "searchapi",
-        )
-    )
-    application.state.commercial_search = (
-        commercial_search
-        if commercial_search is not None
-        else application.state.search
-        if isinstance(application.state.search, SearchAPIClient)
-        else SearchAPIClient(
-            api_key="" if provider_mode in {"scraperapi", "scraperapi_amazon"} else None,
-            cache_dir=IMPLEMENTATION / "data/cache/shopping",
+            enable_scraperapi=True,
         )
     )
     application.state.scraperapi_refresh = ScraperAPIAmazonRefreshClient(
-        api_key="" if provider_mode == "searchapi" else None,
         cache_dir=IMPLEMENTATION / "data/cache/scraperapi_refresh"
     )
 
@@ -367,13 +353,6 @@ def create_app(
             return False
         return getattr(provider, "provider_blocked", False)
 
-    def commercial_recollection_available() -> bool:
-        return bool(
-            provider_mode not in {"scraperapi", "scraperapi_amazon"}
-            and application.state.commercial_search.configured
-            and not getattr(application.state.commercial_search, "provider_blocked", False)
-        )
-
     def register_job(pool_id: str, stage: str = "collection"):
         application.state.jobs.register(pool_id, stage)
         return JobControl(application.state.pool_store, pool_id, stage=stage,
@@ -400,10 +379,9 @@ def create_app(
             plan["scope_note"] = (
                 "Local inventory can contain older prices and cannot discover a model "
                 "that has never been saved. Recheck availability before purchase. "
-                "If SEARCHAPI_KEY is configured, missing categories and manual "
-                "refreshes may use a bounded commercial fallback."
+                "A configured ScraperAPI key can support bounded manual refreshes."
             )
-        elif mode in {"scraperapi", "scraperapi_amazon", "searchapi"}:
+        elif mode in {"scraperapi", "scraperapi_amazon"}:
             # Search once per category; ScraperAPI budgets belong to each job.
             original = plan["searches"]
             compact = []
@@ -423,16 +401,14 @@ def create_app(
                 "fallback_search_calls": 0,
                 "dependency_search_calls": 0,
                 "skip_dependency_search": True,
-                "product_detail_calls": len(compact) if mode == "searchapi" else 0,
-                "detail_limit_per_component": 1 if mode == "searchapi" else 0,
+                "product_detail_calls": 0,
+                "detail_limit_per_component": 0,
                 "estimated_max_provider_calls": min(
-                    len(compact) * (2 if mode == "searchapi" else 1),
-                    max(0, provider.request_limit - provider.request_attempts)
-                    if mode == "searchapi" else provider.request_limit,
+                    len(compact), provider.request_limit,
                 ),
                 "call_explanation": (
                     "One provider search per component, subject to the "
-                    f"{'process-wide' if mode == 'searchapi' else 'per-job'} limit of {provider.request_limit} attempts and a requested max_cost of {getattr(provider, 'max_credits', 0)} credits "
+                    f"per-job limit of {provider.request_limit} attempts and a requested max_cost of {getattr(provider, 'max_credits', 0)} credits "
                     "per request. Confirm Shopping billing in the provider dashboard. Cache hits use no new calls. "
                     "Supplementary discovery and paid page requests share the additional budget below."
                 ),
@@ -449,19 +425,6 @@ def create_app(
                     plan["call_explanation"] += " Each new collection bypasses the listing cache and queries the configured provider online."
                 if not include_saved_offers:
                     plan["scope_note"] += " Saved local offers are not merged into this live collection; the priced candidate pool comes from this run's online listings. The local specification catalog may still supply compatibility facts."
-            if mode == "searchapi":
-                plan["allow_commercial_scraping"] = False
-                plan["call_explanation"] = (
-                    f"One SearchAPI search per component and up to one product-detail "
-                    f"request per component, subject to a process-wide limit of {provider.request_limit} "
-                    "new requests. Cache hits use no new calls."
-                )
-                plan["scope_note"] = (
-                    "SearchAPI supplies listings and available details; absent specifications, "
-                    "current stock, seller identity and compatibility remain unverified. "
-                    "Saved offers may be included with their original price dates. "
-                    "Direct pages may also be read without a commercial API."
-                )
         automatic = bool(mode in {"scraperapi", "scraperapi_amazon"}
                          and application.state.scraperapi_refresh.configured)
         enrichment_limit = min(MAX_COMMERCIAL_REFRESH_REQUESTS,
@@ -580,18 +543,19 @@ def create_app(
                 application.state.search, "provider_name", "custom"
             ),
             "search_mode": getattr(application.state.search, "provider_mode", "custom"),
-            "commercial_search_configured": commercial_recollection_available(),
+            # There is no separate commercial listing fallback for local mode.
+            "commercial_search_configured": False,
             "search_provider_usage": {
                 "attempts_this_process": getattr(application.state.search, "request_attempts", None),
                 "max_attempts_this_process": getattr(application.state.search, "request_limit", None),
             },
             "refresh_discovery": {
-                "request_limit_scope": "process" if provider_mode == "searchapi" else "job",
-                "provider": getattr(application.state.commercial_search, "provider_name", "SearchAPI.io") if provider_mode == "searchapi" else application.state.scraperapi_refresh.provider_name,
-                "configured": application.state.commercial_search.configured if provider_mode == "searchapi" else application.state.scraperapi_refresh.configured,
-                "attempts_this_process": getattr(application.state.commercial_search, "request_attempts", 0) if provider_mode == "searchapi" else application.state.scraperapi_refresh.request_attempts,
-                "max_attempts_this_process": getattr(application.state.commercial_search, "request_limit", MAX_COMMERCIAL_REFRESH_REQUESTS) if provider_mode == "searchapi" else application.state.scraperapi_refresh.request_limit,
-                "requested_max_credits_per_attempt": None if provider_mode == "searchapi" else application.state.scraperapi_refresh.max_credits,
+                "request_limit_scope": "job",
+                "provider": application.state.scraperapi_refresh.provider_name,
+                "configured": application.state.scraperapi_refresh.configured,
+                "attempts_this_process": application.state.scraperapi_refresh.request_attempts,
+                "max_attempts_this_process": application.state.scraperapi_refresh.request_limit,
+                "requested_max_credits_per_attempt": application.state.scraperapi_refresh.max_credits,
             },
             "scraperapi": {
                 "configured": bool(getattr(application.state.specification_scraper, "scraperapi_key", "")),
@@ -690,7 +654,7 @@ def create_app(
             commercial_search=enrichment_client(plan),
             job_control=control,
             local_inventory=application.state.local_inventory
-            if include_saved_offers and getattr(application.state.search, "provider_mode", "") in {"scraperapi", "scraperapi_amazon", "searchapi"}
+            if include_saved_offers and getattr(application.state.search, "provider_mode", "") in {"scraperapi", "scraperapi_amazon"}
             else None,
         )
         background_tasks.add_task(builder.build, status["pool_id"], plan)
@@ -732,12 +696,9 @@ def create_app(
                     not terminal_provider_error
                     and not status["ea_readiness"]["ready"]
                     and int(status.get("retry_round") or 0) < 2
-                    and (
-                        not provider_blocked_for_new_job()
-                        or commercial_recollection_available()
-                    )
+                    and not provider_blocked_for_new_job()
                 )
-                if terminal_provider_error or (provider_blocked_for_new_job() and not commercial_recollection_available()):
+                if terminal_provider_error or provider_blocked_for_new_job():
                     status["recollection_unavailable_reason"] = "The selected provider has reached its request limit or is temporarily blocked. Review missing data and provider usage before retrying."
             return status
         except (FileNotFoundError, ValueError):
@@ -764,7 +725,7 @@ def create_app(
                 409,
                 "The automatic recollection limit was reached. Review the displayed missing specifications.",
             )
-        if provider_blocked_for_new_job() and not commercial_recollection_available():
+        if provider_blocked_for_new_job():
             raise HTTPException(409, "The selected provider has reached its request limit or is temporarily blocked.")
         plan = provider_plan(
             previous_pool["request"],
@@ -773,45 +734,6 @@ def create_app(
             base_pool_id=pool_id,
         )
         collection_search = job_search_client(application.state.search)
-        if commercial_recollection_available():
-            collection_search = application.state.commercial_search
-            original_searches = plan["searches"]
-            plan["searches"] = []
-            for component in readiness["missing_components"]:
-                bands = [
-                    row for row in original_searches if row["component"] == component
-                ]
-                query = (
-                    "desktop memory kit"
-                    if component == "RAM"
-                    else FALLBACK_QUERIES[component]
-                )
-                if plan["request"]["condition"] != "any":
-                    query += " " + plan["request"]["condition"]
-                plan["searches"].append(
-                    {
-                        "component": component,
-                        "band": "missing",
-                        "query": query,
-                        "min_price": min(row["min_price"] for row in bands),
-                        "max_price": max(row["max_price"] for row in bands),
-                        "limit": 20,
-                    }
-                )
-            count = len(plan["searches"])
-            plan.update(
-                {
-                    "provider_name": "SearchAPI fallback",
-                    "provider_mode": "commercial_fallback",
-                    "listing_search_calls": count,
-                    "fallback_search_calls": 0,
-                    "dependency_search_calls": 0,
-                    "skip_dependency_search": True,
-                    "detail_limit_per_component": 1,
-                    "product_detail_calls": count,
-                    "estimated_max_provider_calls": 2 * count,
-                }
-            )
         status = application.state.pool_store.create(plan)
         control = register_job(status["pool_id"])
         status = application.state.pool_store.read_status(status["pool_id"])
@@ -888,19 +810,7 @@ def create_app(
         if selected_policy in {"strict", "exploratory"}:
             refresh_request["compatibility_policy"] = selected_policy
         plan = provider_plan(refresh_request, base_pool_id=pool_id)
-        refresh_search = (
-            commercial_search
-            if commercial_search is not None
-            else application.state.commercial_search
-            if provider_mode == "searchapi"
-            else application.state.scraperapi_refresh
-            if provider_mode in {"scraperapi", "scraperapi_amazon"}
-            else application.state.scraperapi_refresh
-            if application.state.scraperapi_refresh.configured
-            else application.state.commercial_search
-        )
-        if provider_mode == "searchapi" and payload.allow_commercial and not refresh_search.configured:
-            raise HTTPException(503, "SearchAPI refresh requires SEARCHAPI_KEY.")
+        refresh_search = commercial_search if commercial_search is not None else application.state.scraperapi_refresh
         if provider_mode in {"scraperapi", "scraperapi_amazon"} and payload.allow_commercial and not refresh_search.configured:
             raise HTTPException(503, "ScraperAPI refresh requires SCRAPERAPI_KEY.")
         refresh_search = job_search_client(refresh_search)
@@ -910,7 +820,7 @@ def create_app(
             {
                 "refresh_only": True,
                 "automatic_enrichment": False,
-                "allow_commercial_scraping": payload.allow_commercial and provider_mode != "searchapi",
+                "allow_commercial_scraping": payload.allow_commercial,
                 "focus_candidate_ids": focus_ids,
                 "focus_fields": {identity: fields for identity, fields in refinement_focus(selected_result).items()
                     if focus_ids is None or identity in focus_ids},

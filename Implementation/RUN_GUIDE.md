@@ -87,6 +87,11 @@ credits, and live prices, product details, and available candidates are not
 guaranteed. To perform a free startup check, use the backend health command
 without starting candidate collection or a refresh.
 
+Supported providers are `local`, `scraperapi`, and `scraperapi_amazon`.
+If an older `.env` uses `CANDIDATE_PROVIDER=searchapi`, replace that value with
+one of the supported providers before restarting; the backend now rejects
+unsupported modes instead of silently switching providers.
+
 ## Troubleshooting
 
 - **PIN page never unlocks:** set `APP_PIN` in the terminal that starts PHP;

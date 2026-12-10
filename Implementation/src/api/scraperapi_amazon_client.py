@@ -24,7 +24,7 @@ from Implementation.src.api.scraperapi_shopping_client import (
     _filtered_result,
     _integer_setting,
 )
-from Implementation.src.api.searchapi_client import (
+from Implementation.src.api.provider_common import (
     COMPONENT_TERMS,
     MARKETS,
     SearchError,

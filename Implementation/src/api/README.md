@@ -60,13 +60,13 @@ Browser
   -> frontend/api.php?action=search
   -> GET /api/search
   -> local_candidate_client.py (saved product names and prices; default)
-     OR SearchAPI.io / Google Shopping (explicit optional provider)
+     OR ScraperAPI Google Shopping / Amazon (configured online provider)
   -> catalog/feature_catalog.py (match against local specification candidates)
   -> user selects a candidate in the browser
   -> POST /api/predict (performance prediction begins here)
 ```
 
-The product names and prices returned by either candidate provider do not
+The product names and prices returned by a candidate provider do not
 determine performance. Prediction requires either a match from the local
 specification catalog or physical specifications entered by the user.
 
@@ -92,8 +92,6 @@ cache for each new collection. `CANDIDATE_INCLUDE_SAVED_OFFERS` defaults to
 pool. The SQLite catalog can still supply compatibility facts; set
 `CANDIDATE_INCLUDE_SAVED_OFFERS=true` only for an explicit hybrid pool.
 Automatic paid page fallbacks share the supplementary request budget described below.
-In ScraperAPI modes, automatic recollection and recommendation refresh do not
-fall back to SearchAPI even if a SearchAPI key is present.
 Only explicit currency is eligible for optimization; ambiguous dollar prices
 are retained as unverified market estimates for review. Only structured product
 identifiers are accepted;
@@ -106,9 +104,10 @@ Amazon market using `SCRAPERAPI_AMAZON_MAX_CALLS` and
 retailer listing identifiers and are never treated as manufacturer GTINs or
 MPNs. Stock and item condition remain unverified. Product detail lookups are
 not integrated; URL, currency, and component specification still require review.
-ScraperAPI candidate collection also consults the local saved inventory without
-extra search calls. These offers retain their original source and observation
-time; they may be stale, and a clean installation may lack enough candidates.
+When saved-offer inclusion is enabled, ScraperAPI candidate collection can
+also consult local saved inventory without extra listing-search calls. These
+offers retain their original source and observation time; they may be stale,
+and a clean installation may lack enough candidates.
 On recommendation refresh, a configured ScraperAPI key enables bounded product
 discovery using a selected GTIN, brand/model, or product title as a query.
 Targeted CPU/GPU repairs can use ScraperAPI Google SERP to find up to three
@@ -131,22 +130,10 @@ with paid page-proxy fallbacks across collection and post-optimization repair;
 cache hits make no new provider request. Manual refresh is a separate job with
 its own bounded budget.
 
-With SearchAPI, the initial plan performs one search and at most one detail
-request per component, with a shared per-process `SEARCHAPI_MAX_CALLS` limit
-(default 16) for new requests; cached results are free. SearchAPI mode disables
-ScraperAPI page and refresh fallback even if a ScraperAPI key is configured.
-Bare dollar prices are labelled unverified and excluded from EA budget checks.
-In the default
-local mode the initial searches read saved snapshots, so the initial commercial call count is
-zero. If missing categories require automatic recollection and `SEARCHAPI_KEY`
-is configured, up to two commercial requests per missing category are planned,
-subject to the same per-process cap. For SearchAPI mode, the initial maximum is:
-
-```text
-8 component categories × 1 listing search = 8 calls
-Up to 1 product-detail request × 8 categories = 8 calls
-Default per-process maximum = 16 new SearchAPI calls
-```
+In default local mode, initial searches read saved snapshots and do not need a
+commercial listing search. Optional ScraperAPI page or refresh operations may
+still use paid credits if configured; direct page access may also occur. Bare
+dollar prices are unverified and excluded from EA budget checks.
 
 A valid local search-cache hit consumes no commercial provider request. The
 job status reports
@@ -192,11 +179,6 @@ not a guarantee of the global optimum; the budget is a ceiling, not a target.
 Known incompatibilities remain excluded. Missing specifications stay unknown
 until supported by source evidence, and a conditional build is not a verified
 purchase recommendation.
-
-In optional SearchAPI mode, detail calls are made only for deduplicated offers
-that have a usable product page token and are still missing required
-compatibility fields. They are capped at three per component category. Local
-mode does not make product-detail API calls.
 
 After collection, the API reports collected, excluded, and EA-eligible counts
 for every category, plus the most frequent missing fields. The browser starts
@@ -264,8 +246,12 @@ with CPU/GPU/platform variety preferred over cosmetic listing differences.
   endpoints, and runtime calls.
 - `local_candidate_client.py`: zero-credit search over saved candidate-pool
   snapshots; this is the default provider.
-- `searchapi_client.py`: SearchAPI Google Shopping search, result normalization, and
-  short-term caching; this is an optional provider.
+- `provider_common.py`: Shared provider error and safe URL helpers.
+- `scraperapi_shopping_client.py`: ScraperAPI Google Shopping listing search.
+- `scraperapi_amazon_client.py` and `scraperapi_amazon_refresh.py`: Optional
+  Amazon listing search and bounded product discovery/detail refresh.
+- `job_registry.py` and `recommendation_workflow.py`: Job management,
+  optimization orchestration, and bounded specification refinement.
 - `../runtime/model_inference.py`: CatBoost input transformation, model loading,
   prediction, and inference orchestration.
 - `../scorer/component_scoring.py`: Prediction normalization, workload-specific
@@ -450,35 +436,23 @@ variants still need verification. If an offer contains a direct HTTPS product
 URL, the specification scraper can also attempt that page without a product
 detail API call. Search-engine listing URLs are not treated as product pages.
 
-Set `SEARCHAPI_KEY` in the repository-root `.env` file and restart FastAPI to
-allow automatic, bounded SearchAPI fallback for missing categories and for
-the "Collect missing information again" button. A refresh attempts at most one
-search and one product-detail request per component (maximum 16); cache hits
-use no new request and authentication or quota failures stop subsequent calls.
-`allow_commercial: false` in the refresh request disables that fallback.
-Search results are attached to an existing candidate only when their explicit
-identifiers match. Unconfirmed stock, BIOS and physical clearances remain
-unconfirmed.
-
-To use SearchAPI for the entire initial collection instead, also set:
-
-```dotenv
-CANDIDATE_PROVIDER=searchapi
-SEARCHAPI_KEY=replace_with_your_actual_private_key
-```
-
-`SERPAPI_KEY` is no longer read by the application. The direct specification
-scraper follows robots rules, validates product identity, and does not bypass
-login pages, CAPTCHAs, or other access controls.
+Set `SCRAPERAPI_KEY` in the repository-root `.env` and restart FastAPI to
+enable bounded ScraperAPI product discovery and configured online listing
+search. `allow_commercial: false` in a refresh request disables the commercial
+fallback. Product identity must be checked before applying specifications;
+stock, BIOS and physical clearances can remain unconfirmed. The direct
+specification scraper follows robots rules and does not bypass login pages,
+CAPTCHAs, or other access controls. See `Implementation/RUN_GUIDE.md`.
 
 Start the PHP frontend in a separate terminal:
 
 ```bash
 cd Implementation/src/frontend
-PREDICTION_API_URL=http://127.0.0.1:8000 php -d allow_url_fopen=1 -S 0.0.0.0:8081 -t .
+export APP_PIN='choose-a-local-pin'
+PREDICTION_API_URL=http://127.0.0.1:8000 php -d allow_url_fopen=1 -S 127.0.0.1:8081 -t .
 ```
 
-Open `http://localhost:8081/index.php` in a browser. The API can also be checked
+Open `http://localhost:8081/index.php` and enter the local PIN. The API can also be checked
 directly:
 
 ```bash
@@ -486,9 +460,9 @@ curl http://127.0.0.1:8000/api/health
 curl http://127.0.0.1:8000/api/model
 ```
 
-For safety, `api.php` connects only to a local API host. Set
-`PREDICTION_API_URL` to change the local port or address. External hosts are not
-allowed.
+`PREDICTION_API_URL` is server-side configuration. The proxy accepts local
+HTTP or a configured HTTPS backend, and rejects URLs with credentials, query
+strings, fragments, or unsupported schemes.
 
 ## Response fields
 

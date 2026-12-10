@@ -67,7 +67,6 @@ evidence can be shown for review; a known rule failure is not accepted.
 | [`src/train/`](src/train/) | Train and evaluate models; create reports and uncertainty artifacts. | `catboost_train.py`, `transformer_catboost_comparison.py`, `catboost_conformal.py` |
 | [`data/`](data/) | Raw and processed benchmark data and reviewed catalog sources. | `raw/`, `processed/`, `catalog/` |
 | [`results/`](results/) | Saved performance tables, plots, and research results. | `production_catboost_performance.csv`, `model_performance.csv` |
-| [`tests/`](tests/) | Automated checks for compatibility rules, evidence, and catalog storage. | `test_bios_compatibility_regression.py`, `test_storage_interface_regression.py`, `test_catalog_migration.py` |
 | [`../ReportsAndDocuments/`](../ReportsAndDocuments/) | Submitted report, presentation deck, and speaker notes. | `ShoO_FinalReport.pdf`, `BuildWise_Final_Presentation.pptx` |
 
 ## Training and application: separate paths

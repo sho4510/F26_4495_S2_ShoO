@@ -21,7 +21,7 @@ import httpx
 from Implementation.src.api.scraperapi_amazon_client import (
     ScraperAPIAmazonClient, _ASIN, _HOSTS, _TLDS, _safe_product_url,
 )
-from Implementation.src.api.searchapi_client import COMPONENT_TERMS, SearchError
+from Implementation.src.api.provider_common import COMPONENT_TERMS, SearchError
 from Implementation.src.api.scraperapi_shopping_client import _explicit_currency
 from Implementation.src.catalog.specification_scraper import (
     MANUFACTURER_DOMAINS, SpecificationScrapeError, _validated_url,

@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-from Implementation.src.api.searchapi_client import SearchError, safe_url
+from Implementation.src.api.provider_common import SearchError, safe_url
 from Implementation.src.catalog.specification_enrichment import (
     REQUIRED_FIELDS,
     SpecificationEnricher,
@@ -1066,7 +1066,7 @@ class CandidatePoolBuilder:
         def record_error(error: dict) -> None:
             """Keep one fatal provider error while cached work continues.
 
-            The SearchAPI client opens its in-process circuit breaker after an
+            The provider client opens its circuit breaker after an
             authentication or quota response. Later cache misses therefore do
             not contact the provider and do not need duplicate UI messages.
             """
@@ -2287,7 +2287,7 @@ class CandidatePoolBuilder:
                                         enrichment["features"],
                                         detail["details"],
                                         source_url=matched.get("url"),
-                                        source_type="searchapi_google_product",
+                                        source_type="provider_product",
                                     )
                                     combined_evidence.update(enrichment["evidence"])
                                     candidate["identifiers"] = {
@@ -2347,13 +2347,13 @@ class CandidatePoolBuilder:
                 and combined_evidence
             ):
                 for source_type in {
-                    row.get("source_type", "searchapi_google_product")
+                    row.get("source_type", "provider_product")
                     for row in combined_evidence.values()
                 }:
                     source_evidence = {
                         field: row
                         for field, row in combined_evidence.items()
-                        if row.get("source_type", "searchapi_google_product")
+                        if row.get("source_type", "provider_product")
                         == source_type
                         and field in enrichment["features"]
                     }

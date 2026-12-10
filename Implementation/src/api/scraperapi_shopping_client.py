@@ -20,7 +20,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse
 
 import httpx
 
-from Implementation.src.api.searchapi_client import (
+from Implementation.src.api.provider_common import (
     COMPONENT_TERMS,
     MARKETS,
     SearchError,

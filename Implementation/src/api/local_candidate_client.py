@@ -9,7 +9,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
-from Implementation.src.api.searchapi_client import SearchError, safe_url
+from Implementation.src.api.provider_common import SearchError, safe_url
 from Implementation.src.catalog.specification_store import SpecificationStore
 from Implementation.src.candidates.candidate_pool import sanitize_candidate_snapshot
 
