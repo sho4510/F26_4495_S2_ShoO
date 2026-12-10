@@ -461,6 +461,16 @@ class CandidatePoolStore:
                 "detail_requests": 0,
                 "errors": 0,
             },
+            "current_activity": {
+                "kind": "queued",
+                "message": "Waiting to start",
+                "component": None,
+                "query": None,
+                "url": None,
+                "result_count": None,
+                "fields_added": None,
+            },
+            "activity_log": [],
             "ready_for_ea": False,
         }
         self._write(directory / "status.json", status)
@@ -997,6 +1007,32 @@ class CandidatePoolBuilder:
             status["field_repair"] = {"repair_round": int(plan.get("repair_round", 0)),
                 "focus_fields": focus_fields, "max_new_provider_calls": self._enrichment_budget}
 
+        def publish_activity(kind: str, message: str, *, component: str | None = None,
+                             query: str | None = None, url: str | None = None,
+                             result_count: int | None = None,
+                             fields_added: int | None = None) -> None:
+            """Publish a user-safe description of the current external work.
+
+            Only search text and source URLs are exposed. Credentials, request
+            headers, page tokens, and provider response bodies never enter the
+            status file.
+            """
+            activity = {
+                "kind": kind,
+                "message": message,
+                "component": component,
+                "query": str(query)[:180] if query else None,
+                "url": safe_url(url) if url else None,
+                "result_count": result_count,
+                "fields_added": fields_added,
+                "started_at": datetime.now(UTC).isoformat(),
+            }
+            status["current_activity"] = activity
+            history = status.setdefault("activity_log", [])
+            history.append(activity)
+            status["activity_log"] = history[-20:]
+            self.store.write_status(pool_id, status)
+
         def record_error(error: dict) -> None:
             """Keep one fatal provider error while cached work continues.
 
@@ -1405,6 +1441,12 @@ class CandidatePoolBuilder:
             return False
 
         for index, item_plan in enumerate(plan["searches"], start=1):
+            publish_activity(
+                "search",
+                f"Searching {item_plan['component']} listings",
+                component=item_plan["component"],
+                query=item_plan["query"],
+            )
             try:
                 response = self._operation("searching", self.search.search,
                     item_plan["query"],
@@ -1427,6 +1469,13 @@ class CandidatePoolBuilder:
                             "price_observed_at", response.get("fetched_at")
                         )
                     retain_listing(item_plan, listing)
+                publish_activity(
+                    "search_complete",
+                    f"Received {len(response['results'])} {item_plan['component']} listings",
+                    component=item_plan["component"],
+                    query=item_plan["query"],
+                    result_count=len(response["results"]),
+                )
             except SearchError as exc:
                 if exc.provider_attempted:
                     status["api_calls"]["provider_request_attempts"] += 1
@@ -1785,6 +1834,12 @@ class CandidatePoolBuilder:
                     int(candidate.get("detail_lookup_attempts", 0)) + 1
                 )
                 status["api_calls"]["product_detail_requests"] += 1
+                publish_activity(
+                    "product_detail",
+                    f"Opening a product detail page for {candidate['name']}",
+                    component=component,
+                    url=token_offer.get("url"),
+                )
                 try:
                     detail = self._operation("product_details", self.search.product_details,
                         token_offer["page_token"], plan["request"]["country"]
@@ -1934,6 +1989,12 @@ class CandidatePoolBuilder:
                     scrape_counts[component] += 1
                     status["scraper"]["attempts"] += 1
                     page_checked = False
+                    publish_activity(
+                        "specification_page",
+                        f"Reading specifications from {urlparse(scrape_url).netloc or scrape_url}",
+                        component=component,
+                        url=scrape_url,
+                    )
                     try:
                         before = set(enrichment["features"])
                         scraped = self._operation("product_page", self.specification_scraper.scrape,
@@ -1955,6 +2016,13 @@ class CandidatePoolBuilder:
                         status["scraper"]["cache_hits"] += int(scraped["cached"])
                         status["scraper"]["fields_added"] += len(
                             set(scraped["features"]) - before
+                        )
+                        publish_activity(
+                            "specification_complete",
+                            f"Added {len(set(scraped['features']) - before)} specification fields",
+                            component=component,
+                            url=scrape_url,
+                            fields_added=len(set(scraped["features"]) - before),
                         )
                         update = scraped.get("offer_update")
                         price_applied = False

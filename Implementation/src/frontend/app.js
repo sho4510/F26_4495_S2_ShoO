@@ -404,6 +404,41 @@ function renderPoolStatus(data) {
       ? `${providerName}: local lookups ${calls.completed_search_requests || 0}; commercial search calls 0. Product-page fallback may use ScraperAPI credits if configured.`
       : `${providerName} attempts: ${attempts}; successful: ${successful}; failed: ${failed}; cache hits: ${calls.cache_hits || 0}; maximum planned: ${maximumCalls}.`)
   );
+  const activity = data.current_activity;
+  if (activity && activity.message) {
+    const current = element("div", "activity-current");
+    const heading = element("strong", "", "Current activity");
+    const message = element("p", "", activity.message);
+    current.append(heading, message);
+    if (activity.component) current.append(element("small", "", `Component: ${activity.component}`));
+    if (activity.query) current.append(element("small", "", `Search: ${activity.query}`));
+    if (activity.result_count !== null && activity.result_count !== undefined) current.append(element("small", "", `Listings returned: ${activity.result_count}`));
+    if (activity.fields_added !== null && activity.fields_added !== undefined) current.append(element("small", "", `Specification fields added: ${activity.fields_added}`));
+    const link = safeLink(activity.url);
+    if (link) {
+      const source = element("a", "activity-source", "Open source page ↗");
+      source.href = link; source.target = "_blank"; source.rel = "noopener noreferrer";
+      current.append(source);
+    }
+    box.append(current);
+  }
+  if (Array.isArray(data.activity_log) && data.activity_log.length > 1) {
+    const details = element("details", "activity-history");
+    details.append(element("summary", "", "Recent search activity"));
+    const list = element("ol");
+    data.activity_log.slice(-8).reverse().forEach(row => {
+      const item = element("li", "", row.message || row.kind || "Activity");
+      if (row.query) item.append(element("small", "", ` · ${row.query}`));
+      const link = safeLink(row.url);
+      if (link) {
+        const source = element("a", "activity-source", " page");
+        source.href = link; source.target = "_blank"; source.rel = "noopener noreferrer";
+        item.append(source);
+      }
+      list.append(item);
+    });
+    details.append(list); box.append(details);
+  }
   if (data.candidate_total !== undefined) {
     const counts = Object.entries(data.candidate_counts || {}).map(([part, count]) => `${part} ${count}`).join(" · ");
     box.append(element("p", "", `${data.candidate_total} normalized candidates · ${counts}`));

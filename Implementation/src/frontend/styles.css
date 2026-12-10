@@ -60,6 +60,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .pipeline-flow li{font-size:11px;border-radius:3px;border-color:#dedede}
 .pool-status{background:#fafafa;border-color:#e2e2e2;font-size:12px;overflow-wrap:anywhere}
 .pool-status .button{font-size:12px}.pool-status p{margin:6px 0}
+.activity-current{margin:10px 0;padding:10px 12px;background:#f0f6f2;border-left:3px solid #28684a;border-radius:3px}
+.activity-current strong{display:block;font-size:12px}.activity-current p{margin:3px 0 5px;font-size:13px;color:#23352b}
+.activity-current small{display:block;color:#58616b;margin-top:2px}.activity-source{display:inline-block;margin-top:4px;font-size:11px}
+.activity-history{margin-top:8px;font-size:11px}.activity-history summary{color:#28684a;font-weight:600}.activity-history ol{margin:7px 0 0 18px;padding:0;color:#58616b}.activity-history li{margin:3px 0}.activity-history small{color:#7a858d}
 .optimization-results{margin-top:24px;padding-top:24px;border-color:#e0e0e0}
 .optimization-results>h3{font-size:22px;margin:0 0 6px}.optimization-results>p{font-size:14px;color:#58616b;margin:6px 0 16px}
 .result-summary{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
