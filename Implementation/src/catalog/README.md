@@ -1,14 +1,17 @@
 # Compatibility specification catalog
 
-`component_specs.sqlite3` is the local evidence-backed catalog used between
-SearchAPI collection and whole-PC optimization. It is generated locally under
-`Implementation/data/catalog/` and is intentionally excluded from Git.
+The evidence-backed catalog supplies compatibility facts to collection and
+whole-PC optimization. By default it is a SQLite database at
+`Implementation/data/catalog/component_specs.sqlite3`, excluded from Git.
+Set `SPECIFICATION_DATABASE_URL` to a PostgreSQL connection URL to use the
+durable PostgreSQL catalog instead. On Railway, reference a private PostgreSQL
+service variable; never commit a connection URL or credentials.
 
 ## Resolution order
 
 1. Resolve an offer by explicit GTIN, provider product ID, or brand plus
    MPN/model.
-2. Reuse a matching local SQLite record without a network request.
+2. Reuse a matching catalog record without a shopping-provider request.
 3. If required fields are missing, request the SearchAPI Google Product record.
 4. Verify explicit identifiers and evidence before accepting any fields.
 5. Normalize explicit label/value pairs with `specification_enrichment.py`.
@@ -23,6 +26,13 @@ unknown or multi-variant values remain unknown.
 
 - `specification_store.py`: SQLite schema, exact lookup, source precedence,
   search and statistics.
+- `postgres_specification_store.py`: PostgreSQL implementation with
+  transactional updates and conflict-safe identity matching.
+- `migrate_sqlite_to_postgres.py`: Read-only SQLite snapshot migration that
+  preserves identifiers, fields, provenance and timestamps; conflicting
+  records are reported rather than merged or overwritten.
+- `specification_bootstrap.py`: Initializes the PostgreSQL catalog from an
+  optional private migration snapshot and the bundled SQLite seed.
 - `specification_enrichment.py`: Converts structured provider fields into the
   validator schema and extracts explicit product identifiers.
 - `specification_import.py`: Imports reviewed manual or manufacturer records.
@@ -30,12 +40,18 @@ unknown or multi-variant values remain unknown.
   prediction. It is not the authority for physical compatibility.
 ## Import reviewed specifications
 
-Create a reviewed JSON file containing specification records, then run:
+To import a reviewed JSON file into the local SQLite catalog, run:
 
 ```bash
 python -m Implementation.src.catalog.specification_import \
   --input /path/to/specifications.json
 ```
+
+To migrate that catalog to PostgreSQL, configure `SPECIFICATION_DATABASE_URL`
+in the environment and run `python -m Implementation.src.catalog.migrate_sqlite_to_postgres --dry-run`.
+After reviewing any conflicts, run the command without `--dry-run`. A conflict
+aborts the import by default; `--skip-conflicts` imports only nonconflicting
+records and reports those skipped. Avoid putting credentials in shell history.
 
 Supported source precedence is:
 
@@ -55,3 +71,5 @@ GET /api/specifications?component=GPU&q=4070&limit=30
 
 Candidate collection automatically reads and updates the database. The API does
 not expose a public write endpoint; reviewed bulk updates use the import CLI.
+The counts describe stored records, not fully verified or complete products.
+The separate candidate pools and search caches are not stored in PostgreSQL.

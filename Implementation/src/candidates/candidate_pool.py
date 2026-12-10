@@ -23,6 +23,7 @@ from Implementation.src.catalog.specification_scraper import (
     SpecificationScraper,
 )
 from Implementation.src.catalog.specification_store import (
+    SpecificationIdentityConflict,
     SpecificationStore,
     has_exact_identity,
     normalize_identifiers,
@@ -840,11 +841,25 @@ class CandidatePoolBuilder:
             for source_type in {row.get("source_type", "scraperapi_amazon_product") for row in evidence.values()}:
                 source_evidence = {key: row for key, row in evidence.items()
                     if row.get("source_type", "scraperapi_amazon_product") == source_type and key in features}
-                saved = self.specification_store.upsert(component, identifiers,
-                    {key: features[key] for key in source_evidence}, source_evidence,
-                    source_type=source_type,
-                    source_url=next((row.get("source_url") for row in source_evidence.values() if row.get("source_url")), source_url),
-                    status=enriched["status"])
+                try:
+                    saved = self.specification_store.upsert(component, identifiers,
+                        {key: features[key] for key in source_evidence}, source_evidence,
+                        source_type=source_type,
+                        source_url=next((row.get("source_url") for row in source_evidence.values() if row.get("source_url")), source_url),
+                        status=enriched["status"])
+                except SpecificationIdentityConflict:
+                    # A possible cross-product identifier collision cannot be
+                    # treated as an exact catalog match or a verified offer.
+                    if self._active_status is not None:
+                        self._active_status.setdefault("refresh_report", []).append({
+                            "component": component,
+                            "candidate": title,
+                            "status": "SPECIFICATION_IDENTITY_CONFLICT",
+                            "message": "Conflicting product identifiers require manual review; this discovery was not added.",
+                        })
+                        if self._active_pool_id is not None:
+                            self.store.write_status(self._active_pool_id, self._active_status)
+                    return None
                 record["local_specification_id"] = saved["spec_id"]
         record = self._manufacturer_cpu_fields(record)
         record = sanitize_candidate_snapshot(record, self.specification_store)
@@ -2314,6 +2329,7 @@ class CandidatePoolBuilder:
             candidate["minimum_requirement_status"] = self._minimum_status(
                 component, candidate["features"], plan["request"]["minimums"]
             )
+            identity_conflict = False
             if (
                 self.specification_store is not None
                 and has_exact_identity(candidate.get("identifiers"))
@@ -2344,17 +2360,34 @@ class CandidatePoolBuilder:
                         ),
                         None,
                     )
-                    saved = self.specification_store.upsert(
-                        component,
-                        candidate["identifiers"],
-                        source_features,
-                        source_evidence,
-                        source_type=source_type,
-                        source_url=source_url,
-                        status=enrichment["status"],
-                    )
+                    try:
+                        saved = self.specification_store.upsert(
+                            component,
+                            candidate["identifiers"],
+                            source_features,
+                            source_evidence,
+                            source_type=source_type,
+                            source_url=source_url,
+                            status=enrichment["status"],
+                        )
+                    except SpecificationIdentityConflict:
+                        # Do not retain a possibly mixed product in either the
+                        # final pool or a partial pool saved after interruption.
+                        identity_conflict = True
+                        self._partial_candidates.pop((component, candidate.get("id")), None)
+                        record_error({
+                            "component": component,
+                            "stage": "specification_catalog",
+                            "code": "SPECIFICATION_IDENTITY_CONFLICT",
+                            "message": "Conflicting product identifiers require manual review; this candidate was excluded.",
+                        })
+                        status["errors"] = errors
+                        self.store.write_status(pool_id, status)
+                        break
                     candidate["local_specification_id"] = saved["spec_id"]
                     status["api_calls"]["local_specification_writes"] += 1
+            if identity_conflict:
+                continue
             if candidate["minimum_requirement_status"] == "BELOW_MINIMUM":
                 continue
             if candidate["features"]:

@@ -26,6 +26,10 @@ COMPONENTS = {
     "Cooler",
 }
 
+
+class SpecificationIdentityConflict(ValueError):
+    """An observation cannot be safely attached to a catalog product."""
+
 SOURCE_PRIORITY = {
     "manual_verified": 100,
     "manufacturer": 90,

@@ -284,14 +284,26 @@ def create_app(
         application.state.search = LocalCandidateClient(resolved_pool_root)
     application.state.pool_store = CandidatePoolStore(resolved_pool_root)
     application.state.jobs = JobRegistry(application.state.pool_store)
-    application.state.specification_store = SpecificationStore(
-        specification_db
-        or (
-            pool_root.parent / "catalog/component_specs.sqlite3"
-            if pool_root is not None
-            else IMPLEMENTATION / "data/catalog/component_specs.sqlite3"
-        )
+    resolved_specification_db = specification_db or (
+        pool_root.parent / "catalog/component_specs.sqlite3"
+        if pool_root is not None
+        else IMPLEMENTATION / "data/catalog/component_specs.sqlite3"
     )
+    database_url = os.getenv("SPECIFICATION_DATABASE_URL", "").strip()
+    if database_url and specification_db is None and pool_root is None:
+        from Implementation.src.catalog.postgres_specification_store import PostgresSpecificationStore
+        from Implementation.src.catalog.specification_bootstrap import bootstrap_catalog
+
+        try:
+            application.state.specification_store = PostgresSpecificationStore(database_url)
+            application.state.specification_bootstrap = bootstrap_catalog(database_url, resolved_specification_db)
+        except Exception as exc:
+            # Do not silently fall back to ephemeral SQLite, or expose database
+            # connection strings and credentials in startup errors.
+            raise RuntimeError(f"Persistent specification catalog initialization failed ({type(exc).__name__})") from None
+    else:
+        application.state.specification_store = SpecificationStore(resolved_specification_db)
+        application.state.specification_bootstrap = {}
     if isinstance(application.state.search, LocalCandidateClient):
         application.state.search.specification_store = (
             application.state.specification_store
@@ -559,6 +571,7 @@ def create_app(
 
     @application.get("/api/health")
     def health():
+        catalog_stats = application.state.specification_store.stats()
         return {
             "status": "ok" if application.state.predictor else "degraded",
             "model_ready": application.state.predictor is not None,
@@ -588,9 +601,13 @@ def create_app(
             "model_release": application.state.predictor.bundle.name
             if application.state.predictor
             else None,
-            "local_specifications": application.state.specification_store.stats()[
-                "records"
-            ],
+            "local_specifications": catalog_stats["records"],
+            "specification_storage": "postgresql" if database_url and specification_db is None and pool_root is None else "sqlite",
+            "specification_import": {
+                name: {"source_records": item["source_records"], "inserted": item["inserted"],
+                       "already_identical": item["already_identical"], "conflicts": len(item["conflicts"])}
+                for name, item in application.state.specification_bootstrap.items()
+            },
         }
 
     @application.get("/api/model")
@@ -628,7 +645,7 @@ def create_app(
         limit: int = Query(default=30, ge=1, le=200),
     ):
         return {
-            "source": "local_evidence_backed_sqlite_catalog",
+            "source": "evidence_backed_specification_catalog",
             "results": application.state.specification_store.search(
                 component, q, limit
             ),
