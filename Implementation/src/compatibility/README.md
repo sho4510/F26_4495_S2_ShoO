@@ -22,6 +22,12 @@ and require CPU and GPU power evidence before accepting a PSU recommendation.
 Zero physical limits are treated as real limits, so a nonzero part fails
 instead of being silently treated as unknown.
 
+When optional fields are available, the verifier also checks RAM form factor
+and supported speed, SSD form factor, and combined storage labels such as
+`M.2 NVMe / SATA`. Missing optional fields do not create an artificial failure;
+one-sided evidence becomes `UNKNOWN`. Parsed GPU widths above eight slots are
+treated as malformed source data and rejected unless the source is corrected.
+
 The validator returns:
 
 - `COMPATIBLE`: every required check passed;

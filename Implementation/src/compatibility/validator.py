@@ -163,6 +163,28 @@ def _memory_type_tokens(value: object) -> set[str] | None:
     return result or None
 
 
+def _storage_interface_tokens(value: object) -> set[str] | None:
+    """Normalize storage labels that combine several interfaces in one value."""
+
+    values = [value] if isinstance(value, str) else value
+    if not isinstance(values, (list, tuple, set, frozenset)):
+        return None
+    result: set[str] = set()
+    for item in values:
+        text = str(item or "").casefold()
+        if "nvme" in text or "pcie" in text and "ssd" in text:
+            result.add("m2_nvme")
+        if "sata" in text:
+            result.add("sata")
+        if "m.2" in text or "m2" in text:
+            result.add("m2")
+        if not any(token in text for token in ("nvme", "pcie", "sata", "m.2", "m2")):
+            token = _token(item)
+            if token:
+                result.add(token)
+    return result or None
+
+
 def _number(value: object, *, allow_zero: bool = False) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
@@ -390,6 +412,22 @@ def _rule_candidate_storage_interface(
     return None
 
 
+def _rule_candidate_gpu_slots(context: CandidateRuleContext) -> dict | None:
+    """Reject an implausible parsed GPU width instead of pairing it silently."""
+
+    if context.component != "GPU":
+        return None
+    slots = _number(context.features.get("slots"))
+    if slots is not None and slots > 8:
+        return _clause(
+            "identity.gpu_slots",
+            FAIL,
+            "The parsed GPU slot thickness is implausibly large; verify the source units.",
+            evidence={"GPU.slots": slots},
+        )
+    return None
+
+
 def _rule_candidate_psu_wattage(
     context: CandidateRuleContext,
 ) -> dict | None:
@@ -422,6 +460,7 @@ CANDIDATE_RULES: tuple[CandidateRule, ...] = (
     CandidateRule("identity.socket", _rule_candidate_socket),
     CandidateRule("identity.storage_interface", _rule_candidate_storage_interface),
     CandidateRule("identity.psu_wattage", _rule_candidate_psu_wattage),
+    CandidateRule("identity.gpu_slots", _rule_candidate_gpu_slots),
 )
 
 
@@ -908,16 +947,74 @@ def _rule_gpu_slot(ctx: RuleContext) -> RuleResult:
 
 def _rule_storage_interface(ctx: RuleContext) -> RuleResult:
     ssd, motherboard = ctx.parts["SSD"], ctx.parts["Motherboard"]
-    return RuleResult(
-        _member_clause(
-            "pcie.storage_interface",
-            ssd.get("interface"),
-            "SSD.interface",
-            motherboard.get("storage_interfaces"),
-            "Motherboard.storage_interfaces",
-            "SSD interface",
+    actual = _storage_interface_tokens(ssd.get("interface"))
+    allowed = _storage_interface_tokens(motherboard.get("storage_interfaces"))
+    missing = tuple(
+        path
+        for value, path in (
+            (actual, "SSD.interface"),
+            (allowed, "Motherboard.storage_interfaces"),
         )
+        if value is None
     )
+    if missing:
+        return RuleResult(_clause(
+            "pcie.storage_interface", UNKNOWN,
+            "SSD interface cannot be verified because required specifications are missing.",
+            missing=missing,
+        ))
+    passed = bool(actual & allowed)
+    return RuleResult(_clause(
+        "pcie.storage_interface",
+        PASS if passed else FAIL,
+        "SSD interface is supported." if passed else "SSD interface is not supported.",
+        evidence={
+            "SSD.interface": sorted(actual),
+            "Motherboard.storage_interfaces": sorted(allowed),
+        },
+    ))
+
+
+def _rule_ram_form_factor(ctx: RuleContext) -> RuleResult:
+    ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
+    if not ram.get("form_factor") and not motherboard.get("memory_form_factors"):
+        return RuleResult(None)
+    return RuleResult(_member_clause(
+        "memory.form_factor",
+        ram.get("form_factor"),
+        "RAM.form_factor",
+        motherboard.get("memory_form_factors"),
+        "Motherboard.memory_form_factors",
+        "RAM form factor",
+    ))
+
+
+def _rule_ram_speed(ctx: RuleContext) -> RuleResult:
+    ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
+    if ram.get("speed_mt_s") is None and motherboard.get("max_memory_speed_mt_s") is None:
+        return RuleResult(None)
+    return RuleResult(_maximum_clause(
+        "memory.speed",
+        ram.get("speed_mt_s"),
+        "RAM.speed_mt_s",
+        motherboard.get("max_memory_speed_mt_s"),
+        "Motherboard.max_memory_speed_mt_s",
+        "RAM speed",
+    ))
+
+
+def _rule_storage_form_factor(ctx: RuleContext) -> RuleResult:
+    ssd, motherboard = ctx.parts["SSD"], ctx.parts["Motherboard"]
+    if not ssd.get("form_factor") and not motherboard.get("storage_form_factors"):
+        return RuleResult(None)
+    return RuleResult(_member_clause(
+        "pcie.storage_form_factor",
+        ssd.get("form_factor"),
+        "SSD.form_factor",
+        motherboard.get("storage_form_factors"),
+        "Motherboard.storage_form_factors",
+        "SSD form factor",
+    ))
 
 
 def _rule_motherboard_form_factor(ctx: RuleContext) -> RuleResult:
@@ -1078,10 +1175,13 @@ COMPATIBILITY_RULES: tuple[CompatibilityRule, ...] = (
     CompatibilityRule("socket.cpu_motherboard", "socket", _rule_socket_match),
     CompatibilityRule("socket.cpu_support", "socket", _rule_cpu_support),
     CompatibilityRule("memory.ram_type", "memory", _rule_ram_type),
+    CompatibilityRule("memory.form_factor", "memory", _rule_ram_form_factor),
+    CompatibilityRule("memory.speed", "memory", _rule_ram_speed),
     CompatibilityRule("memory.capacity", "memory", _rule_ram_capacity),
     CompatibilityRule("memory.module_count", "memory", _rule_ram_module_count),
     CompatibilityRule("pcie.gpu_slot", "pcie", _rule_gpu_slot),
     CompatibilityRule("pcie.storage_interface", "pcie", _rule_storage_interface),
+    CompatibilityRule("pcie.storage_form_factor", "pcie", _rule_storage_form_factor),
     CompatibilityRule("case_fit.motherboard", "case_fit", _rule_motherboard_form_factor),
     CompatibilityRule("case_fit.gpu_length", "case_fit", _rule_gpu_length),
     CompatibilityRule("case_fit.gpu_slots", "case_fit", _rule_gpu_slots),

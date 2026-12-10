@@ -22,8 +22,8 @@ under `Implementation/data/candidate_pools/`.
 
 - 76 saved pools were scanned;
 - 16,862 listing records were inspected;
-- 193 malformed listing records were detected in the historical snapshots;
-- all 193 were removed by `prepare_candidates()` before combination generation;
+- 230 malformed listing records were detected in the historical snapshots;
+- all 230 were removed by `prepare_candidates()` before combination generation;
 - 0 retained candidates still triggered a candidate-identity rule;
 - 37,000 retained candidate combinations were sampled for cross-listing title
   contradictions; the verifier detected and rejected 5,446 explicit mismatches
@@ -37,7 +37,10 @@ under `Implementation/data/candidate_pools/`.
 Additional targeted checks confirmed that a partial CPU allowlist returns
 `UNKNOWN`, an explicit unsupported-CPU entry returns `INCOMPATIBLE`, a zero
 memory-slot limit fails a populated RAM module, and a GPU-only recommended PSU
-value does not pass when CPU power is missing.
+value does not pass when CPU power is missing. Optional RAM form-factor/speed
+and SSD form-factor checks also reject an SODIMM or over-speed module when a
+board only documents desktop DIMM support and a lower maximum speed; combined
+`M.2 NVMe / SATA` labels are normalized without a false failure.
 
 The malformed records were not silently repaired. They remain excluded until a
 matching product page or trusted specification source provides consistent
