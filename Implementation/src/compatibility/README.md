@@ -15,6 +15,13 @@ tri-state evidence format for every rule. To add a new check, add an evaluator
 returning `RuleResult` and register a `CompatibilityRule`; the aggregation and
 status logic do not need to be duplicated.
 
+The rules canonicalize common socket labels (`LGA 1700` and `LGA1700`), expand
+combined memory labels such as `DDR4/DDR5`, treat a partial CPU support list as
+unknown rather than proof of exclusion, honor explicit unsupported-CPU lists,
+and require CPU and GPU power evidence before accepting a PSU recommendation.
+Zero physical limits are treated as real limits, so a nonzero part fails
+instead of being silently treated as unknown.
+
 The validator returns:
 
 - `COMPATIBLE`: every required check passed;
@@ -33,6 +40,15 @@ parts and appear as a recommendation.
 `UNKNOWN` means that the rule could not be evaluated because a required
 specification is missing. It is not converted to `PASS`; this prevents EA from
 presenting an unverified build as a confirmed compatible configuration.
+
+Before combinations are scored, `validate_candidate()` rejects a single
+listing whose title conflicts with its parsed fields (for example, `NVMe` in a
+title but `SATA` in the structured interface). During combination evaluation,
+`validate_candidate_pairs()` also rejects explicit cross-listing contradictions
+such as an `LGA1700` CPU paired with an `AM5` motherboard title, or DDR4 RAM
+paired with a motherboard title that explicitly says DDR5. These pair checks
+are negative evidence only: if one title omits a socket or memory generation,
+the result remains `UNKNOWN` and the UI must not call it verified.
 
 ## Minimal example
 

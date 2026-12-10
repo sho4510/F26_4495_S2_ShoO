@@ -656,7 +656,7 @@ function renderOptimizationResult(result) {
     const outliers = priceOutliers(build);
     if (outliers.length) card.append(element("p", "review-note price-outlier", `Price check: ${outliers.join("; ")}.`));
     const fit = likelyFit(build);
-    if (fit.length) card.append(element("p", fit.every(item => item.ok) ? "estimate-note" : "review-note", `${fit.every(item => item.ok) ? "Likely compatible (judged from product names, not confirmed)" : "Possible conflict (judged from product names)"}: ${fit.map(item => item.text).join("; ")}.`));
+    if (fit.length) card.append(element("p", fit.every(item => item.ok) ? "estimate-note" : "review-note", `${fit.every(item => item.ok) ? "Name-only hint — not a compatibility result" : "Name-only conflict hint — verify with specifications"}: ${fit.map(item => item.text).join("; ")}.`));
 
     const compact = element("table", "card-specs");
     compact.setAttribute("aria-label", `${label} key parts`);
@@ -676,7 +676,7 @@ function renderOptimizationResult(result) {
       const row = element("tr"); const heading = element("th", "", component); heading.scope = "row";
       row.append(heading, element("td", "", partLabel(component, part))); compact.append(row);
     }
-    card.append(compact, element("span", `compatibility-badge ${conditional ? "conditional" : verification.status === "COMPATIBLE" ? "checked" : "unknown"}`, conditional ? `Needs review · ${confidence.passed} of ${confidence.total} compatibility checks confirmed` : verification.status === "COMPATIBLE" ? "Modeled compatibility checks passed" : "Compatibility not confirmed"));
+    card.append(compact, element("span", `compatibility-badge ${conditional ? "conditional" : verification.status === "COMPATIBLE" ? "checked" : "unknown"}`, conditional ? `Unverified · ${confidence.passed} of ${confidence.total} checks confirmed` : verification.status === "COMPATIBLE" ? "Modeled compatibility checks passed" : "Compatibility not confirmed"));
 
     const details = element("details", "card-details");
     details.append(element("summary", "", "View full build and checks"));

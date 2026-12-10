@@ -84,6 +84,20 @@ class CandidateRule:
     rule_id: str
     evaluate: Callable[[CandidateRuleContext], dict | None]
 
+
+@dataclass(frozen=True)
+class CandidatePairRule:
+    """Rule for explicit contradictions between two listing identities.
+
+    Pair rules are deliberately one-way: a title may disprove a combination
+    when both products explicitly disagree, but a title is never sufficient to
+    prove that an otherwise undocumented combination is compatible.
+    """
+
+    rule_id: str
+    components: tuple[str, str]
+    evaluate: Callable[[Mapping[str, Any], Mapping[str, Any]], dict | None]
+
 TOKEN_ALIASES = {
     "matx": "micro_atx",
     "microatx": "micro_atx",
@@ -101,6 +115,14 @@ TOKEN_ALIASES = {
     "pcie_8_pin": "pcie_8pin",
     "12v_2x6": "12v_2x6",
     "12vhpwr": "12vhpwr",
+    # Socket labels commonly differ only by spacing/punctuation.
+    "am_4": "am4",
+    "am_5": "am5",
+    "lga_1150": "lga1150",
+    "lga_1151": "lga1151",
+    "lga_1200": "lga1200",
+    "lga_1700": "lga1700",
+    "lga_1851": "lga1851",
 }
 
 
@@ -119,6 +141,25 @@ def _tokens(value: object) -> set[str] | None:
         return None
     result = {_token(item) for item in value}
     result.discard(None)
+    return result or None
+
+
+def _memory_type_tokens(value: object) -> set[str] | None:
+    """Tokenize DDR4/DDR5 lists, including combined labels such as DDR4/DDR5."""
+
+    values = [value] if isinstance(value, str) else value
+    if not isinstance(values, (list, tuple, set, frozenset)):
+        return None
+    result: set[str] = set()
+    for item in values:
+        text = str(item or "").casefold()
+        generations = re.findall(r"ddr\s*([2345])", text)
+        if generations:
+            result.update(f"ddr{generation}" for generation in generations)
+            continue
+        token = _token(item)
+        if token:
+            result.add(token)
     return result or None
 
 
@@ -142,6 +183,14 @@ def _candidate_title(context: CandidateRuleContext) -> str:
         if isinstance(offer, Mapping) and offer.get("title"):
             values.append(str(offer["title"]))
     return " ".join(values).casefold()
+
+
+def _candidate_title_from_mapping(candidate: Mapping[str, Any]) -> str:
+    values = [candidate.get("name") or ""]
+    for offer in candidate.get("offers", ()):
+        if isinstance(offer, Mapping) and offer.get("title"):
+            values.append(str(offer["title"]))
+    return " ".join(map(str, values)).casefold()
 
 
 def _explicit_ddr(title: str) -> str | None:
@@ -198,6 +247,94 @@ def _explicit_socket(title: str) -> str | None:
     normalized = {_token(value.replace(" ", "")) for value in sockets}
     normalized.discard(None)
     return next(iter(normalized)) if len(normalized) == 1 else None
+
+
+def _candidate_explicit_socket(candidate: Mapping[str, Any]) -> str | None:
+    return _explicit_socket(_candidate_title_from_mapping(candidate))
+
+
+def _candidate_explicit_ddr(candidate: Mapping[str, Any]) -> str | None:
+    return _explicit_ddr(_candidate_title_from_mapping(candidate))
+
+
+def _pair_identity_clause(
+    clause_id: str,
+    left: Mapping[str, Any],
+    right: Mapping[str, Any],
+    left_value: str | None,
+    right_value: str | None,
+    left_path: str,
+    right_path: str,
+    label: str,
+) -> dict | None:
+    if left_value is None or right_value is None or left_value == right_value:
+        return None
+    return _clause(
+        clause_id,
+        FAIL,
+        f"{label} explicitly contradict each other in the listing titles.",
+        evidence={
+            left_path: left_value,
+            right_path: right_value,
+            "left_name": str(left.get("name") or ""),
+            "right_name": str(right.get("name") or ""),
+        },
+    )
+
+
+def _pair_socket(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict | None:
+    return _pair_identity_clause(
+        "identity_pair.socket", left, right,
+        _candidate_explicit_socket(left), _candidate_explicit_socket(right),
+        "left.title_socket", "right.title_socket", "CPU/socket-family titles",
+    )
+
+
+def _pair_memory(left: Mapping[str, Any], right: Mapping[str, Any]) -> dict | None:
+    return _pair_identity_clause(
+        "identity_pair.memory_generation", left, right,
+        _candidate_explicit_ddr(left), _candidate_explicit_ddr(right),
+        "left.title_memory_generation", "right.title_memory_generation",
+        "RAM and motherboard memory-generation titles",
+    )
+
+
+CANDIDATE_PAIR_RULES: tuple[CandidatePairRule, ...] = (
+    CandidatePairRule("identity_pair.cpu_motherboard_socket", ("CPU", "Motherboard"), _pair_socket),
+    CandidatePairRule("identity_pair.cpu_cooler_socket", ("CPU", "Cooler"), _pair_socket),
+    CandidatePairRule("identity_pair.ram_motherboard_memory", ("RAM", "Motherboard"), _pair_memory),
+)
+
+
+def validate_candidate_pairs(metadata: Mapping[str, Any]) -> dict:
+    """Reject only explicit cross-listing identity contradictions.
+
+    Missing title evidence returns no failure.  That is intentional: the
+    structured compatibility rules remain responsible for positive evidence,
+    while these checks prevent a CPU/board/cooler or RAM/board pair whose
+    listing titles explicitly name incompatible sockets or DDR generations.
+    """
+
+    if not isinstance(metadata, Mapping):
+        raise TypeError("metadata must be a mapping")
+    clauses: list[dict] = []
+    for rule in CANDIDATE_PAIR_RULES:
+        left = metadata.get(rule.components[0])
+        right = metadata.get(rule.components[1])
+        if not isinstance(left, Mapping) or not isinstance(right, Mapping):
+            continue
+        clause = rule.evaluate(left, right)
+        if clause is not None:
+            clause["id"] = rule.rule_id
+            clause["rule"] = rule.rule_id
+            clauses.append(clause)
+    failures = [clause["id"] for clause in clauses if clause["status"] == FAIL]
+    return {
+        "status": "INCOMPATIBLE" if failures else "COMPATIBLE",
+        "failures": failures,
+        "clauses": clauses,
+        "rule_count": len(CANDIDATE_PAIR_RULES),
+    }
 
 
 def _rule_candidate_socket(
@@ -447,8 +584,10 @@ def _maximum_clause(
     maximum: object,
     maximum_path: str,
     label: str,
+    allow_zero_maximum: bool = False,
 ) -> dict:
-    actual_number, maximum_number = _number(actual), _number(maximum)
+    actual_number = _number(actual)
+    maximum_number = _number(maximum, allow_zero=allow_zero_maximum)
     missing = tuple(
         path
         for value, path in (
@@ -577,7 +716,19 @@ def _power_clause(
         required = math.ceil(estimated * headroom)
         source = "build.estimated_system_power_w"
     else:
-        cpu_power = _number(cpu.get("tdp_w"))
+        cpu_power = max(
+            (
+                value
+                for field in (
+                    "tdp_w",
+                    "package_power_w",
+                    "max_turbo_power_w",
+                    "power_limit_2_w",
+                )
+                if (value := _number(cpu.get(field))) is not None
+            ),
+            default=None,
+        )
         gpu_power = _number(gpu.get("board_power_w")) or _number(gpu.get("tdp_w"))
         if cpu_power is not None and gpu_power is not None:
             required = math.ceil((cpu_power + gpu_power + other_power_w) * headroom)
@@ -587,7 +738,21 @@ def _power_clause(
                 f"and {headroom:g}x headroom; verify transient-load guidance."
             )
         elif recommended is not None:
-            required, source = math.ceil(recommended), "GPU.recommended_psu_w"
+            missing = ["build.estimated_system_power_w"]
+            if cpu_power is None:
+                missing.append("CPU.tdp_w_or_peak_power_w")
+            if gpu_power is None:
+                missing.append("GPU.board_power_w_or_tdp_w")
+            return (
+                _clause(
+                    "psu.wattage",
+                    UNKNOWN,
+                    "GPU recommended PSU wattage is not enough to verify total system power.",
+                    missing=tuple(missing),
+                    evidence={"GPU.recommended_psu_w": recommended},
+                ),
+                warnings,
+            )
         else:
             missing = ["build.estimated_system_power_w"]
             if available is None:
@@ -656,30 +821,25 @@ def _rule_socket_match(ctx: RuleContext) -> RuleResult:
 
 def _rule_cpu_support(ctx: RuleContext) -> RuleResult:
     cpu, motherboard = ctx.parts["CPU"], ctx.parts["Motherboard"]
-    return RuleResult(
-        _member_clause(
-            "socket.cpu_support",
-            cpu.get("model"),
-            "CPU.model",
-            motherboard.get("supported_cpu_models"),
-            "Motherboard.supported_cpu_models",
-            "CPU model and motherboard BIOS support",
-        )
-    )
+    return RuleResult(_cpu_support_clause(cpu, motherboard))
 
 
 def _rule_ram_type(ctx: RuleContext) -> RuleResult:
     ram, motherboard = ctx.parts["RAM"], ctx.parts["Motherboard"]
-    return RuleResult(
-        _member_clause(
-            "memory.ram_type",
-            ram.get("memory_type"),
-            "RAM.memory_type",
-            motherboard.get("memory_types"),
-            "Motherboard.memory_types",
-            "RAM memory type",
-        )
-    )
+    actual = _token(ram.get("memory_type"))
+    allowed = _memory_type_tokens(motherboard.get("memory_types"))
+    if actual is None or allowed is None:
+        return RuleResult(_clause(
+            "memory.ram_type", UNKNOWN,
+            "RAM memory type cannot be verified because required specifications are missing.",
+            missing=tuple(path for value, path in ((actual, "RAM.memory_type"), (allowed, "Motherboard.memory_types")) if value is None),
+        ))
+    return RuleResult(_clause(
+        "memory.ram_type",
+        PASS if actual in allowed else FAIL,
+        "RAM memory type is supported." if actual in allowed else "RAM memory type is not supported.",
+        evidence={"RAM.memory_type": actual, "Motherboard.memory_types": sorted(allowed)},
+    ))
 
 
 def _rule_ram_capacity(ctx: RuleContext) -> RuleResult:
@@ -694,6 +854,7 @@ def _rule_ram_capacity(ctx: RuleContext) -> RuleResult:
             motherboard.get("max_memory_gb"),
             "Motherboard.max_memory_gb",
             "Installed RAM capacity",
+            allow_zero_maximum=True,
         )
     )
 
@@ -708,6 +869,7 @@ def _rule_ram_module_count(ctx: RuleContext) -> RuleResult:
             motherboard.get("memory_slots"),
             "Motherboard.memory_slots",
             "RAM module count",
+            allow_zero_maximum=True,
         )
     )
 
@@ -782,6 +944,7 @@ def _rule_gpu_length(ctx: RuleContext) -> RuleResult:
             case.get("max_gpu_length_mm"),
             "Case.max_gpu_length_mm",
             "GPU length",
+            allow_zero_maximum=True,
         )
     )
 
@@ -796,6 +959,7 @@ def _rule_gpu_slots(ctx: RuleContext) -> RuleResult:
             case.get("max_gpu_slots"),
             "Case.max_gpu_slots",
             "GPU slot thickness",
+            allow_zero_maximum=True,
         )
     )
 
@@ -854,6 +1018,7 @@ def _rule_cooler_height(ctx: RuleContext) -> RuleResult:
             ctx.parts["Case"].get("max_cooler_height_mm"),
             "Case.max_cooler_height_mm",
             "Cooler height",
+            allow_zero_maximum=True,
         )
     )
 
@@ -1410,6 +1575,8 @@ def validate_build(
     failures = [clause["id"] for clause in all_clauses if clause["status"] == FAIL]
     candidate_quality: dict[str, dict] = {}
     candidate_failures: list[str] = []
+    candidate_pair_quality: dict = {"status": "COMPATIBLE", "failures": [], "clauses": [], "rule_count": len(CANDIDATE_PAIR_RULES)}
+    candidate_pair_failures: list[str] = []
     metadata = build.get("candidate_metadata")
     if isinstance(metadata, Mapping):
         for component, candidate in metadata.items():
@@ -1422,6 +1589,13 @@ def validate_build(
                     candidate_failures.append(
                         f"candidate.{component}.{clause['id']}"
                     )
+        candidate_pair_quality = validate_candidate_pairs(metadata)
+        candidate_pair_failures = [
+            f"candidate_pair.{clause['id']}"
+            for clause in candidate_pair_quality["clauses"]
+            if clause["status"] == FAIL
+        ]
+        candidate_failures.extend(candidate_pair_failures)
     failures.extend(candidate_failures)
     missing_fields = sorted({
         field
@@ -1447,7 +1621,9 @@ def validate_build(
         "checks": checks,
         "failures": failures,
         "candidate_quality": candidate_quality,
+        "candidate_pair_quality": candidate_pair_quality,
         "candidate_failures": candidate_failures,
+        "candidate_pair_failures": candidate_pair_failures,
         "missing_fields": missing_fields,
         "warnings": warnings,
         "policy": {
@@ -1457,5 +1633,6 @@ def validate_build(
             "other_components_power_w": float(other_components_power_w),
             "rule_count": len(COMPATIBILITY_RULES),
             "candidate_rule_count": len(CANDIDATE_RULES),
+            "candidate_pair_rule_count": len(CANDIDATE_PAIR_RULES),
         },
     }

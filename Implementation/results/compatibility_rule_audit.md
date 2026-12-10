@@ -13,17 +13,31 @@ under `Implementation/data/candidate_pools/`.
 - explicit PSU title wattage vs parsed wattage contradictions;
 - the existing cross-part rules for socket, memory, PCIe, case fit, PSU, and
   cooling.
+- socket spelling normalization (`LGA 1700` vs `LGA1700`);
+- combined memory labels (`DDR4/DDR5`);
+- partial CPU support lists and explicit unsupported-CPU lists;
+- conservative PSU calculations when CPU/GPU power evidence is incomplete.
 
 ## Results
 
 - 76 saved pools were scanned;
+- 16,862 listing records were inspected;
 - 193 malformed listing records were detected in the historical snapshots;
 - all 193 were removed by `prepare_candidates()` before combination generation;
 - 0 retained candidates still triggered a candidate-identity rule;
-- a bounded audit of 45,000 generated combinations found 0 combinations with
-  a candidate-identity failure;
-- compatibility tests: 8 passed;
+- 37,000 retained candidate combinations were sampled for cross-listing title
+  contradictions; the verifier detected and rejected 5,446 explicit mismatches
+  (DDR generation or socket) before they could be recommended;
+- 7,400 complete sampled builds produced 0 candidate-identity failures after
+  the pair rules were applied;
+- full project test suite: 64 passed, 1 warning;
+- targeted compatibility tests: 8 passed;
 - Python compilation and `git diff --check`: passed.
+
+Additional targeted checks confirmed that a partial CPU allowlist returns
+`UNKNOWN`, an explicit unsupported-CPU entry returns `INCOMPATIBLE`, a zero
+memory-slot limit fails a populated RAM module, and a GPU-only recommended PSU
+value does not pass when CPU power is missing.
 
 The malformed records were not silently repaired. They remain excluded until a
 matching product page or trusted specification source provides consistent
