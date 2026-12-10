@@ -307,10 +307,6 @@ def _clean_candidate(candidate: dict, offer: dict | None) -> dict:
     return result
 
 
-def _has_required_evidence(component: str, features: dict) -> bool:
-    return not _missing_required_evidence(component, features)
-
-
 def _missing_required_evidence(component: str, features: dict) -> list[str]:
     missing = [
         name
@@ -972,12 +968,6 @@ def _diverse_selection(rows: list[dict], anchors: list[dict], limit: int) -> lis
         remaining.remove(selected)
         remaining = [row for row in remaining if not _same_build(row, selected)]
     return chosen
-
-
-def _other_feasible_builds(feasible: list[dict], front: list[dict], limit: int) -> list[dict]:
-    """Return diverse evaluated alternatives, explicitly separate from Pareto."""
-    front_ids = {row["build_id"] for row in front}
-    return _diverse_selection([row for row in feasible if row["build_id"] not in front_ids], front, limit)
 
 
 def _enrichment_targets(problem: WholePCProblem, displayed: list[dict], limit: int = 4) -> list[dict]:

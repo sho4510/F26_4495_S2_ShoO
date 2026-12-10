@@ -9,7 +9,10 @@ Recommendations are estimates that can require manual review before purchase.
 
 - [Presentation and final report](ReportsAndDocuments/): submitted report and final presentation materials.
 - [Application overview and setup](Implementation/README.md): architecture, current status, and commands.
-- [Laptop setup](Implementation/LAPTOP_SETUP.md): Ubuntu and Windows WSL setup.
+- [Architecture and folder roles](Implementation/ARCHITECTURE.md): request flow and component responsibilities.
+- [Minimum implementation guide](Implementation/MINIMUM_IMPLEMENTATION.md): concepts and steps for a small working prototype.
+- [Run guide](Implementation/RUN_GUIDE.md): hosted demo and local startup instructions.
+- [Laptop setup](Implementation/LAPTOP_SETUP.md): additional Ubuntu and WSL provider notes.
 - [Model documentation](Implementation/src/model/README.md) and [results](Implementation/results/README.md): model artifacts, experiments, and limitations.
 - [Original research notes](docs/ORIGINAL_RESEARCH_NOTES.md): historical ideas, not a description of the final implementation.
 

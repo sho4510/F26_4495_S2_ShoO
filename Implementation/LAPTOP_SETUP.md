@@ -2,6 +2,7 @@
 
 These commands run the project on Windows 11 through WSL2 Ubuntu. The Python
 FastAPI backend and PHP frontend must remain open in separate WSL terminals.
+For a concise current walkthrough and the hosted demo URL, see [RUN_GUIDE.md](RUN_GUIDE.md).
 
 ## One-time setup
 
@@ -42,6 +43,7 @@ Create the local compatibility database from the reviewed specifications:
 ```bash
 python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_verified_specs.json
 python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_research_20261130.json
+python -m Implementation.src.catalog.specification_import --input Implementation/data/catalog/manufacturer_specs_20261210.json
 ```
 
 ## Terminal 1: start the prediction backend
@@ -69,7 +71,8 @@ Run this as one line and keep the terminal open:
 
 ```bash
 cd ~/F26_4495_S2_ShoO/Implementation/src/frontend
-PREDICTION_API_URL=http://127.0.0.1:8000 php -d allow_url_fopen=1 -S 0.0.0.0:8081 -t .
+export APP_PIN='choose-a-local-pin'
+PREDICTION_API_URL=http://127.0.0.1:8000 php -d allow_url_fopen=1 -S 127.0.0.1:8081 -t .
 ```
 
 Open the frontend in the Windows browser:
@@ -78,6 +81,7 @@ Open the frontend in the Windows browser:
 http://localhost:8081/index.php
 ```
 
+Enter the local PIN chosen above. It is separate from the hosted demo PIN.
 The frontend runs on port `8081`; port `8000` is the JSON backend and does not
 provide the web page at its root URL.
 
@@ -142,14 +146,14 @@ inventory instead of live Shopping discovery.
 
 ## Connection checks
 
-Run these separately from a third WSL terminal:
+Run this from a third WSL terminal:
 
 ```bash
 curl -i http://127.0.0.1:8000/api/health
-curl -i "http://127.0.0.1:8081/api.php?action=health"
 ```
 
-Both should return HTTP 200. If the page is visible but reports that the local
+The backend should return HTTP 200. The PHP API requires an authenticated
+frontend PIN cookie; a plain unauthenticated request may return 401. If the page is visible but reports that the local
 prediction service is unavailable, the browser-to-PHP connection works but the
 PHP-to-FastAPI connection does not. Confirm that Terminal 1 is still running in
 the same WSL distribution.

@@ -3,7 +3,7 @@
 This package uses downloaded local data only. It does not fetch websites.
 
 The selected CatBoost release, per-component inference and versioned build-score
-functions are documented in [CATBOOST_JP.md](CATBOOST_JP.md). That workflow trains
+functions are documented in [the model README](../src/model/README.md). That workflow trains
 and validates CatBoost without retraining the Transformer experiments below.
 
 ## Experiments

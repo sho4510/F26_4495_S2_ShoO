@@ -12,15 +12,24 @@ service variable; never commit a connection URL or credentials.
 1. Resolve an offer by explicit GTIN, provider product ID, or brand plus
    MPN/model.
 2. Reuse a matching catalog record without a shopping-provider request.
-3. If required fields are missing, request the SearchAPI Google Product record.
-4. Verify explicit identifiers and evidence before accepting any fields.
+3. If fields are missing, optionally request available product details through
+   direct pages or the configured provider; availability and request limits vary.
+4. Check explicit identifiers and evidence before accepting supported fields.
 5. Normalize explicit label/value pairs with `specification_enrichment.py`.
 6. Store the extracted fields, source URL, original evidence and retrieval time.
 7. Pass the enriched candidate to the compatibility validator and NSGA-II.
 
-Product titles are not exact identifiers. Only explicit RAM/SSD capacity and
-interface tokens from an exact offer may be retained as limited evidence;
-unknown or multi-variant values remain unknown.
+Product titles alone do not establish an exact product identity. Unknown or
+multi-variant values remain unknown. Missing facts can produce a conditional
+recommendation under exploratory policy; they are not a verified pass.
+
+Candidate discovery and specification enrichment are separate operations.
+`specification_scraper.py` processes allowed product pages and extracts
+structured information such as JSON-LD, specification tables, and metadata.
+It checks robots rules, limits redirects and response size, rejects private
+network destinations, and caches pages. An optional configured ScraperAPI
+fallback may use paid credits. A page can still lack reliable identifiers or
+the details needed by the validator; collection cannot guarantee completion.
 
 ## Files
 
@@ -37,7 +46,13 @@ unknown or multi-variant values remain unknown.
   optional private migration snapshot and the bundled SQLite seed.
 - `specification_enrichment.py`: Converts structured provider fields into the
   validator schema and extracts explicit product identifiers.
+- `specification_scraper.py`: Retrieves and parses permitted product pages.
+- `storage_interface.py`: Conservatively distinguishes M.2, SATA, and NVMe
+  evidence for compatibility checking.
 - `specification_import.py`: Imports reviewed manual or manufacturer records.
+- `import_manufacturer_postgres.py`: Archives the current PostgreSQL catalog
+  before importing a reviewed manufacturer manifest; it reads its connection
+  string from the environment, not the command line.
 - `feature_catalog.py`: Separate benchmark-feature catalog used for model
   prediction. It is not the authority for physical compatibility.
 ## Import reviewed specifications

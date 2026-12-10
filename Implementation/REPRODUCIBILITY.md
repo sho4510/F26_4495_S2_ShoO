@@ -94,10 +94,20 @@ under `results/`. Regenerate them from the saved CSV values with:
 ```bash
 .venv/bin/uvicorn Implementation.src.api.prediction_model_api:app \
   --host 127.0.0.1 --port 8000
-
-PREDICTION_API_URL=http://127.0.0.1:8000 \
-  php -S 127.0.0.1:8080 -t Implementation/src/frontend
 ```
+
+In a second terminal, set a local PIN and start the frontend from the
+repository root:
+
+```bash
+export APP_PIN='choose-a-local-pin'
+PREDICTION_API_URL=http://127.0.0.1:8000 \
+  php -d allow_url_fopen=1 -S 127.0.0.1:8080 -t Implementation/src/frontend
+```
+
+Open `http://localhost:8080/` and enter the local PIN. The default local
+candidate provider cannot discover unseen products; online search requires an
+appropriately configured provider and may consume credits.
 
 ## Outputs intentionally not committed
 

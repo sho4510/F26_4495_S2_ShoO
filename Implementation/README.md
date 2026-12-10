@@ -22,6 +22,10 @@ estimated alternative, not proof that the parts are in stock or fully compatible
 
 ## Code map
 
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for a diagram and a detailed map of
+the folders. [`MINIMUM_IMPLEMENTATION.md`](MINIMUM_IMPLEMENTATION.md) explains
+the concepts and steps needed for a smaller prototype.
+
 | Directory | Responsibility |
 | --- | --- |
 | `src/frontend/` | PHP interface, JavaScript, and API proxy |
@@ -34,15 +38,14 @@ estimated alternative, not proof that the parts are in stock or fully compatible
 | `src/optimizer/` | NSGA-II search and build evaluation |
 | `src/process/`, `src/train/`, `src/model/` | Offline data preparation, training, models, and saved weights |
 
-For a guided explanation, demo sequence, and defense questions, see
-[`DEFENSE_GUIDE.md`](DEFENSE_GUIDE.md). For datasets, weights, and experiments,
-see [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md), [`src/model/README.md`](src/model/README.md),
+For datasets, weights, and experiments, see [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md),
+[`src/model/README.md`](src/model/README.md),
 and [`results/README.md`](results/README.md).
 
 ## Run locally
 
-See [`LAPTOP_SETUP.md`](LAPTOP_SETUP.md) for complete Ubuntu and Windows WSL
-instructions. From the repository root, install Python, PHP, and the runtime
+See [`RUN_GUIDE.md`](RUN_GUIDE.md) for the hosted demo and current Ubuntu and
+Windows WSL instructions. From the repository root, install Python, PHP, and the runtime
 dependencies, then run the backend and frontend in separate terminals:
 
 ```bash
