@@ -8,7 +8,6 @@ Recommendations are estimates that can require manual review before purchase.
 ## Start here
 
 - [Presentation and final report](ReportsAndDocuments/): submitted report and final presentation materials.
-- [Defense and code navigation guide](Implementation/DEFENSE_GUIDE.md): workflow, important files, demo plan, and likely questions.
 - [Application overview and setup](Implementation/README.md): architecture, current status, and commands.
 - [Laptop setup](Implementation/LAPTOP_SETUP.md): Ubuntu and Windows WSL setup.
 - [Model documentation](Implementation/src/model/README.md) and [results](Implementation/results/README.md): model artifacts, experiments, and limitations.
