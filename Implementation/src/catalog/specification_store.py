@@ -15,6 +15,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from Implementation.src.catalog.storage_interface import storage_interfaces
+
 COMPONENTS = {
     "CPU",
     "GPU",
@@ -98,7 +100,7 @@ def sanitize_specifications(
     evidence: dict[str, object] | None,
     identifiers: dict[str, object] | None,
 ) -> tuple[dict[str, object], dict[str, object], list[dict[str, str]]]:
-    """Reject evidenced lane widths wrongly stored as physical GPU thickness.
+    """Remove or correct specification claims unsupported by their evidence.
 
     Returns copies and explanatory issues; it does not infer a replacement slot
     width.  An exact catalog SKU is not proof that a separate seller offer is
@@ -107,6 +109,23 @@ def sanitize_specifications(
     cleaned = dict(features or {})
     sources = dict(evidence or {})
     issues: list[dict[str, str]] = []
+    if component in {"Motherboard", "SSD"}:
+        field = "storage_interfaces" if component == "Motherboard" else "interface"
+        source = sources.get(field)
+        if field in cleaned and isinstance(source, dict) and source.get("source_value"):
+            explicit = storage_interfaces(str(source["source_value"]))
+            corrected: object = explicit if component == "Motherboard" else (explicit[0] if len(explicit) == 1 else None)
+            if not corrected:
+                cleaned.pop(field, None)
+                sources.pop(field, None)
+            else:
+                cleaned[field] = corrected
+            if corrected != (features or {}).get(field):
+                issues.append({
+                    "field": field,
+                    "code": "STORAGE_INTERFACE_EVIDENCE_MISMATCH",
+                    "message": "The stored storage-interface claim was limited to what its recorded source explicitly supports; verify ambiguous M.2, SATA, and NVMe support.",
+                })
     if component != "GPU":
         return cleaned, sources, issues
     slot_source = sources.get("slots")

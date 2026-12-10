@@ -12,6 +12,8 @@ import re
 from collections.abc import Mapping
 from datetime import UTC, datetime
 
+from Implementation.src.catalog.storage_interface import storage_interfaces
+
 REQUIRED_FIELDS = {
     "CPU": ("model", "socket", "tdp_w"),
     "GPU": (
@@ -266,15 +268,7 @@ def _sockets(value: str) -> list[str]:
 
 
 def _storage_interfaces(value: str) -> list[str]:
-    lowered = value.casefold()
-    found = []
-    if "m.2" in lowered or "m2" in lowered or "nvme" in lowered:
-        found.append("M.2 NVMe")
-    if "sata" in lowered:
-        found.append("SATA")
-    if "u.2" in lowered or "u2" in lowered:
-        found.append("U.2")
-    return found
+    return storage_interfaces(value)
 
 
 def _connectors(value: str) -> dict[str, int]:
@@ -557,7 +551,7 @@ class SpecificationEnricher:
                 extracted,
                 evidence,
                 "interface",
-                interfaces[0] if interfaces else None,
+                interfaces[0] if len(interfaces) == 1 else None,
                 interface_source,
                 source_url,
             )

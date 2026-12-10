@@ -44,9 +44,20 @@ def sanitize_candidate_snapshot(candidate: dict, specification_store=None) -> di
     if stored:
         for issue in stored.get("sanitization_issues", []):
             field = issue.get("field")
-            if field not in stored.get("features", {}) and field not in evidence:
-                features.pop(field, None)
-                evidence.pop(field, None)
+            candidate_source = evidence.get(field)
+            independent_source = isinstance(candidate_source, dict) and candidate_source.get("source_value")
+            if not independent_source:
+                # A saved offer can carry an older copy of the database field
+                # without its source text. Use the sanitized database value,
+                # including a conservative generic interface, rather than let
+                # the stale inferred value bypass the read-time correction.
+                if field in stored.get("features", {}):
+                    features[field] = stored["features"][field]
+                    if field in stored.get("evidence", {}):
+                        evidence[field] = stored["evidence"][field]
+                else:
+                    features.pop(field, None)
+                    evidence.pop(field, None)
         issues.extend(stored.get("sanitization_issues", []))
     combined = list(result.get("sanitization_issues") or []) + issues
     unique = {(row.get("field"), row.get("code")): row for row in combined if isinstance(row, dict)}
@@ -650,7 +661,7 @@ class CandidatePoolBuilder:
         if not stored:
             return candidate
         evidence = dict(candidate.get("compatibility_evidence") or {})
-        for field in ("model", "socket", "tdp_w"):
+        for field in ("model", "socket", "tdp_w", "max_turbo_power_w"):
             proof = stored.get("evidence", {}).get(field) or {}
             host = (urlparse(str(proof.get("source_url") or "")).hostname or "").casefold()
             manufacturer = host in {"amd.com", "www.amd.com", "intel.com", "www.intel.com"}

@@ -1,0 +1,314 @@
+{
+  "records": [
+    {
+      "component": "CPU",
+      "identifiers": {
+        "brand": "Intel",
+        "model": "Intel Core i9-12900KS"
+      },
+      "features": {
+        "model": "intel core i9-12900ks",
+        "socket": "LGA1700",
+        "tdp_w": 150,
+        "max_turbo_power_w": 241
+      },
+      "evidence": {
+        "model": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/225916/intel-core-i912900ks-processor-30m-cache-up-to-5-50-ghz/specifications.html",
+          "source_label": "Processor Number",
+          "source_value": "i9-12900KS"
+        },
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/225916/intel-core-i912900ks-processor-30m-cache-up-to-5-50-ghz/specifications.html",
+          "source_label": "Sockets Supported",
+          "source_value": "FCLGA1700"
+        },
+        "tdp_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/225916/intel-core-i912900ks-processor-30m-cache-up-to-5-50-ghz/specifications.html",
+          "source_label": "Processor Base Power",
+          "source_value": "150 W"
+        },
+        "max_turbo_power_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/225916/intel-core-i912900ks-processor-30m-cache-up-to-5-50-ghz/specifications.html",
+          "source_label": "Maximum Turbo Power",
+          "source_value": "241 W"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.intel.com/content/www/us/en/products/sku/225916/intel-core-i912900ks-processor-30m-cache-up-to-5-50-ghz/specifications.html",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "CPU",
+      "identifiers": {
+        "brand": "Intel",
+        "model": "Intel Core i9-12900K"
+      },
+      "features": {
+        "model": "intel core i9-12900k",
+        "socket": "LGA1700",
+        "tdp_w": 125,
+        "max_turbo_power_w": 241
+      },
+      "evidence": {
+        "model": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134599/intel-core-i912900k-processor-30m-cache-up-to-5-20-ghz/specifications.html",
+          "source_label": "Processor Number",
+          "source_value": "i9-12900K"
+        },
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134599/intel-core-i912900k-processor-30m-cache-up-to-5-20-ghz/specifications.html",
+          "source_label": "Sockets Supported",
+          "source_value": "FCLGA1700"
+        },
+        "tdp_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134599/intel-core-i912900k-processor-30m-cache-up-to-5-20-ghz/specifications.html",
+          "source_label": "Processor Base Power",
+          "source_value": "125 W"
+        },
+        "max_turbo_power_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134599/intel-core-i912900k-processor-30m-cache-up-to-5-20-ghz/specifications.html",
+          "source_label": "Maximum Turbo Power",
+          "source_value": "241 W"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.intel.com/content/www/us/en/products/sku/134599/intel-core-i912900k-processor-30m-cache-up-to-5-20-ghz/specifications.html",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "CPU",
+      "identifiers": {
+        "brand": "Intel",
+        "model": "Intel Core i7-12700K"
+      },
+      "features": {
+        "model": "intel core i7-12700k",
+        "socket": "LGA1700",
+        "tdp_w": 125,
+        "max_turbo_power_w": 190
+      },
+      "evidence": {
+        "model": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134594/intel-core-i712700k-processor-25m-cache-up-to-5-00-ghz/specifications.html",
+          "source_label": "Processor Number",
+          "source_value": "i7-12700K"
+        },
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134594/intel-core-i712700k-processor-25m-cache-up-to-5-00-ghz/specifications.html",
+          "source_label": "Sockets Supported",
+          "source_value": "FCLGA1700"
+        },
+        "tdp_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134594/intel-core-i712700k-processor-25m-cache-up-to-5-00-ghz/specifications.html",
+          "source_label": "Processor Base Power",
+          "source_value": "125 W"
+        },
+        "max_turbo_power_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.intel.com/content/www/us/en/products/sku/134594/intel-core-i712700k-processor-25m-cache-up-to-5-00-ghz/specifications.html",
+          "source_label": "Maximum Turbo Power",
+          "source_value": "190 W"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.intel.com/content/www/us/en/products/sku/134594/intel-core-i712700k-processor-25m-cache-up-to-5-00-ghz/specifications.html",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "GPU",
+      "identifiers": {
+        "brand": "ASUS",
+        "mpn": "DUAL-RTX5070-O12G",
+        "model": "ASUS Dual GeForce RTX 5070 12GB GDDR7 OC Edition"
+      },
+      "features": {
+        "interface": "PCIe",
+        "pcie_generation": 5,
+        "length_mm": 249,
+        "slots": 2.53,
+        "vram_gb": 12,
+        "recommended_psu_w": 750
+      },
+      "evidence": {
+        "interface": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+          "source_label": "Bus Standard",
+          "source_value": "PCI Express 5.0"
+        },
+        "length_mm": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+          "source_label": "Dimensions",
+          "source_value": "249 x 126 x 50.6 mm"
+        },
+        "slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+          "source_label": "Slot",
+          "source_value": "2.53 Slot"
+        },
+        "vram_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+          "source_label": "Video Memory",
+          "source_value": "12GB GDDR7"
+        },
+        "recommended_psu_w": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+          "source_label": "Recommended PSU",
+          "source_value": "750W"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.asus.com/ie/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "Motherboard",
+      "identifiers": {
+        "brand": "MSI",
+        "mpn": "PRO B760M-P DDR4",
+        "model": "PRO B760M-P DDR4"
+      },
+      "features": {
+        "socket": "LGA1700",
+        "memory_types": [
+          "DDR4"
+        ],
+        "max_memory_gb": 128,
+        "memory_slots": 4,
+        "form_factor": "Micro-ATX",
+        "pcie_x16_slots": 1,
+        "pcie_generation": 4,
+        "storage_interfaces": [
+          "M.2",
+          "SATA"
+        ],
+        "required_power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 1
+        }
+      },
+      "evidence": {
+        "socket": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "CPU",
+          "source_value": "LGA 1700"
+        },
+        "memory_types": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "4x DDR4, Maximum Memory Capacity 128GB"
+        },
+        "max_memory_gb": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "4x DDR4, Maximum Memory Capacity 128GB"
+        },
+        "memory_slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "Memory",
+          "source_value": "4x DDR4, Maximum Memory Capacity 128GB"
+        },
+        "form_factor": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "PCB Info",
+          "source_value": "mATX"
+        },
+        "pcie_x16_slots": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "Slot",
+          "source_value": "1x PCI-E x16 slot; PCI_E1 Gen PCIe 4.0 supports up to x16"
+        },
+        "pcie_generation": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "Slot",
+          "source_value": "PCI_E1 Gen PCIe 4.0 supports up to x16"
+        },
+        "storage_interfaces": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+          "source_label": "Storage",
+          "source_value": "2x M.2; M.2_1 supports up to PCIe 4.0 x4; M.2_2 supports up to PCIe 4.0 x4 / SATA mode; 4x SATA 6G"
+        },
+        "required_power_connectors": {
+          "source_type": "manufacturer",
+          "source_url": "https://download.msi.com/archive/mnu_exe/mb/PROB760M-PDDR4.pdf",
+          "source_label": "Power Connectors",
+          "source_value": "1x 24-pin ATX_PWR and 1x 8-pin CPU_PWR"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.msi.com/Motherboard/PRO-B760M-P-DDR4/Specification",
+      "status": "PARTIAL_SPECIFICATIONS"
+    },
+    {
+      "component": "PSU",
+      "identifiers": {
+        "brand": "Apevia",
+        "mpn": "ATX-ES700-WH",
+        "model": "ATX-ES700-WH"
+      },
+      "features": {
+        "wattage": 700,
+        "form_factor": "ATX",
+        "power_connectors": {
+          "ATX 24-pin": 1,
+          "EPS 8-pin": 1,
+          "PCIe 8-pin": 2,
+          "SATA": 4
+        }
+      },
+      "evidence": {
+        "wattage": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.apevia.com/products-power-supply/atx-es700-wh",
+          "source_label": "Max. Power",
+          "source_value": "700W"
+        },
+        "form_factor": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.apevia.com/products-power-supply/atx-es700-wh",
+          "source_label": "Features",
+          "source_value": "Supports ATX 12v 2.3 version"
+        },
+        "power_connectors": {
+          "source_type": "manufacturer",
+          "source_url": "https://www.apevia.com/products-power-supply/atx-es700-wh",
+          "source_label": "Connectors",
+          "source_value": "1 x 20/24pin Main Power / 1 x 4/8 pin + 12V and EPS / 4 x SATA / 4 x Peripheral / 2 x 6+2pin PCI Express"
+        }
+      },
+      "source_type": "manufacturer",
+      "source_url": "https://www.apevia.com/products-power-supply/atx-es700-wh",
+      "status": "PARTIAL_SPECIFICATIONS"
+    }
+  ]
+}
